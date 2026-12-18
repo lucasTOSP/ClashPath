@@ -15,9 +15,13 @@ Aplicação web **100% client-side** (sem backend e sem necessidade de chave de 
 ```text
 clash-of-clans-tracker/
 ├── codigo/
-│   └── frontend/           # Aplicação web em React + Vite + TypeScript + Tailwind CSS
-│       ├── public/assets/  # Sprites opcionais do Supercell Fan Kit (README_ASSETS.md)
+│   └── frontend/           # Aplicação web para deploy na Vercel (React + Vite + TS + Tailwind)
+│       ├── public/assets/  # Apenas sprites PNG do Supercell Fan Kit (publicados no site)
 │       └── src/            # Interface, catálogo, parser JSON, cálculos e testes
+├── docs/                   # Documentação auxiliar (não incluída no deploy)
+│   └── README_ASSETS.md    # Mapa de pastas/nomes para os sprites do Fan Kit
+├── scripts/                # Scripts locais de manutenção (não incluídos no deploy)
+│   └── syncOfficialData.mjs
 ├── .gitignore              # Regras de arquivos ignorados pelo Git
 ├── LICENSE                 # Licença do projeto
 ├── README.md               # Documentação (Inglês)
@@ -48,12 +52,20 @@ npm run build
 
 ### Atualizar Preços e Tempos Oficiais do Jogo
 
-Sempre que a Supercell reduzir preços ou tempos de melhoria em uma atualização futura, execute o comando abaixo para sincronizar automaticamente todos os valores oficiais no arquivo `src/data/officialGameData.json`:
+Sempre que a Supercell reduzir preços ou tempos de melhoria em uma atualização futura, execute o comando abaixo na raiz do projeto para sincronizar automaticamente todos os valores oficiais em `codigo/frontend/src/data/officialGameData.json`:
 
 ```bash
-cd codigo/frontend
-npm run sync:data
+node scripts/syncOfficialData.mjs
 ```
+
+### Deploy na Vercel
+
+O projeto já está organizado para hospedagem direta na **Vercel**, separando scripts e documentação em pastas próprias fora do app:
+
+- **Root Directory:** `codigo/frontend`
+- **Framework Preset:** `Vite`
+- **Build Command:** `npm run build`
+- **Output Directory:** `dist`
 
 ---
 
@@ -70,7 +82,7 @@ Todos os dados são salvos automaticamente no `localStorage` do navegador, com s
 
 ## Imagens das Construções (Supercell Fan Kit)
 
-O aplicativo já funciona com ícones estilizados em fallback. Para exibir os sprites reais de cada nível baixados em [fankit.supercell.com](https://fankit.supercell.com/), siga o mapa de pastas em `codigo/frontend/public/assets/README_ASSETS.md`.
+O aplicativo já funciona com ícones estilizados em fallback. Para exibir os sprites reais de cada nível baixados em [fankit.supercell.com](https://fankit.supercell.com/), siga o mapa de pastas em `docs/README_ASSETS.md`.
 
 ---
 

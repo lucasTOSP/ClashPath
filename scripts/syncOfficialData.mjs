@@ -1,8 +1,9 @@
 /**
  * Syncs official Clash of Clans upgrade costs, build times, resources, and TH/BH requirements
- * from ClashKing's live datamined `static_data.json` into `src/data/officialGameData.json`.
+ * from ClashKing's live datamined `static_data.json` into `codigo/frontend/src/data/officialGameData.json`.
  *
- * Run with: npm run sync:data
+ * Run from repo root: node scripts/syncOfficialData.mjs
+ * Or from codigo/frontend: npm run sync:data
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -12,7 +13,10 @@ const STATIC_DATA_URL = 'https://assets.clashk.ing/static_data.json';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const OUTPUT_PATH = path.resolve(__dirname, '../src/data/officialGameData.json');
+const OUTPUT_PATH = path.resolve(
+  __dirname,
+  '../codigo/frontend/src/data/officialGameData.json'
+);
 
 // All entity IDs tracked by our Home Village, Laboratory, Pets, and Builder Base catalogs
 const TRACKED_IDS = new Set([

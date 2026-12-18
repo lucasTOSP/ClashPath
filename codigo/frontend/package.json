@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "sync:data": "node scripts/syncOfficialData.mjs"
+    "sync:data": "node ../../scripts/syncOfficialData.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.511.0",

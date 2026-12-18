@@ -15,9 +15,13 @@ A **100% client-side** web application (no backend and no API key required) to t
 ```text
 clash-of-clans-tracker/
 ├── codigo/
-│   └── frontend/           # React + Vite + TypeScript + Tailwind CSS web app
-│       ├── public/assets/  # Optional Supercell Fan Kit sprites (README_ASSETS.md)
+│   └── frontend/           # Web app ready for Vercel deploy (React + Vite + TS + Tailwind)
+│       ├── public/assets/  # Supercell Fan Kit PNG sprites only (deployed with the site)
 │       └── src/            # UI, catalog, JSON parser, calculators, and unit tests
+├── docs/                   # Auxiliary documentation (excluded from deploy)
+│   └── README_ASSETS.md    # Folder and filename map for Fan Kit sprites
+├── scripts/                # Local maintenance scripts (excluded from deploy)
+│   └── syncOfficialData.mjs
 ├── .gitignore              # Git ignore rules
 ├── LICENSE                 # Project license
 ├── README.md               # Documentation (English)
@@ -48,12 +52,20 @@ npm run build
 
 ### Update Official Game Costs & Upgrade Times
 
-Whenever Supercell reduces upgrade costs or build times in a future game balance update, run the command below to automatically sync all official values into `src/data/officialGameData.json`:
+Whenever Supercell reduces upgrade costs or build times in a future game balance update, run the command below from the repository root to automatically sync all official values into `codigo/frontend/src/data/officialGameData.json`:
 
 ```bash
-cd codigo/frontend
-npm run sync:data
+node scripts/syncOfficialData.mjs
 ```
+
+### Deploy on Vercel
+
+The repository is structured for direct hosting on **Vercel**, keeping maintenance scripts and docs in separate folders outside the web app:
+
+- **Root Directory:** `codigo/frontend`
+- **Framework Preset:** `Vite`
+- **Build Command:** `npm run build`
+- **Output Directory:** `dist`
 
 ---
 
@@ -70,7 +82,7 @@ All data is saved automatically in your browser's `localStorage`, with multi-vil
 
 ## Building Images (Supercell Fan Kit)
 
-The app works out of the box with styled fallback icons. To display the official per-level sprites downloaded from [fankit.supercell.com](https://fankit.supercell.com/), follow the folder map in `codigo/frontend/public/assets/README_ASSETS.md`.
+The app works out of the box with styled fallback icons. To display the official per-level sprites downloaded from [fankit.supercell.com](https://fankit.supercell.com/), follow the folder map in `docs/README_ASSETS.md`.
 
 ---
 
