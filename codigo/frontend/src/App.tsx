@@ -7,7 +7,17 @@ import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { ImportJsonModal } from './components/ImportJsonModal';
 import { ProgressOverview } from './components/ProgressOverview';
-import { CATALOG, getMaxCountForTh, getMaxLevelForTh } from './data/catalog';
+import {
+  BUILDER_CATALOG,
+  BUILDER_CATEGORIES_ORDER,
+  getMaxCountForBh,
+} from './data/builderCatalog';
+import {
+  CATALOG,
+  CATEGORIES_ORDER,
+  getMaxCountForTh,
+  getMaxLevelForTh,
+} from './data/catalog';
 import { SAMPLE_TH11_EXPORT } from './data/sampleExport';
 import { TRANSLATIONS } from './lib/i18n';
 import { parseOfficialGameExport } from './lib/jsonImportParser';
@@ -19,22 +29,30 @@ import {
   DEFAULT_PREFERENCES,
   createVillageProfile,
   loadAppState,
+  resizeVillageForBh,
   resizeVillageForTh,
   saveAppState,
 } from './lib/storage';
 import {
   AppStorageState,
+  BuilderCategory,
   Category,
   GoldPassDiscount,
+  HomeCategory,
   Language,
   ParsedImportResult,
   ThemeMode,
+  VillageMode,
   VillageProfile,
 } from './types/game';
 
 export default function App() {
   const [appState, setAppState] = useState<AppStorageState>(() => loadAppState());
-  const [activeCategory, setActiveCategory] = useState<Category>('defenses');
+  const [villageMode, setVillageMode] = useState<VillageMode>('home');
+  const [activeHomeCategory, setActiveHomeCategory] =
+    useState<HomeCategory>('defenses');
+  const [activeBuilderCategory, setActiveBuilderCategory] =
+    useState<BuilderCategory>('bb_defenses');
   const [searchQuery, setSearchQuery] = useState('');
   const [onlyPending, setOnlyPending] = useState(false);
   const [isImportOpen, setIsImportOpen] = useState(false);
@@ -45,12 +63,18 @@ export default function App() {
     appState.preferences?.language ?? DEFAULT_PREFERENCES.language;
   const t = TRANSLATIONS[language];
 
-  // Persist state to localStorage on every update
+  const isBuilder = villageMode === 'builder';
+  const activeCategory: Category = isBuilder
+    ? activeBuilderCategory
+    : activeHomeCategory;
+  const categoriesOrder: Category[] = isBuilder
+    ? BUILDER_CATEGORIES_ORDER
+    : CATEGORIES_ORDER;
+
   useEffect(() => {
     saveAppState(appState);
   }, [appState]);
 
-  // Apply light/dark class and lang attribute to <html>
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle('dark', theme === 'dark');
@@ -64,9 +88,18 @@ export default function App() {
     );
   }, [appState]);
 
+  const currentHallLevel = isBuilder
+    ? activeVillage.builderHallLevel
+    : activeVillage.townHallLevel;
+  const currentItemsMap = isBuilder
+    ? activeVillage.builderItems
+    : activeVillage.items;
+  const currentCatalog = isBuilder ? BUILDER_CATALOG : CATALOG;
+  const hallLabel = isBuilder ? t.bhShort : t.thShort;
+
   const summary = useMemo(
-    () => calculateVillageProgress(activeVillage),
-    [activeVillage]
+    () => calculateVillageProgress(activeVillage, villageMode),
+    [activeVillage, villageMode]
   );
 
   const updateActiveVillage = (
@@ -78,6 +111,14 @@ export default function App() {
         v.id === activeVillage.id ? updater(v) : v
       ),
     }));
+  };
+
+  const handleSelectCategory = (cat: Category) => {
+    if (isBuilder) {
+      setActiveBuilderCategory(cat as BuilderCategory);
+    } else {
+      setActiveHomeCategory(cat as HomeCategory);
+    }
   };
 
   const handleToggleTheme = () => {
@@ -107,7 +148,7 @@ export default function App() {
   const handleCreateVillage = () => {
     const nextNumber = appState.villages.length + 1;
     const prefix = language === 'en' ? 'Village' : 'Vila';
-    const created = createVillageProfile(`${prefix} #${nextNumber}`, 9);
+    const created = createVillageProfile(`${prefix} #${nextNumber}`, 9, 5);
     setAppState((prev) => ({
       ...prev,
       activeVillageId: created.id,
@@ -143,6 +184,10 @@ export default function App() {
     updateActiveVillage((v) => resizeVillageForTh(v, newTh));
   };
 
+  const handleChangeBh = (newBh: number) => {
+    updateActiveVillage((v) => resizeVillageForBh(v, newBh));
+  };
+
   const handleChangeDiscount = (discount: GoldPassDiscount) => {
     updateActiveVillage((v) => ({
       ...v,
@@ -156,18 +201,34 @@ export default function App() {
     newLevels: number[],
     newTimers?: (number | null)[]
   ) => {
-    updateActiveVillage((v) => ({
-      ...v,
-      items: {
-        ...v.items,
-        [entityId]: {
-          entityId,
-          levels: newLevels,
-          timers: newTimers ?? v.items[entityId]?.timers,
+    updateActiveVillage((v) => {
+      if (isBuilder) {
+        return {
+          ...v,
+          builderItems: {
+            ...v.builderItems,
+            [entityId]: {
+              entityId,
+              levels: newLevels,
+              timers: newTimers ?? v.builderItems[entityId]?.timers,
+            },
+          },
+          updatedAt: new Date().toISOString(),
+        };
+      }
+      return {
+        ...v,
+        items: {
+          ...v.items,
+          [entityId]: {
+            entityId,
+            levels: newLevels,
+            timers: newTimers ?? v.items[entityId]?.timers,
+          },
         },
-      },
-      updatedAt: new Date().toISOString(),
-    }));
+        updatedAt: new Date().toISOString(),
+      };
+    });
   };
 
   const handleApplyImportToCurrent = (result: ParsedImportResult) => {
@@ -176,6 +237,12 @@ export default function App() {
       tag: result.tag ?? v.tag,
       townHallLevel: result.townHallLevel,
       items: result.items,
+      builderHallLevel: result.hasBuilderBase
+        ? result.builderHallLevel
+        : v.builderHallLevel,
+      builderItems: result.hasBuilderBase
+        ? result.builderItems
+        : v.builderItems,
       updatedAt: new Date().toISOString(),
     }));
   };
@@ -184,11 +251,18 @@ export default function App() {
     result: ParsedImportResult,
     villageName: string
   ) => {
-    const base = createVillageProfile(villageName, result.townHallLevel);
+    const base = createVillageProfile(
+      villageName,
+      result.townHallLevel,
+      result.hasBuilderBase ? result.builderHallLevel : 5
+    );
     const created: VillageProfile = {
       ...base,
       tag: result.tag,
       items: result.items,
+      builderItems: result.hasBuilderBase
+        ? result.builderItems
+        : base.builderItems,
     };
     setAppState((prev) => ({
       ...prev,
@@ -202,13 +276,14 @@ export default function App() {
     handleApplyImportToCurrent(parsed);
   };
 
-  // Entities visible for current category & filters (matches both PT-BR and EN names)
   const visibleEntities = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    return CATALOG.filter((entity) => {
+    return currentCatalog.filter((entity) => {
       if (entity.category !== activeCategory) return false;
-      const maxCount = getMaxCountForTh(entity, activeVillage.townHallLevel);
-      const maxLevel = getMaxLevelForTh(entity, activeVillage.townHallLevel);
+      const maxCount = isBuilder
+        ? getMaxCountForBh(entity, currentHallLevel)
+        : getMaxCountForTh(entity, currentHallLevel);
+      const maxLevel = getMaxLevelForTh(entity, currentHallLevel);
       if (maxCount === 0 || maxLevel === 0) {
         return false;
       }
@@ -222,8 +297,8 @@ export default function App() {
       if (onlyPending) {
         const levels = getNormalizedInstanceLevels(
           entity,
-          activeVillage.townHallLevel,
-          activeVillage.items[entity.id]
+          currentHallLevel,
+          currentItemsMap[entity.id]
         );
         const hasPending = levels.some((lvl) => lvl < maxLevel);
         if (!hasPending) return false;
@@ -231,22 +306,29 @@ export default function App() {
       return true;
     });
   }, [
+    currentCatalog,
     activeCategory,
-    activeVillage.townHallLevel,
-    activeVillage.items,
+    isBuilder,
+    currentHallLevel,
+    currentItemsMap,
     searchQuery,
     onlyPending,
   ]);
 
-  const isEmptyVillage = summary.completedLevels === 0;
+  const isEmptyBase = summary.completedLevels === 0;
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200">
       <Header
         villages={appState.villages}
         activeVillage={activeVillage}
+        villageMode={villageMode}
         theme={theme}
         language={language}
+        onChangeMode={(mode) => {
+          setVillageMode(mode);
+          setSearchQuery('');
+        }}
         onToggleTheme={handleToggleTheme}
         onToggleLanguage={handleToggleLanguage}
         onSelectVillage={handleSelectVillage}
@@ -254,18 +336,18 @@ export default function App() {
         onRenameVillage={handleRenameVillage}
         onDeleteVillage={handleDeleteVillage}
         onChangeTh={handleChangeTh}
+        onChangeBh={handleChangeBh}
         onChangeDiscount={handleChangeDiscount}
         onOpenImportModal={() => setIsImportOpen(true)}
         onOpenBackupModal={() => setIsBackupOpen(true)}
       />
 
       <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 sm:px-6">
-        {/* Welcome Banner for brand-new empty village */}
-        {isEmptyVillage && (
+        {isEmptyBase && (
           <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-amber-400/50 dark:border-amber-500/30 bg-gradient-to-r from-amber-50 via-orange-50 to-white dark:from-amber-500/10 dark:via-orange-500/10 dark:to-slate-900 p-5 shadow-sm sm:flex-row sm:items-center">
             <div>
               <h2 className="text-base font-bold text-amber-800 dark:text-amber-200">
-                {t.emptyBannerTitle}
+                {t.emptyBannerTitle(villageMode)}
               </h2>
               <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
                 {t.emptyBannerDesc}
@@ -294,16 +376,20 @@ export default function App() {
 
         <ProgressOverview
           summary={summary}
-          townHallLevel={activeVillage.townHallLevel}
+          villageMode={villageMode}
+          hallLevel={currentHallLevel}
           goldPassDiscount={activeVillage.goldPassDiscount}
+          categoriesOrder={categoriesOrder}
           activeCategory={activeCategory}
           language={language}
-          onSelectCategory={setActiveCategory}
+          onSelectCategory={handleSelectCategory}
         />
 
         <CategoryTabs
+          villageMode={villageMode}
+          categoriesOrder={categoriesOrder}
           activeCategory={activeCategory}
-          onSelectCategory={setActiveCategory}
+          onSelectCategory={handleSelectCategory}
           summary={summary}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
@@ -312,18 +398,19 @@ export default function App() {
           language={language}
         />
 
-        {/* Building Cards Grid */}
         {visibleEntities.length === 0 ? (
           <div className="rounded-2xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/40 p-10 text-center">
             <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
               {onlyPending && !searchQuery
                 ? t.allCategoryMaxed(
                     t.categories[activeCategory],
-                    activeVillage.townHallLevel
+                    hallLabel,
+                    currentHallLevel
                   )
                 : t.noItemsInCategory(
                     t.categories[activeCategory],
-                    activeVillage.townHallLevel
+                    hallLabel,
+                    currentHallLevel
                   )}
             </p>
             <div className="mt-3 flex flex-wrap justify-center gap-2">
@@ -353,9 +440,10 @@ export default function App() {
               <BuildingCard
                 key={entity.id}
                 entity={entity}
-                townHallLevel={activeVillage.townHallLevel}
+                villageMode={villageMode}
+                hallLevel={currentHallLevel}
                 goldPassDiscount={activeVillage.goldPassDiscount}
-                itemState={activeVillage.items[entity.id]}
+                itemState={currentItemsMap[entity.id]}
                 onlyPending={onlyPending}
                 language={language}
                 onUpdateLevels={handleUpdateEntityLevels}

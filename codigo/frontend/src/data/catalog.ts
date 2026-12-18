@@ -1,4 +1,4 @@
-import { Category, EntityDefinition } from '../types/game';
+import { Category, EntityDefinition, HomeCategory } from '../types/game';
 import {
   DAY,
   HOUR,
@@ -23,9 +23,16 @@ export const CATEGORY_META: Record<Category, { accent: string }> = {
   laboratory: { accent: 'text-cyan-600 dark:text-cyan-400' },
   pets: { accent: 'text-pink-600 dark:text-pink-400' },
   walls: { accent: 'text-sky-600 dark:text-sky-400' },
+  bb_defenses: { accent: 'text-amber-600 dark:text-amber-400' },
+  bb_resources: { accent: 'text-emerald-600 dark:text-emerald-400' },
+  bb_army: { accent: 'text-fuchsia-600 dark:text-fuchsia-400' },
+  bb_traps: { accent: 'text-orange-600 dark:text-orange-400' },
+  bb_heroes: { accent: 'text-violet-600 dark:text-violet-400' },
+  bb_laboratory: { accent: 'text-cyan-600 dark:text-cyan-400' },
+  bb_walls: { accent: 'text-sky-600 dark:text-sky-400' },
 };
 
-export const CATEGORIES_ORDER: Category[] = [
+export const CATEGORIES_ORDER: HomeCategory[] = [
   'defenses',
   'resources',
   'army',

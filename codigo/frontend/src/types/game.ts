@@ -1,4 +1,6 @@
-export type Category =
+export type VillageMode = 'home' | 'builder';
+
+export type HomeCategory =
   | 'defenses'
   | 'resources'
   | 'army'
@@ -7,6 +9,17 @@ export type Category =
   | 'laboratory'
   | 'pets'
   | 'walls';
+
+export type BuilderCategory =
+  | 'bb_defenses'
+  | 'bb_resources'
+  | 'bb_army'
+  | 'bb_traps'
+  | 'bb_heroes'
+  | 'bb_laboratory'
+  | 'bb_walls';
+
+export type Category = HomeCategory | BuilderCategory;
 
 export type ResourceType = 'gold' | 'elixir' | 'dark_elixir';
 
@@ -30,15 +43,16 @@ export interface EntityDefinition {
   name: string;
   nameEn: string;
   category: Category;
-  /** Optional subtitle/group tag (e.g. 'merged', 'elixir_troop', 'dark_troop', 'elixir_spell', 'dark_spell', 'siege') */
+  /** Optional subtitle/group tag */
   subGroup?:
     | 'merged'
     | 'elixir_troop'
     | 'dark_troop'
     | 'elixir_spell'
     | 'dark_spell'
-    | 'siege';
-  /** Maximum number of instances available at each Town Hall level */
+    | 'siege'
+    | 'bb_troop';
+  /** Maximum number of instances available at each Town Hall / Builder Hall level */
   maxCountByTh: Record<number, number>;
   /** Ordered list of upgrade levels starting from level 1 */
   levels: UpgradeLevel[];
@@ -59,8 +73,10 @@ export interface VillageProfile {
   name: string;
   tag?: string;
   townHallLevel: number;
+  builderHallLevel: number;
   goldPassDiscount: GoldPassDiscount;
   items: Record<number, VillageItemState>;
+  builderItems: Record<number, VillageItemState>;
   updatedAt: string;
 }
 
@@ -101,7 +117,7 @@ export interface VillageProgressSummary {
     elixir: number;
     dark_elixir: number;
   };
-  categories: Record<Category, CategoryProgress>;
+  categories: Record<string, CategoryProgress>;
 }
 
 export interface OfficialExportEntry {
@@ -114,6 +130,7 @@ export interface OfficialExportEntry {
 export interface OfficialGameExport {
   tag?: string;
   timestamp?: number;
+  // Home Village
   buildings?: OfficialExportEntry[];
   traps?: OfficialExportEntry[];
   heroes?: OfficialExportEntry[];
@@ -121,12 +138,20 @@ export interface OfficialGameExport {
   spells?: OfficialExportEntry[];
   siege_machines?: OfficialExportEntry[];
   pets?: OfficialExportEntry[];
+  // Builder Base
+  buildings2?: OfficialExportEntry[];
+  traps2?: OfficialExportEntry[];
+  heroes2?: OfficialExportEntry[];
+  units2?: OfficialExportEntry[];
 }
 
 export interface ParsedImportResult {
   tag?: string;
   townHallLevel: number;
+  builderHallLevel: number;
+  hasBuilderBase: boolean;
   items: Record<number, VillageItemState>;
+  builderItems: Record<number, VillageItemState>;
   recognizedCount: number;
   ignoredCount: number;
   ignoredIds: number[];

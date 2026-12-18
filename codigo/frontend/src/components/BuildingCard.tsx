@@ -9,6 +9,7 @@ import {
   Plus,
   Zap,
 } from 'lucide-react';
+import { getMaxCountForBh } from '../data/builderCatalog';
 import { getMaxCountForTh, getMaxLevelForTh } from '../data/catalog';
 import { formatDuration, formatPercent, formatResource } from '../lib/formatters';
 import { getEntityName, TRANSLATIONS } from '../lib/i18n';
@@ -23,12 +24,14 @@ import {
   Language,
   ResourceType,
   VillageItemState,
+  VillageMode,
 } from '../types/game';
 import { BuildingSprite } from './BuildingSprite';
 
 interface BuildingCardProps {
   entity: EntityDefinition;
-  townHallLevel: number;
+  villageMode: VillageMode;
+  hallLevel: number;
   goldPassDiscount: GoldPassDiscount;
   itemState?: VillageItemState;
   onlyPending: boolean;
@@ -75,7 +78,8 @@ function ResourceBadge({
 
 export function BuildingCard({
   entity,
-  townHallLevel,
+  villageMode,
+  hallLevel,
   goldPassDiscount,
   itemState,
   onlyPending,
@@ -83,17 +87,21 @@ export function BuildingCard({
   onUpdateLevels,
 }: BuildingCardProps) {
   const t = TRANSLATIONS[language];
+  const isBuilder = villageMode === 'builder';
+  const hallLabel = isBuilder ? t.bhShort : t.thShort;
   const displayName = getEntityName(entity, language);
-  const maxCount = getMaxCountForTh(entity, townHallLevel);
-  const maxLevel = getMaxLevelForTh(entity, townHallLevel);
+  const maxCount = isBuilder
+    ? getMaxCountForBh(entity, hallLevel)
+    : getMaxCountForTh(entity, hallLevel);
+  const maxLevel = getMaxLevelForTh(entity, hallLevel);
 
   if (maxCount === 0 || maxLevel === 0) return null;
 
-  const levels = getNormalizedInstanceLevels(entity, townHallLevel, itemState);
+  const levels = getNormalizedInstanceLevels(entity, hallLevel, itemState);
   const timers = levels.map((_, idx) => itemState?.timers?.[idx] ?? null);
   const stats = calculateEntityRemaining(
     entity,
-    townHallLevel,
+    hallLevel,
     goldPassDiscount,
     itemState
   );
@@ -164,7 +172,7 @@ export function BuildingCard({
               {isAllMaxed ? (
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/30">
                   <CheckCircle2 className="h-3 w-3" />
-                  {t.maxForThBadge(townHallLevel)}
+                  {t.maxForHallBadge(hallLabel, hallLevel)}
                 </span>
               ) : (
                 <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
@@ -174,7 +182,7 @@ export function BuildingCard({
             </div>
 
             <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-              <span>{t.maxLevelForTh(townHallLevel, maxLevel)}</span>
+              <span>{t.maxLevelForHall(hallLabel, hallLevel, maxLevel)}</span>
               <span>•</span>
               <span className="font-semibold text-amber-600 dark:text-amber-300">
                 {formatPercent(stats.percent, language)}
@@ -211,13 +219,15 @@ export function BuildingCard({
           className={`h-full rounded-full transition-all duration-300 ${
             isAllMaxed
               ? 'bg-emerald-500 dark:bg-emerald-400'
+              : isBuilder
+              ? 'bg-gradient-to-r from-sky-500 to-cyan-400'
               : 'bg-gradient-to-r from-amber-500 to-orange-400'
           }`}
           style={{ width: `${Math.min(100, stats.percent)}%` }}
         />
       </div>
 
-      {/* Grouped View (e.g., Walls) */}
+      {/* Grouped View (Walls) */}
       {entity.isGrouped ? (
         <div className="mt-4 space-y-2.5">
           {(() => {
@@ -233,7 +243,7 @@ export function BuildingCard({
               const nextInfo = getNextUpgradeInfo(
                 entity,
                 lvl,
-                townHallLevel,
+                hallLevel,
                 goldPassDiscount
               );
               const isRowMax = lvl >= maxLevel;
@@ -271,7 +281,7 @@ export function BuildingCard({
                         </div>
                       ) : (
                         <div className="mt-0.5 text-[11px] text-emerald-600 dark:text-emerald-400">
-                          {t.atMaxForTh(townHallLevel)}
+                          {t.atMaxForHall(hallLabel, hallLevel)}
                         </div>
                       )}
                     </div>
@@ -324,7 +334,7 @@ export function BuildingCard({
           })()}
         </div>
       ) : (
-        /* Individual Instances List (with per-instance sprite for multi-instance buildings) */
+        /* Individual Instances List */
         <div className="mt-4 space-y-2">
           {levels.map((lvl, idx) => {
             const isMax = lvl >= maxLevel;
@@ -333,7 +343,7 @@ export function BuildingCard({
             const nextInfo = getNextUpgradeInfo(
               entity,
               lvl,
-              townHallLevel,
+              hallLevel,
               goldPassDiscount
             );
             const activeTimer = timers[idx];
@@ -389,6 +399,8 @@ export function BuildingCard({
                         className={`h-full rounded-full ${
                           isMax
                             ? 'bg-emerald-500 dark:bg-emerald-400'
+                            : isBuilder
+                            ? 'bg-sky-500 dark:bg-sky-400'
                             : 'bg-amber-500 dark:bg-amber-400'
                         }`}
                         style={{ width: `${Math.min(100, pct)}%` }}

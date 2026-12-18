@@ -5,6 +5,7 @@ import {
   Download,
   Edit3,
   FileJson,
+  Hammer,
   Languages,
   Moon,
   Plus,
@@ -13,21 +14,28 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { MAX_BH, MIN_BH } from '../data/builderCatalog';
 import { MAX_TH, MIN_TH } from '../data/catalog';
-import { getTownHallSpriteCandidates } from '../lib/assetResolver';
+import {
+  getBuilderHallSpriteCandidates,
+  getTownHallSpriteCandidates,
+} from '../lib/assetResolver';
 import { TRANSLATIONS } from '../lib/i18n';
 import {
   GoldPassDiscount,
   Language,
   ThemeMode,
+  VillageMode,
   VillageProfile,
 } from '../types/game';
 
 interface HeaderProps {
   villages: VillageProfile[];
   activeVillage: VillageProfile;
+  villageMode: VillageMode;
   theme: ThemeMode;
   language: Language;
+  onChangeMode: (mode: VillageMode) => void;
   onToggleTheme: () => void;
   onToggleLanguage: () => void;
   onSelectVillage: (id: string) => void;
@@ -35,6 +43,7 @@ interface HeaderProps {
   onRenameVillage: (id: string, newName: string) => void;
   onDeleteVillage: (id: string) => void;
   onChangeTh: (th: number) => void;
+  onChangeBh: (bh: number) => void;
   onChangeDiscount: (discount: GoldPassDiscount) => void;
   onOpenImportModal: () => void;
   onOpenBackupModal: () => void;
@@ -45,8 +54,10 @@ const DISCOUNTS: GoldPassDiscount[] = [0, 10, 15, 20];
 export function Header({
   villages,
   activeVillage,
+  villageMode,
   theme,
   language,
+  onChangeMode,
   onToggleTheme,
   onToggleLanguage,
   onSelectVillage,
@@ -54,6 +65,7 @@ export function Header({
   onRenameVillage,
   onDeleteVillage,
   onChangeTh,
+  onChangeBh,
   onChangeDiscount,
   onOpenImportModal,
   onOpenBackupModal,
@@ -62,17 +74,25 @@ export function Header({
   const [isEditingName, setIsEditingName] = useState(false);
   const [draftName, setDraftName] = useState(activeVillage.name);
 
-  const thCandidates = useMemo(
-    () => getTownHallSpriteCandidates(activeVillage.townHallLevel),
-    [activeVillage.townHallLevel]
+  const isBuilder = villageMode === 'builder';
+  const currentHallLevel = isBuilder
+    ? activeVillage.builderHallLevel
+    : activeVillage.townHallLevel;
+
+  const hallCandidates = useMemo(
+    () =>
+      isBuilder
+        ? getBuilderHallSpriteCandidates(activeVillage.builderHallLevel)
+        : getTownHallSpriteCandidates(activeVillage.townHallLevel),
+    [isBuilder, activeVillage.builderHallLevel, activeVillage.townHallLevel]
   );
-  const [thSpriteIdx, setThSpriteIdx] = useState(0);
+  const [hallSpriteIdx, setHallSpriteIdx] = useState(0);
 
   useEffect(() => {
-    setThSpriteIdx(0);
-  }, [activeVillage.townHallLevel]);
+    setHallSpriteIdx(0);
+  }, [isBuilder, currentHallLevel]);
 
-  const thSpriteSrc = thCandidates[thSpriteIdx];
+  const hallSpriteSrc = hallCandidates[hallSpriteIdx];
 
   const startRename = () => {
     setDraftName(activeVillage.name);
@@ -90,22 +110,30 @@ export function Header({
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800/90 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md transition-colors">
       <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3.5 sm:px-6">
-        {/* Top Row: Brand + Preferences + Actions */}
+        {/* Top Row: Brand + Mode Switcher + Preferences + Actions */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="relative flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600 text-slate-950 shadow-lg shadow-amber-500/20">
-              {thSpriteSrc ? (
+            <div
+              className={`relative flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl text-slate-950 shadow-lg ${
+                isBuilder
+                  ? 'bg-gradient-to-br from-sky-400 via-indigo-500 to-blue-700 shadow-sky-500/20 text-white'
+                  : 'bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600 shadow-amber-500/20'
+              }`}
+            >
+              {hallSpriteSrc ? (
                 <img
-                  src={thSpriteSrc}
-                  alt={`${t.thShort} ${activeVillage.townHallLevel}`}
+                  src={hallSpriteSrc}
+                  alt={`${isBuilder ? t.bhShort : t.thShort} ${currentHallLevel}`}
                   className="h-full w-full object-contain p-0.5"
-                  onError={() => setThSpriteIdx((prev) => prev + 1)}
+                  onError={() => setHallSpriteIdx((prev) => prev + 1)}
                 />
+              ) : isBuilder ? (
+                <Hammer className="h-5 w-5" />
               ) : (
                 <Castle className="h-5 w-5" />
               )}
               <span className="absolute right-0.5 bottom-0.5 rounded bg-slate-950/90 px-1 py-0.5 text-[9px] font-extrabold leading-none text-amber-300">
-                {activeVillage.townHallLevel}
+                {currentHallLevel}
               </span>
             </div>
             <div>
@@ -114,7 +142,7 @@ export function Header({
                   Clash Tracker
                 </h1>
                 <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/30">
-                  {t.thShort} 1–{MAX_TH}
+                  {t.thShort} 1–{MAX_TH} • {t.bhShort} 1–{MAX_BH}
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -169,111 +197,161 @@ export function Header({
           </div>
         </div>
 
-        {/* Bottom Control Strip: Village Selector, TH Selector, Gold Pass */}
+        {/* Bottom Control Strip: Mode Toggle + Account Selector + Hall Selector + Gold Pass */}
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-900/70 px-3 py-2.5">
-          {/* Village Selector */}
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              {t.villageLabel}
-            </span>
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Home Village vs Builder Base Toggle */}
+            <div className="inline-flex rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 p-0.5">
+              <button
+                type="button"
+                onClick={() => onChangeMode('home')}
+                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
+                  !isBuilder
+                    ? 'bg-amber-500 text-slate-950 shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <Castle className="h-3.5 w-3.5" />
+                {t.homeVillageTab}
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeMode('builder')}
+                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
+                  isBuilder
+                    ? 'bg-sky-500 text-white shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <Hammer className="h-3.5 w-3.5" />
+                {t.builderBaseTab}
+              </button>
+            </div>
 
-            {isEditingName ? (
-              <div className="flex items-center gap-1">
-                <input
-                  type="text"
-                  value={draftName}
-                  onChange={(e) => setDraftName(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') commitRename();
-                    if (e.key === 'Escape') setIsEditingName(false);
-                  }}
-                  autoFocus
-                  className="w-44 rounded-lg border border-amber-500/60 bg-white dark:bg-slate-950 px-2.5 py-1 text-sm text-slate-900 dark:text-white focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={commitRename}
-                  className="rounded-md bg-emerald-500/20 p-1.5 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/30 cursor-pointer"
-                  title={t.saveNameTitle}
-                >
-                  <Check className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsEditingName(false)}
-                  className="rounded-md bg-slate-200 dark:bg-slate-800 p-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
-                  title={t.cancelTitle}
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            ) : (
-              <div className="flex items-center gap-1.5">
-                <select
-                  value={activeVillage.id}
-                  onChange={(e) => onSelectVillage(e.target.value)}
-                  className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-sm font-medium text-slate-900 dark:text-white focus:border-amber-500 focus:outline-none"
-                >
-                  {villages.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {v.name} ({t.thShort} {v.townHallLevel})
-                      {v.tag ? ` • ${v.tag}` : ''}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  onClick={startRename}
-                  className="rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 p-1.5 text-slate-500 dark:text-slate-400 transition hover:border-slate-400 dark:hover:border-slate-700 hover:text-slate-900 dark:hover:text-white cursor-pointer"
-                  title={t.renameVillageTitle}
-                >
-                  <Edit3 className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={onCreateVillage}
-                  className="rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 p-1.5 text-slate-500 dark:text-slate-400 transition hover:border-amber-500/50 hover:text-amber-600 dark:hover:text-amber-300 cursor-pointer"
-                  title={t.addVillageTitle}
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                </button>
-                {villages.length > 1 && (
+            {/* Account Selector */}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                {t.villageLabel}
+              </span>
+
+              {isEditingName ? (
+                <div className="flex items-center gap-1">
+                  <input
+                    type="text"
+                    value={draftName}
+                    onChange={(e) => setDraftName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') commitRename();
+                      if (e.key === 'Escape') setIsEditingName(false);
+                    }}
+                    autoFocus
+                    className="w-40 rounded-lg border border-amber-500/60 bg-white dark:bg-slate-950 px-2.5 py-1 text-sm text-slate-900 dark:text-white focus:outline-none"
+                  />
                   <button
                     type="button"
-                    onClick={() => onDeleteVillage(activeVillage.id)}
-                    className="rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 p-1.5 text-slate-500 dark:text-slate-400 transition hover:border-red-500/50 hover:text-red-600 dark:hover:text-red-400 cursor-pointer"
-                    title={t.deleteVillageTitle}
+                    onClick={commitRename}
+                    className="rounded-md bg-emerald-500/20 p-1.5 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/30 cursor-pointer"
+                    title={t.saveNameTitle}
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Check className="h-3.5 w-3.5" />
                   </button>
-                )}
-              </div>
-            )}
+                  <button
+                    type="button"
+                    onClick={() => setIsEditingName(false)}
+                    className="rounded-md bg-slate-200 dark:bg-slate-800 p-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                    title={t.cancelTitle}
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-1.5">
+                  <select
+                    value={activeVillage.id}
+                    onChange={(e) => onSelectVillage(e.target.value)}
+                    className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-sm font-medium text-slate-900 dark:text-white focus:border-amber-500 focus:outline-none"
+                  >
+                    {villages.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.name} ({t.thShort} {v.townHallLevel} / {t.bhShort}{' '}
+                        {v.builderHallLevel})
+                        {v.tag ? ` • ${v.tag}` : ''}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={startRename}
+                    className="rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 p-1.5 text-slate-500 dark:text-slate-400 transition hover:border-slate-400 dark:hover:border-slate-700 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                    title={t.renameVillageTitle}
+                  >
+                    <Edit3 className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onCreateVillage}
+                    className="rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 p-1.5 text-slate-500 dark:text-slate-400 transition hover:border-amber-500/50 hover:text-amber-600 dark:hover:text-amber-300 cursor-pointer"
+                    title={t.addVillageTitle}
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                  </button>
+                  {villages.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => onDeleteVillage(activeVillage.id)}
+                      className="rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 p-1.5 text-slate-500 dark:text-slate-400 transition hover:border-red-500/50 hover:text-red-600 dark:hover:text-red-400 cursor-pointer"
+                      title={t.deleteVillageTitle}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
 
-          {/* TH & Gold Pass Controls */}
+          {/* Hall Selector & Gold Pass */}
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-2">
               <label
-                htmlFor="th-select"
+                htmlFor="hall-select"
                 className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400"
               >
-                {t.townHallLabel}
+                {isBuilder ? t.builderHallLabel : t.townHallLabel}
               </label>
-              <select
-                id="th-select"
-                value={activeVillage.townHallLevel}
-                onChange={(e) => onChangeTh(Number(e.target.value))}
-                className="rounded-lg border border-amber-500/50 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-sm font-bold text-amber-700 dark:text-amber-300 focus:border-amber-500 focus:outline-none"
-              >
-                {Array.from({ length: MAX_TH - MIN_TH + 1 }, (_, i) => MIN_TH + i).map(
-                  (th) => (
+              {isBuilder ? (
+                <select
+                  id="hall-select"
+                  value={activeVillage.builderHallLevel}
+                  onChange={(e) => onChangeBh(Number(e.target.value))}
+                  className="rounded-lg border border-sky-500/50 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-sm font-bold text-sky-700 dark:text-sky-300 focus:border-sky-500 focus:outline-none"
+                >
+                  {Array.from(
+                    { length: MAX_BH - MIN_BH + 1 },
+                    (_, i) => MIN_BH + i
+                  ).map((bh) => (
+                    <option key={bh} value={bh}>
+                      {t.bhShort} {bh}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <select
+                  id="hall-select"
+                  value={activeVillage.townHallLevel}
+                  onChange={(e) => onChangeTh(Number(e.target.value))}
+                  className="rounded-lg border border-amber-500/50 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-sm font-bold text-amber-700 dark:text-amber-300 focus:border-amber-500 focus:outline-none"
+                >
+                  {Array.from(
+                    { length: MAX_TH - MIN_TH + 1 },
+                    (_, i) => MIN_TH + i
+                  ).map((th) => (
                     <option key={th} value={th}>
                       {t.thShort} {th}
                     </option>
-                  )
-                )}
-              </select>
+                  ))}
+                </select>
+              )}
             </div>
 
             <div className="flex items-center gap-2">

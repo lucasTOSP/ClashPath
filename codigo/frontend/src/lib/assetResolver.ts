@@ -2,10 +2,8 @@ import { Category } from '../types/game';
 
 /**
  * Returns the ordered list of sprite URL candidates for a given entity and level.
- * 1. Exact level sprite: /assets/<category>/<slug>/lvl_<level>.png
- * 2. Default entity sprite: /assets/<category>/<slug>/default.png
- *
- * If all image candidates fail to load, the UI falls back to a styled SVG emblem + level badge.
+ * Home Village: /assets/<category>/<slug>/lvl_<level>.png
+ * Builder Base: /assets/builder_base/<category>/<slug>/lvl_<level>.png
  */
 export function getSpriteCandidates(
   category: Category,
@@ -15,10 +13,15 @@ export function getSpriteCandidates(
   const safeLevel = Math.max(0, Math.floor(level));
   const candidates: string[] = [];
 
+  const isBuilderBase = category.startsWith('bb_');
+  const folderPath = isBuilderBase
+    ? `/assets/builder_base/${category.replace(/^bb_/, '')}/${slug}`
+    : `/assets/${category}/${slug}`;
+
   if (safeLevel > 0) {
-    candidates.push(`/assets/${category}/${slug}/lvl_${safeLevel}.png`);
+    candidates.push(`${folderPath}/lvl_${safeLevel}.png`);
   }
-  candidates.push(`/assets/${category}/${slug}/default.png`);
+  candidates.push(`${folderPath}/default.png`);
 
   return candidates;
 }
@@ -30,5 +33,15 @@ export function getTownHallSpriteCandidates(thLevel: number): string[] {
   return [
     `/assets/town_hall/lvl_${thLevel}.png`,
     `/assets/town_hall/default.png`,
+  ];
+}
+
+/**
+ * Returns the sprite path for Builder Hall emblems (optional Fan Kit asset).
+ */
+export function getBuilderHallSpriteCandidates(bhLevel: number): string[] {
+  return [
+    `/assets/builder_base/builder_hall/lvl_${bhLevel}.png`,
+    `/assets/builder_base/builder_hall/default.png`,
   ];
 }

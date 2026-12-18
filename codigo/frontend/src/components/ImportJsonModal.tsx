@@ -167,13 +167,23 @@ export function ImportJsonModal({
                 {t.validJsonPreviewTitle}
               </div>
 
-              <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
+              <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-5">
                 <div className="rounded-lg bg-white/80 dark:bg-slate-950/70 p-2">
                   <span className="text-slate-500 dark:text-slate-400">
                     {t.previewTownHall}
                   </span>
                   <div className="mt-0.5 text-sm font-bold text-amber-600 dark:text-amber-300">
                     {t.thShort} {preview.townHallLevel}
+                  </div>
+                </div>
+                <div className="rounded-lg bg-white/80 dark:bg-slate-950/70 p-2">
+                  <span className="text-slate-500 dark:text-slate-400">
+                    {t.previewBuilderHall}
+                  </span>
+                  <div className="mt-0.5 text-sm font-bold text-sky-600 dark:text-sky-300">
+                    {preview.hasBuilderBase
+                      ? `${t.bhShort} ${preview.builderHallLevel}`
+                      : '—'}
                   </div>
                 </div>
                 <div className="rounded-lg bg-white/80 dark:bg-slate-950/70 p-2">

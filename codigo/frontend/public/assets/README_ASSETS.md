@@ -93,3 +93,32 @@ Para cada item e nível, o frontend tenta carregar automaticamente:
 
 ### Muros (`walls`)
 - `public/assets/walls/wall/` — Muros (`lvl_1.png` ... `lvl_20.png`)
+
+
+---
+
+## Base do Construtor (`public/assets/builder_base/`) — CC 1 ao CC 10
+
+### Casa do Construtor (`builder_hall`)
+- `public/assets/builder_base/builder_hall/lvl_1.png` ... `lvl_10.png`
+
+### Defesas (`builder_base/defenses`)
+- `cannon`, `archer_tower`, `double_cannon`, `hidden_tesla`, `firecrackers`, `crusher`, `guard_post`, `air_bombs`, `multi_mortar`, `roaster`, `giant_cannon`, `mega_tesla`, `lava_launcher`, `x_bow`
+
+### Recursos & Especiais (`builder_base/resources`)
+- `gold_mine`, `elixir_collector`, `gold_storage`, `elixir_storage`, `gem_mine`, `clock_tower`, `otto_outpost`, `bob_control`
+
+### Exército (`builder_base/army`)
+- `builder_barracks`, `star_laboratory`, `army_camp`, `reinforcement_camp`, `healing_hut`
+
+### Armadilhas (`builder_base/traps`)
+- `push_trap`, `spring_trap`, `mine`, `mega_mine`
+
+### Heróis (`builder_base/heroes`)
+- `battle_machine` (Máquina de Batalha), `battle_copter` (Helicóptero de Batalha)
+
+### Laboratório Estelar (`builder_base/laboratory`)
+- `raged_barbarian`, `sneaky_archer`, `boxer_giant`, `beta_minion`, `bomber`, `baby_dragon`, `cannon_cart`, `night_witch`, `drop_ship`, `power_pekka`, `hog_glider`, `electrofire_wizard`
+
+### Muros (`builder_base/walls`)
+- `public/assets/builder_base/walls/wall/lvl_1.png` ... `lvl_10.png`

@@ -7,6 +7,7 @@ import {
   exportBackupJson,
   loadAppState,
   parseBackupJson,
+  resizeVillageForBh,
   resizeVillageForTh,
   saveAppState,
 } from '../storage';
@@ -86,5 +87,19 @@ describe('storage', () => {
     const downgraded = resizeVillageForTh(upgraded, 1);
     expect(downgraded.townHallLevel).toBe(1);
     expect(downgraded.items[1000008].levels).toEqual([2, 2]);
+  });
+
+  it('resizes Builder Base items properly when changing Builder Hall level (BH1 to BH10)', () => {
+    const village = createVillageProfile('Teste BH', 11, 4);
+    village.builderItems[1000044] = { entityId: 1000044, levels: [4, 3] };
+
+    const upgraded = resizeVillageForBh(village, 10);
+    expect(upgraded.builderHallLevel).toBe(10);
+    expect(upgraded.builderItems[1000044].levels).toEqual([4, 3, 0]); // 3 cannons at BH10
+    expect(upgraded.builderItems[1000033].levels).toHaveLength(180); // 180 walls at BH10
+
+    const downgraded = resizeVillageForBh(upgraded, 1);
+    expect(downgraded.builderHallLevel).toBe(1);
+    expect(downgraded.builderItems[1000044].levels).toEqual([1]);
   });
 });

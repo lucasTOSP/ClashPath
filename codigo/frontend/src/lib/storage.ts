@@ -1,4 +1,16 @@
-import { CATALOG, MAX_TH, MIN_TH, getMaxCountForTh, getMaxLevelForTh } from '../data/catalog';
+import {
+  BUILDER_CATALOG,
+  MAX_BH,
+  MIN_BH,
+  getMaxCountForBh,
+} from '../data/builderCatalog';
+import {
+  CATALOG,
+  MAX_TH,
+  MIN_TH,
+  getMaxCountForTh,
+  getMaxLevelForTh,
+} from '../data/catalog';
 import {
   AppPreferences,
   AppStorageState,
@@ -53,9 +65,25 @@ export function createEmptyItemsForTh(
   return items;
 }
 
+export function createEmptyItemsForBh(
+  builderHallLevel: number
+): Record<number, VillageItemState> {
+  const items: Record<number, VillageItemState> = {};
+  for (const entity of BUILDER_CATALOG) {
+    const count = getMaxCountForBh(entity, builderHallLevel);
+    if (count > 0) {
+      items[entity.id] = {
+        entityId: entity.id,
+        levels: Array(count).fill(0),
+        timers: Array(count).fill(null),
+      };
+    }
+  }
+  return items;
+}
+
 /**
- * Adjusts item arrays when the user changes Town Hall level,
- * preserving existing levels while expanding or clamping to the new TH limits.
+ * Adjusts Home Village item arrays when the user changes Town Hall level.
  */
 export function resizeVillageForTh(
   village: VillageProfile,
@@ -94,23 +122,67 @@ export function resizeVillageForTh(
   };
 }
 
+/**
+ * Adjusts Builder Base item arrays when the user changes Builder Hall level.
+ */
+export function resizeVillageForBh(
+  village: VillageProfile,
+  newBh: number
+): VillageProfile {
+  const clampedBh = Math.max(MIN_BH, Math.min(MAX_BH, Math.floor(newBh)));
+  const updatedBuilderItems: Record<number, VillageItemState> = {};
+
+  for (const entity of BUILDER_CATALOG) {
+    const maxCount = getMaxCountForBh(entity, clampedBh);
+    const maxLevel = getMaxLevelForTh(entity, clampedBh);
+    if (maxCount === 0) continue;
+
+    const existing = village.builderItems?.[entity.id];
+    const levels: number[] = [];
+    const timers: (number | null)[] = [];
+
+    for (let i = 0; i < maxCount; i++) {
+      const prevLvl = existing?.levels[i] ?? 0;
+      levels.push(Math.max(0, Math.min(maxLevel, prevLvl)));
+      timers.push(existing?.timers?.[i] ?? null);
+    }
+
+    updatedBuilderItems[entity.id] = {
+      entityId: entity.id,
+      levels,
+      timers,
+    };
+  }
+
+  return {
+    ...village,
+    builderHallLevel: clampedBh,
+    builderItems: updatedBuilderItems,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
 export function createVillageProfile(
   name = 'Minha Vila Principal',
-  townHallLevel = 9
+  townHallLevel = 9,
+  builderHallLevel = 5
 ): VillageProfile {
   const clampedTh = Math.max(MIN_TH, Math.min(MAX_TH, townHallLevel));
+  const clampedBh = Math.max(MIN_BH, Math.min(MAX_BH, builderHallLevel));
   return {
     id: generateId(),
     name,
     townHallLevel: clampedTh,
+    builderHallLevel: clampedBh,
     goldPassDiscount: 0,
     items: createEmptyItemsForTh(clampedTh),
+    builderItems: createEmptyItemsForBh(clampedBh),
     updatedAt: new Date().toISOString(),
   };
 }
 
 export function createDefaultAppState(): AppStorageState {
-  const firstVillage = createVillageProfile('Minha Vila Principal', 9);
+  const firstVillage = createVillageProfile('Minha Vila Principal', 9, 5);
   return {
     version: STORAGE_VERSION,
     activeVillageId: firstVillage.id,
@@ -161,6 +233,10 @@ function sanitizeAppState(raw: unknown): AppStorageState | null {
       typeof v.townHallLevel === 'number'
         ? Math.max(MIN_TH, Math.min(MAX_TH, Math.floor(v.townHallLevel)))
         : 9;
+    const bh =
+      typeof v.builderHallLevel === 'number'
+        ? Math.max(MIN_BH, Math.min(MAX_BH, Math.floor(v.builderHallLevel)))
+        : 5;
     const discount: GoldPassDiscount = isValidDiscount(v.goldPassDiscount)
       ? v.goldPassDiscount
       : 0;
@@ -168,14 +244,22 @@ function sanitizeAppState(raw: unknown): AppStorageState | null {
       v.items && typeof v.items === 'object' && !Array.isArray(v.items)
         ? v.items
         : createEmptyItemsForTh(th);
+    const builderItems =
+      v.builderItems &&
+      typeof v.builderItems === 'object' &&
+      !Array.isArray(v.builderItems)
+        ? v.builderItems
+        : createEmptyItemsForBh(bh);
 
     validVillages.push({
       id,
       name,
       tag: typeof v.tag === 'string' ? v.tag : undefined,
       townHallLevel: th,
+      builderHallLevel: bh,
       goldPassDiscount: discount,
       items,
+      builderItems,
       updatedAt:
         typeof v.updatedAt === 'string' ? v.updatedAt : new Date().toISOString(),
     });
@@ -236,7 +320,10 @@ export function exportBackupJson(state: AppStorageState): string {
   );
 }
 
-export function parseBackupJson(jsonText: string, language: Language = 'pt-BR'): AppStorageState {
+export function parseBackupJson(
+  jsonText: string,
+  language: Language = 'pt-BR'
+): AppStorageState {
   const isEn = language === 'en';
   let parsed: unknown;
   try {

@@ -1,11 +1,15 @@
-import { Category, EntityDefinition, Language } from '../types/game';
+import { Category, EntityDefinition, Language, VillageMode } from '../types/game';
 
 export interface Translations {
   appSubtitle: string;
+  homeVillageTab: string;
+  builderBaseTab: string;
   thShort: string;
+  bhShort: string;
   lvlShort: string;
   villageLabel: string;
   townHallLabel: string;
+  builderHallLabel: string;
   goldPassLabel: string;
   goldPassNone: string;
   importJsonButton: string;
@@ -18,39 +22,42 @@ export interface Translations {
   switchToLight: string;
   switchToDark: string;
   switchLanguage: string;
-  overallProgress: (th: number) => string;
+  overallProgress: (hallLabel: string, level: number) => string;
   levelsCompleted: (done: string, total: string) => string;
   discountActive: (discount: number) => string;
   remainingTimeTitle: string;
   totalBuilderTime: string;
   completedLabel: string;
   withFiveBuilders: string;
-  allMaxedForTh: string;
+  withTwoBuilders: string;
+  allMaxedForHall: (hallLabel: string) => string;
   remainingResourcesTitle: string;
   goldLabel: string;
   elixirLabel: string;
   darkElixirLabel: string;
+  builderGoldLabel: string;
+  builderElixirLabel: string;
   unlocksLater: string;
   maxedCount: (maxed: number, total: number) => string;
   searchPlaceholder: string;
   onlyPendingButton: string;
-  emptyBannerTitle: string;
+  emptyBannerTitle: (mode: VillageMode) => string;
   emptyBannerDesc: string;
   testSampleButton: string;
   pasteJsonButton: string;
-  allCategoryMaxed: (categoryLabel: string, th: number) => string;
-  noItemsInCategory: (categoryLabel: string, th: number) => string;
+  allCategoryMaxed: (categoryLabel: string, hallLabel: string, lvl: number) => string;
+  noItemsInCategory: (categoryLabel: string, hallLabel: string, lvl: number) => string;
   clearSearch: string;
   showMaxedToo: string;
-  maxForThBadge: (th: number) => string;
-  maxLevelForTh: (th: number, maxLvl: number) => string;
+  maxForHallBadge: (hallLabel: string, lvl: number) => string;
+  maxLevelForHall: (hallLabel: string, lvl: number, maxLvl: number) => string;
   maxAllButton: string;
   maxAllTitle: (name: string, maxLvl: number) => string;
   notBuilt: string;
   levelLabel: (lvl: number) => string;
   nextLevelEach: (nextLvl: number) => string;
   eachLabel: string;
-  atMaxForTh: (th: number) => string;
+  atMaxForHall: (hallLabel: string, lvl: number) => string;
   decreaseLevelTitle: string;
   increaseLevelTitle: string;
   setMaxLevelTitle: (maxLvl: number) => string;
@@ -66,6 +73,7 @@ export interface Translations {
   loadSampleButton: string;
   validJsonPreviewTitle: string;
   previewTownHall: string;
+  previewBuilderHall: string;
   previewTag: string;
   tagNotProvided: string;
   previewRecognized: string;
@@ -97,52 +105,63 @@ export interface Translations {
 }
 
 const PT_BR: Translations = {
-  appSubtitle: 'Acompanhe a evolução da sua vila no Clash of Clans (CV 1–19)',
+  appSubtitle: 'Vila Principal (CV 1–19) & Base do Construtor (CC 1–10)',
+  homeVillageTab: 'Vila Principal',
+  builderBaseTab: 'Base do Construtor',
   thShort: 'CV',
+  bhShort: 'CC',
   lvlShort: 'Nv.',
-  villageLabel: 'Vila:',
+  villageLabel: 'Conta:',
   townHallLabel: 'Centro de Vila:',
+  builderHallLabel: 'Casa do Construtor:',
   goldPassLabel: 'Bilhete Dourado:',
   goldPassNone: 'Sem',
   importJsonButton: 'Importar JSON do Jogo',
   backupButton: 'Backup',
-  renameVillageTitle: 'Renomear vila',
-  addVillageTitle: 'Adicionar nova vila',
-  deleteVillageTitle: 'Excluir vila atual',
+  renameVillageTitle: 'Renomear conta',
+  addVillageTitle: 'Adicionar nova conta',
+  deleteVillageTitle: 'Excluir conta atual',
   saveNameTitle: 'Salvar nome',
   cancelTitle: 'Cancelar',
   switchToLight: 'Ativar modo claro',
   switchToDark: 'Ativar modo noturno',
   switchLanguage: 'Mudar idioma para Inglês',
-  overallProgress: (th) => `Progresso Geral (CV ${th})`,
+  overallProgress: (hall, lvl) => `Progresso Geral (${hall} ${lvl})`,
   levelsCompleted: (done, total) => `${done} de ${total} níveis concluídos`,
   discountActive: (d) => `-${d}% ativo`,
   remainingTimeTitle: 'Tempo Restante',
   totalBuilderTime: 'Total acumulado',
   completedLabel: 'Concluído!',
   withFiveBuilders: 'Com 5 construtores:',
-  allMaxedForTh: 'Todos os itens catalogados estão no máximo deste CV.',
+  withTwoBuilders: 'Com 2 construtores (O.T.T.O.):',
+  allMaxedForHall: (hall) =>
+    `Todos os itens catalogados estão no máximo deste ${hall}.`,
   remainingResourcesTitle: 'Recursos Restantes Estimados',
   goldLabel: 'Ouro',
   elixirLabel: 'Elixir',
   darkElixirLabel: 'Negro',
+  builderGoldLabel: 'Ouro Constr.',
+  builderElixirLabel: 'Elixir Constr.',
   unlocksLater: 'Desbloqueia depois',
   maxedCount: (maxed, total) => `${maxed}/${total} no máx`,
   searchPlaceholder: 'Buscar item...',
   onlyPendingButton: 'Apenas pendentes',
-  emptyBannerTitle: 'Sua vila ainda está zerada!',
+  emptyBannerTitle: (mode) =>
+    mode === 'builder'
+      ? 'Sua Base do Construtor ainda está zerada!'
+      : 'Sua vila ainda está zerada!',
   emptyBannerDesc:
-    'Cole o JSON exportado direto do Clash of Clans para preencher tudo automaticamente, ou carregue a vila de exemplo (CV 11) em 1 clique.',
-  testSampleButton: 'Testar com Vila CV 11',
+    'Cole o JSON exportado direto do Clash of Clans para preencher Vila Principal e Base do Construtor automaticamente, ou carregue o exemplo em 1 clique.',
+  testSampleButton: 'Testar com Exemplo (CV 11 / CC 7)',
   pasteJsonButton: 'Colar meu JSON',
-  allCategoryMaxed: (cat, th) =>
-    `Tudo em ${cat} já está no máximo do CV ${th}!`,
-  noItemsInCategory: (cat, th) =>
-    `Nenhum item de ${cat} disponível para este filtro no CV ${th}.`,
+  allCategoryMaxed: (cat, hall, lvl) =>
+    `Tudo em ${cat} já está no máximo do ${hall} ${lvl}!`,
+  noItemsInCategory: (cat, hall, lvl) =>
+    `Nenhum item de ${cat} disponível para este filtro no ${hall} ${lvl}.`,
   clearSearch: 'Limpar busca',
   showMaxedToo: 'Mostrar também maximizados',
-  maxForThBadge: (th) => `Máx CV ${th}`,
-  maxLevelForTh: (th, maxLvl) => `Máx CV ${th}: Nv. ${maxLvl}`,
+  maxForHallBadge: (hall, lvl) => `Máx ${hall} ${lvl}`,
+  maxLevelForHall: (hall, lvl, maxLvl) => `Máx ${hall} ${lvl}: Nv. ${maxLvl}`,
   maxAllButton: 'Máx todos',
   maxAllTitle: (name, maxLvl) =>
     `Definir todas as instâncias de ${name} para Nv. ${maxLvl}`,
@@ -150,7 +169,7 @@ const PT_BR: Translations = {
   levelLabel: (lvl) => `Nível ${lvl}`,
   nextLevelEach: (nextLvl) => `Próx. Nv. ${nextLvl}:`,
   eachLabel: 'cada',
-  atMaxForTh: (th) => `No nível máximo do CV ${th}`,
+  atMaxForHall: (hall, lvl) => `No nível máximo do ${hall} ${lvl}`,
   decreaseLevelTitle: 'Diminuir nível',
   increaseLevelTitle: 'Aumentar nível',
   setMaxLevelTitle: (maxLvl) => `Definir para o nível máximo (${maxLvl})`,
@@ -159,7 +178,7 @@ const PT_BR: Translations = {
   instantLabel: 'Instantâneo',
   importModalTitle: 'Importar JSON Oficial do Jogo',
   importModalSubtitle:
-    'Atualize todos os níveis da sua vila automaticamente em segundos',
+    'Atualiza Vila Principal e Base do Construtor automaticamente em segundos',
   importHowToTitle: 'Como copiar o JSON no Clash of Clans:',
   importSteps: [
     'Abra o Clash of Clans e toque em Configurações (engrenagem).',
@@ -168,37 +187,38 @@ const PT_BR: Translations = {
     'Cole o conteúdo abaixo ou teste agora com a vila de exemplo.',
   ],
   jsonContentLabel: 'Conteúdo JSON',
-  loadSampleButton: 'Carregar vila de exemplo (CV 11)',
+  loadSampleButton: 'Carregar exemplo (CV 11 + CC 7)',
   validJsonPreviewTitle: 'JSON válido! Pré-visualização pronta para importar:',
   previewTownHall: 'Centro de Vila',
+  previewBuilderHall: 'Casa do Construtor',
   previewTag: 'Tag',
   tagNotProvided: 'Não informada',
   previewRecognized: 'Itens reconhecidos',
   previewActiveTimers: 'Melhorias ativas',
   ignoredNotice: (count) =>
     `Nota: ${count} item(ns) ainda não catalogado(s) foram ignorados com segurança.`,
-  updateCurrentVillage: (name) => `Atualizar vila atual (${name})`,
-  createNewVillageOption: 'Criar nova vila',
-  newVillagePlaceholder: 'Nome da nova vila (ex.: Conta Secundária)',
+  updateCurrentVillage: (name) => `Atualizar conta atual (${name})`,
+  createNewVillageOption: 'Criar nova conta',
+  newVillagePlaceholder: 'Nome da nova conta (ex.: Conta Secundária)',
   cancelButton: 'Cancelar',
   applyImportButton: 'Aplicar Importação',
   genericJsonError: 'Erro ao interpretar o JSON fornecido.',
   backupModalTitle: 'Backup e Restauração (localStorage)',
   backupDesc: (count) =>
-    `Seus dados ficam salvos localmente no navegador (${count} ${
-      count > 1 ? 'vilas' : 'vila'
-    }). Exporte um arquivo .json para guardar com segurança ou transferir para outro dispositivo.`,
+    `Seus dados (Vila Principal e Base do Construtor) ficam salvos localmente no navegador (${count} ${
+      count > 1 ? 'contas' : 'conta'
+    }). Exporte um arquivo .json para guardar com segurança.`,
   exportBackupButton: 'Exportar Backup (.json)',
   restoreBackupButton: 'Restaurar Backup (.json)',
   backupDownloadedMsg: 'Backup baixado com sucesso!',
-  backupRestoredMsg: (count) => `Backup restaurado com ${count} vila(s)!`,
+  backupRestoredMsg: (count) => `Backup restaurado com ${count} conta(s)!`,
   backupGenericError: 'Erro ao restaurar backup.',
   fanContentPrefix:
     'Este material não é oficial e não é endossado pela Supercell. Para mais informações, consulte a',
   fanContentLinkText: 'Política de Conteúdo de Fãs da Supercell',
   fanContentUrl: 'https://supercell.com/en/fan-content-policy/pt/',
   footerMeta:
-    '100% Client-Side • CV 1 ao CV 19 • Dados salvos localmente no navegador • Sprites opcionais em public/assets/',
+    '100% Client-Side • CV 1–19 & CC 1–10 • Dados salvos no navegador • Sprites opcionais em public/assets/',
   subGroups: {
     merged: 'Defesa Fundida',
     elixir_troop: 'Tropa de Elixir',
@@ -206,6 +226,7 @@ const PT_BR: Translations = {
     elixir_spell: 'Feitiço de Elixir',
     dark_spell: 'Feitiço Sombrio',
     siege: 'Máquina de Cerco',
+    bb_troop: 'Tropa Constr.',
   },
   categories: {
     defenses: 'Defesas',
@@ -216,55 +237,74 @@ const PT_BR: Translations = {
     laboratory: 'Laboratório',
     pets: 'Pets',
     walls: 'Muros',
+    bb_defenses: 'Defesas',
+    bb_resources: 'Recursos',
+    bb_army: 'Exército',
+    bb_traps: 'Armadilhas',
+    bb_heroes: 'Heróis',
+    bb_laboratory: 'Lab. Estelar',
+    bb_walls: 'Muros',
   },
 };
 
 const EN: Translations = {
-  appSubtitle: 'Track your Clash of Clans village progression (TH 1–19)',
+  appSubtitle: 'Home Village (TH 1–19) & Builder Base (BH 1–10)',
+  homeVillageTab: 'Home Village',
+  builderBaseTab: 'Builder Base',
   thShort: 'TH',
+  bhShort: 'BH',
   lvlShort: 'Lv.',
-  villageLabel: 'Village:',
+  villageLabel: 'Account:',
   townHallLabel: 'Town Hall:',
+  builderHallLabel: 'Builder Hall:',
   goldPassLabel: 'Gold Pass:',
   goldPassNone: 'None',
   importJsonButton: 'Import Game JSON',
   backupButton: 'Backup',
-  renameVillageTitle: 'Rename village',
-  addVillageTitle: 'Add new village',
-  deleteVillageTitle: 'Delete current village',
+  renameVillageTitle: 'Rename account',
+  addVillageTitle: 'Add new account',
+  deleteVillageTitle: 'Delete current account',
   saveNameTitle: 'Save name',
   cancelTitle: 'Cancel',
   switchToLight: 'Switch to light mode',
   switchToDark: 'Switch to dark mode',
   switchLanguage: 'Switch language to Portuguese',
-  overallProgress: (th) => `Overall Progress (TH ${th})`,
+  overallProgress: (hall, lvl) => `Overall Progress (${hall} ${lvl})`,
   levelsCompleted: (done, total) => `${done} of ${total} levels completed`,
   discountActive: (d) => `-${d}% active`,
   remainingTimeTitle: 'Remaining Time',
   totalBuilderTime: 'Total combined',
   completedLabel: 'Maxed!',
   withFiveBuilders: 'With 5 builders:',
-  allMaxedForTh: 'All cataloged items are maxed for this Town Hall.',
+  withTwoBuilders: 'With 2 builders (O.T.T.O.):',
+  allMaxedForHall: (hall) =>
+    `All cataloged items are maxed for this ${hall}.`,
   remainingResourcesTitle: 'Estimated Remaining Resources',
   goldLabel: 'Gold',
   elixirLabel: 'Elixir',
   darkElixirLabel: 'Dark',
+  builderGoldLabel: 'Builder Gold',
+  builderElixirLabel: 'Builder Elixir',
   unlocksLater: 'Unlocks later',
   maxedCount: (maxed, total) => `${maxed}/${total} maxed`,
   searchPlaceholder: 'Search item...',
   onlyPendingButton: 'Pending only',
-  emptyBannerTitle: 'Your village is currently empty!',
+  emptyBannerTitle: (mode) =>
+    mode === 'builder'
+      ? 'Your Builder Base is currently empty!'
+      : 'Your village is currently empty!',
   emptyBannerDesc:
-    'Paste the JSON exported directly from Clash of Clans to populate everything automatically, or load the sample TH 11 village in 1 click.',
-  testSampleButton: 'Try Sample TH 11',
+    'Paste the JSON exported directly from Clash of Clans to populate both Home Village and Builder Base automatically, or load the sample in 1 click.',
+  testSampleButton: 'Try Sample (TH 11 / BH 7)',
   pasteJsonButton: 'Paste My JSON',
-  allCategoryMaxed: (cat, th) => `Everything in ${cat} is maxed for TH ${th}!`,
-  noItemsInCategory: (cat, th) =>
-    `No ${cat} items match this filter at TH ${th}.`,
+  allCategoryMaxed: (cat, hall, lvl) =>
+    `Everything in ${cat} is maxed for ${hall} ${lvl}!`,
+  noItemsInCategory: (cat, hall, lvl) =>
+    `No ${cat} items match this filter at ${hall} ${lvl}.`,
   clearSearch: 'Clear search',
   showMaxedToo: 'Show maxed items too',
-  maxForThBadge: (th) => `Max TH ${th}`,
-  maxLevelForTh: (th, maxLvl) => `TH ${th} Max: Lv. ${maxLvl}`,
+  maxForHallBadge: (hall, lvl) => `Max ${hall} ${lvl}`,
+  maxLevelForHall: (hall, lvl, maxLvl) => `${hall} ${lvl} Max: Lv. ${maxLvl}`,
   maxAllButton: 'Max all',
   maxAllTitle: (name, maxLvl) =>
     `Set all ${name} instances to Lv. ${maxLvl}`,
@@ -272,7 +312,7 @@ const EN: Translations = {
   levelLabel: (lvl) => `Level ${lvl}`,
   nextLevelEach: (nextLvl) => `Next Lv. ${nextLvl}:`,
   eachLabel: 'each',
-  atMaxForTh: (th) => `Maxed for TH ${th}`,
+  atMaxForHall: (hall, lvl) => `Maxed for ${hall} ${lvl}`,
   decreaseLevelTitle: 'Decrease level',
   increaseLevelTitle: 'Increase level',
   setMaxLevelTitle: (maxLvl) => `Set to max level (${maxLvl})`,
@@ -281,7 +321,7 @@ const EN: Translations = {
   instantLabel: 'Instant',
   importModalTitle: 'Import Official Game JSON',
   importModalSubtitle:
-    'Update all your village levels automatically in seconds',
+    'Updates both Home Village and Builder Base automatically in seconds',
   importHowToTitle: 'How to copy the JSON in Clash of Clans:',
   importSteps: [
     'Open Clash of Clans and tap Settings (gear icon).',
@@ -290,37 +330,38 @@ const EN: Translations = {
     'Paste the content below or test right away with the sample village.',
   ],
   jsonContentLabel: 'JSON Content',
-  loadSampleButton: 'Load sample village (TH 11)',
+  loadSampleButton: 'Load sample (TH 11 + BH 7)',
   validJsonPreviewTitle: 'Valid JSON! Preview ready to import:',
   previewTownHall: 'Town Hall',
+  previewBuilderHall: 'Builder Hall',
   previewTag: 'Tag',
   tagNotProvided: 'Not provided',
   previewRecognized: 'Recognized items',
   previewActiveTimers: 'Active upgrades',
   ignoredNotice: (count) =>
     `Note: ${count} uncataloged item(s) were safely ignored.`,
-  updateCurrentVillage: (name) => `Update current village (${name})`,
-  createNewVillageOption: 'Create new village',
-  newVillagePlaceholder: 'New village name (e.g. Mini Account)',
+  updateCurrentVillage: (name) => `Update current account (${name})`,
+  createNewVillageOption: 'Create new account',
+  newVillagePlaceholder: 'New account name (e.g. Mini Account)',
   cancelButton: 'Cancel',
   applyImportButton: 'Apply Import',
   genericJsonError: 'Failed to parse the provided JSON.',
   backupModalTitle: 'Backup & Restore (localStorage)',
   backupDesc: (count) =>
-    `Your data is stored locally in your browser (${count} ${
-      count > 1 ? 'villages' : 'village'
-    }). Export a .json file to keep a safe copy or move to another device.`,
+    `Your data (Home Village & Builder Base) is stored locally in your browser (${count} ${
+      count > 1 ? 'accounts' : 'account'
+    }). Export a .json file to keep a safe copy.`,
   exportBackupButton: 'Export Backup (.json)',
   restoreBackupButton: 'Restore Backup (.json)',
   backupDownloadedMsg: 'Backup downloaded successfully!',
-  backupRestoredMsg: (count) => `Backup restored with ${count} village(s)!`,
+  backupRestoredMsg: (count) => `Backup restored with ${count} account(s)!`,
   backupGenericError: 'Failed to restore backup.',
   fanContentPrefix:
     'This material is unofficial and is not endorsed by Supercell. For more information see',
   fanContentLinkText: "Supercell's Fan Content Policy",
   fanContentUrl: 'https://supercell.com/en/fan-content-policy/',
   footerMeta:
-    '100% Client-Side • TH 1 to TH 19 • Saved locally in your browser • Optional sprites in public/assets/',
+    '100% Client-Side • TH 1–19 & BH 1–10 • Saved in your browser • Optional sprites in public/assets/',
   subGroups: {
     merged: 'Merged Defense',
     elixir_troop: 'Elixir Troop',
@@ -328,6 +369,7 @@ const EN: Translations = {
     elixir_spell: 'Elixir Spell',
     dark_spell: 'Dark Spell',
     siege: 'Siege Machine',
+    bb_troop: 'Builder Troop',
   },
   categories: {
     defenses: 'Defenses',
@@ -338,6 +380,13 @@ const EN: Translations = {
     laboratory: 'Laboratory',
     pets: 'Pets',
     walls: 'Walls',
+    bb_defenses: 'Defenses',
+    bb_resources: 'Resources',
+    bb_army: 'Army',
+    bb_traps: 'Traps',
+    bb_heroes: 'Heroes',
+    bb_laboratory: 'Star Lab',
+    bb_walls: 'Walls',
   },
 };
 

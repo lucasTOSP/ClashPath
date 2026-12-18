@@ -10,7 +10,7 @@ import {
   Swords,
 } from 'lucide-react';
 import { getSpriteCandidates } from '../lib/assetResolver';
-import { Category, Language } from '../types/game';
+import { Category, HomeCategory, Language } from '../types/game';
 
 interface BuildingSpriteProps {
   category: Category;
@@ -21,8 +21,8 @@ interface BuildingSpriteProps {
   size?: 'sm' | 'md' | 'lg';
 }
 
-const CATEGORY_STYLES: Record<
-  Category,
+const BASE_STYLES: Record<
+  HomeCategory,
   { bg: string; border: string; iconColor: string }
 > = {
   defenses: {
@@ -67,11 +67,15 @@ const CATEGORY_STYLES: Record<
   },
 };
 
+function toBaseCategory(category: Category): HomeCategory {
+  return category.replace(/^bb_/, '') as HomeCategory;
+}
+
 function CategoryIcon({
   category,
   className,
 }: {
-  category: Category;
+  category: HomeCategory;
   className: string;
 }) {
   switch (category) {
@@ -113,7 +117,8 @@ export function BuildingSprite({
   }, [category, slug, level]);
 
   const currentSrc = candidates[candidateIdx];
-  const style = CATEGORY_STYLES[category];
+  const baseCat = toBaseCategory(category);
+  const style = BASE_STYLES[baseCat];
 
   const boxSize =
     size === 'sm' ? 'h-10 w-10' : size === 'lg' ? 'h-16 w-16' : 'h-13 w-13';
@@ -135,7 +140,7 @@ export function BuildingSprite({
           onError={() => setCandidateIdx((prev) => prev + 1)}
         />
       ) : (
-        <CategoryIcon category={category} className={`${iconSize} ${style.iconColor}`} />
+        <CategoryIcon category={baseCat} className={`${iconSize} ${style.iconColor}`} />
       )}
 
       <span className="absolute right-0.5 bottom-0.5 rounded bg-slate-900/90 dark:bg-slate-950/90 px-1 py-0.5 text-[10px] font-bold leading-none text-amber-300 ring-1 ring-slate-700/80">

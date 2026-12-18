@@ -1,13 +1,15 @@
 import { Clock, Coins, Droplet, Flame, TrendingUp } from 'lucide-react';
-import { CATEGORIES_ORDER, CATEGORY_META } from '../data/catalog';
+import { CATEGORY_META } from '../data/catalog';
 import { formatDuration, formatPercent, formatResource } from '../lib/formatters';
 import { TRANSLATIONS } from '../lib/i18n';
-import { Category, Language, VillageProgressSummary } from '../types/game';
+import { Category, Language, VillageMode, VillageProgressSummary } from '../types/game';
 
 interface ProgressOverviewProps {
   summary: VillageProgressSummary;
-  townHallLevel: number;
+  villageMode: VillageMode;
+  hallLevel: number;
   goldPassDiscount: number;
+  categoriesOrder: Category[];
   activeCategory: Category;
   language: Language;
   onSelectCategory: (cat: Category) => void;
@@ -15,15 +17,20 @@ interface ProgressOverviewProps {
 
 export function ProgressOverview({
   summary,
-  townHallLevel,
+  villageMode,
+  hallLevel,
   goldPassDiscount,
+  categoriesOrder,
   activeCategory,
   language,
   onSelectCategory,
 }: ProgressOverviewProps) {
   const t = TRANSLATIONS[language];
   const locale = language === 'en' ? 'en-US' : 'pt-BR';
-  const estimatedFiveBuilders = Math.ceil(summary.remainingTimeSeconds / 5);
+  const isBuilder = villageMode === 'builder';
+  const hallLabel = isBuilder ? t.bhShort : t.thShort;
+  const builderDivisor = isBuilder ? 2 : 5;
+  const estimatedParallel = Math.ceil(summary.remainingTimeSeconds / builderDivisor);
 
   return (
     <section className="space-y-4">
@@ -33,17 +40,33 @@ export function ProgressOverview({
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-950 p-5 shadow-sm dark:shadow-lg">
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              <TrendingUp className="h-4 w-4 text-amber-500 dark:text-amber-400" />
-              {t.overallProgress(townHallLevel)}
+              <TrendingUp
+                className={`h-4 w-4 ${
+                  isBuilder
+                    ? 'text-sky-500 dark:text-sky-400'
+                    : 'text-amber-500 dark:text-amber-400'
+                }`}
+              />
+              {t.overallProgress(hallLabel, hallLevel)}
             </span>
-            <span className="text-2xl font-extrabold text-amber-600 dark:text-amber-400">
+            <span
+              className={`text-2xl font-extrabold ${
+                isBuilder
+                  ? 'text-sky-600 dark:text-sky-400'
+                  : 'text-amber-600 dark:text-amber-400'
+              }`}
+            >
               {formatPercent(summary.overallPercent, language)}
             </span>
           </div>
 
           <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-emerald-500 transition-all duration-500"
+              className={`h-full rounded-full transition-all duration-500 ${
+                isBuilder
+                  ? 'bg-gradient-to-r from-sky-500 via-cyan-400 to-emerald-400'
+                  : 'bg-gradient-to-r from-amber-500 via-yellow-400 to-emerald-500'
+              }`}
               style={{ width: `${Math.min(100, summary.overallPercent)}%` }}
             />
           </div>
@@ -86,13 +109,13 @@ export function ProgressOverview({
           <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
             {summary.remainingTimeSeconds > 0 ? (
               <>
-                {t.withFiveBuilders}{' '}
+                {isBuilder ? t.withTwoBuilders : t.withFiveBuilders}{' '}
                 <strong className="text-sky-700 dark:text-sky-300">
-                  ~{formatDuration(estimatedFiveBuilders, language)}
+                  ~{formatDuration(estimatedParallel, language)}
                 </strong>
               </>
             ) : (
-              t.allMaxedForTh
+              t.allMaxedForHall(hallLabel)
             )}
           </p>
         </div>
@@ -103,11 +126,15 @@ export function ProgressOverview({
             {t.remainingResourcesTitle}
           </span>
 
-          <div className="mt-3 grid grid-cols-3 gap-2">
+          <div
+            className={`mt-3 grid gap-2 ${
+              isBuilder ? 'grid-cols-2' : 'grid-cols-3'
+            }`}
+          >
             <div className="rounded-xl border border-amber-300/60 dark:border-amber-500/20 bg-amber-50 dark:bg-amber-500/5 p-2.5">
               <div className="flex items-center gap-1 text-[11px] font-medium text-amber-700 dark:text-amber-300">
                 <Coins className="h-3.5 w-3.5" />
-                {t.goldLabel}
+                {isBuilder ? t.builderGoldLabel : t.goldLabel}
               </div>
               <div className="mt-1 text-base font-bold text-amber-800 dark:text-amber-200">
                 {formatResource(summary.remainingCost.gold, language)}
@@ -117,30 +144,37 @@ export function ProgressOverview({
             <div className="rounded-xl border border-fuchsia-300/60 dark:border-fuchsia-500/20 bg-fuchsia-50 dark:bg-fuchsia-500/5 p-2.5">
               <div className="flex items-center gap-1 text-[11px] font-medium text-fuchsia-700 dark:text-fuchsia-300">
                 <Droplet className="h-3.5 w-3.5" />
-                {t.elixirLabel}
+                {isBuilder ? t.builderElixirLabel : t.elixirLabel}
               </div>
               <div className="mt-1 text-base font-bold text-fuchsia-800 dark:text-fuchsia-200">
                 {formatResource(summary.remainingCost.elixir, language)}
               </div>
             </div>
 
-            <div className="rounded-xl border border-violet-300/60 dark:border-violet-500/20 bg-violet-50 dark:bg-violet-500/5 p-2.5">
-              <div className="flex items-center gap-1 text-[11px] font-medium text-violet-700 dark:text-violet-300">
-                <Flame className="h-3.5 w-3.5" />
-                {t.darkElixirLabel}
+            {!isBuilder && (
+              <div className="rounded-xl border border-violet-300/60 dark:border-violet-500/20 bg-violet-50 dark:bg-violet-500/5 p-2.5">
+                <div className="flex items-center gap-1 text-[11px] font-medium text-violet-700 dark:text-violet-300">
+                  <Flame className="h-3.5 w-3.5" />
+                  {t.darkElixirLabel}
+                </div>
+                <div className="mt-1 text-base font-bold text-violet-800 dark:text-violet-200">
+                  {formatResource(summary.remainingCost.dark_elixir, language)}
+                </div>
               </div>
-              <div className="mt-1 text-base font-bold text-violet-800 dark:text-violet-200">
-                {formatResource(summary.remainingCost.dark_elixir, language)}
-              </div>
-            </div>
+            )}
           </div>
         </div>
       </div>
 
-      {/* Category Progress Mini Cards (8 Categories) */}
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-8">
-        {CATEGORIES_ORDER.map((cat) => {
+      {/* Category Progress Mini Cards */}
+      <div
+        className={`grid grid-cols-2 gap-2.5 sm:grid-cols-4 ${
+          isBuilder ? 'lg:grid-cols-7' : 'lg:grid-cols-8'
+        }`}
+      >
+        {categoriesOrder.map((cat) => {
           const stats = summary.categories[cat];
+          if (!stats) return null;
           const meta = CATEGORY_META[cat];
           const isSelected = activeCategory === cat;
           const isMaxed = stats.totalLevels > 0 && stats.percent >= 100;
@@ -152,7 +186,9 @@ export function ProgressOverview({
               onClick={() => onSelectCategory(cat)}
               className={`group rounded-xl border p-3 text-left transition cursor-pointer ${
                 isSelected
-                  ? 'border-amber-500/70 bg-white dark:bg-slate-900 shadow-md shadow-amber-500/10 ring-1 ring-amber-500/30'
+                  ? isBuilder
+                    ? 'border-sky-500/70 bg-white dark:bg-slate-900 shadow-md shadow-sky-500/10 ring-1 ring-sky-500/30'
+                    : 'border-amber-500/70 bg-white dark:bg-slate-900 shadow-md shadow-amber-500/10 ring-1 ring-amber-500/30'
                   : 'border-slate-200 dark:border-slate-800/80 bg-white/80 dark:bg-slate-900/50 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-white dark:hover:bg-slate-900/80'
               }`}
             >
@@ -178,6 +214,8 @@ export function ProgressOverview({
                   className={`h-full rounded-full transition-all duration-300 ${
                     isMaxed
                       ? 'bg-emerald-500 dark:bg-emerald-400'
+                      : isBuilder
+                      ? 'bg-gradient-to-r from-sky-500 to-cyan-400'
                       : 'bg-gradient-to-r from-amber-500 to-orange-400'
                   }`}
                   style={{

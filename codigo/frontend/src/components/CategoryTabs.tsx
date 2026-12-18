@@ -1,10 +1,16 @@
 import { Filter, Search } from 'lucide-react';
-import { CATEGORIES_ORDER } from '../data/catalog';
 import { formatPercent } from '../lib/formatters';
 import { TRANSLATIONS } from '../lib/i18n';
-import { Category, Language, VillageProgressSummary } from '../types/game';
+import {
+  Category,
+  Language,
+  VillageMode,
+  VillageProgressSummary,
+} from '../types/game';
 
 interface CategoryTabsProps {
+  villageMode: VillageMode;
+  categoriesOrder: Category[];
   activeCategory: Category;
   onSelectCategory: (cat: Category) => void;
   summary: VillageProgressSummary;
@@ -16,6 +22,8 @@ interface CategoryTabsProps {
 }
 
 export function CategoryTabs({
+  villageMode,
+  categoriesOrder,
   activeCategory,
   onSelectCategory,
   summary,
@@ -26,14 +34,16 @@ export function CategoryTabs({
   language,
 }: CategoryTabsProps) {
   const t = TRANSLATIONS[language];
+  const isBuilder = villageMode === 'builder';
 
   return (
     <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/60 p-3 shadow-sm dark:shadow-none sm:flex-row sm:items-center sm:justify-between">
       {/* Tabs */}
       <div className="flex flex-wrap gap-1.5">
-        {CATEGORIES_ORDER.map((cat) => {
+        {categoriesOrder.map((cat) => {
           const active = activeCategory === cat;
           const stats = summary.categories[cat];
+          if (!stats) return null;
           return (
             <button
               key={cat}
@@ -41,7 +51,9 @@ export function CategoryTabs({
               onClick={() => onSelectCategory(cat)}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition cursor-pointer ${
                 active
-                  ? 'bg-amber-500 text-slate-950 font-semibold shadow-sm'
+                  ? isBuilder
+                    ? 'bg-sky-500 text-white font-semibold shadow-sm'
+                    : 'bg-amber-500 text-slate-950 font-semibold shadow-sm'
                   : 'bg-slate-100 dark:bg-slate-950/60 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -50,7 +62,9 @@ export function CategoryTabs({
                 <span
                   className={`rounded px-1.5 py-0.5 text-[11px] font-bold leading-none ${
                     active
-                      ? 'bg-slate-950/20 text-slate-950'
+                      ? isBuilder
+                        ? 'bg-slate-950/25 text-white'
+                        : 'bg-slate-950/20 text-slate-950'
                       : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
                   }`}
                 >

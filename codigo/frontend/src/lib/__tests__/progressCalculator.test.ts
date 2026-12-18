@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BUILDER_CATALOG,
+  BUILDER_CATALOG_BY_ID,
+  MAX_BH,
+  getMaxCountForBh,
+} from '../../data/builderCatalog';
+import {
   CATALOG,
   CATALOG_BY_ID,
   MAX_TH,
@@ -69,8 +75,10 @@ describe('progressCalculator', () => {
       id: 'max-th19',
       name: 'Max TH19',
       townHallLevel: th,
+      builderHallLevel: 10,
       goldPassDiscount: 0,
       items: maxedItems,
+      builderItems: {},
       updatedAt: new Date().toISOString(),
     };
 
@@ -93,8 +101,10 @@ describe('progressCalculator', () => {
       id: 'sample',
       name: 'Sample TH11',
       townHallLevel: parsed.townHallLevel,
+      builderHallLevel: parsed.builderHallLevel,
       goldPassDiscount: 0,
       items: parsed.items,
+      builderItems: parsed.builderItems,
       updatedAt: new Date().toISOString(),
     };
 
@@ -118,5 +128,31 @@ describe('progressCalculator', () => {
     const next = getNextUpgradeInfo(cannon, maxTh5 - 1, 5, 20);
     expect(next).not.toBeNull();
     expect(next?.nextLevel).toBe(maxTh5);
+  });
+
+  it('calculates Builder Base BH10 max progress, heroes Lv35, Star Lab Lv20, and X-Bow Lv5 accurately', () => {
+    expect(MAX_BH).toBe(10);
+    expect(getMaxLevelForTh(BUILDER_CATALOG_BY_ID[28000003], 10)).toBe(35); // Battle Machine
+    expect(getMaxLevelForTh(BUILDER_CATALOG_BY_ID[28000005], 10)).toBe(35); // Battle Copter
+    expect(getMaxCountForBh(BUILDER_CATALOG_BY_ID[28000005], 7)).toBe(0);
+    expect(getMaxLevelForTh(BUILDER_CATALOG_BY_ID[4000042], 10)).toBe(20); // Electrofire Wizard
+    expect(getMaxLevelForTh(BUILDER_CATALOG_BY_ID[1000079], 10)).toBe(5); // BB X-Bow
+
+    const maxedBb: Record<number, VillageItemState> = {};
+    for (const entity of BUILDER_CATALOG) {
+      const count = getMaxCountForBh(entity, 10);
+      const maxLvl = getMaxLevelForTh(entity, 10);
+      if (count > 0) {
+        maxedBb[entity.id] = { entityId: entity.id, levels: Array(count).fill(maxLvl) };
+      }
+    }
+
+    const village = createVillageProfile('Max BH10', 19, 10);
+    village.builderItems = maxedBb;
+    const summary = calculateVillageProgress(village, 'builder');
+
+    expect(summary.overallPercent).toBe(100);
+    expect(summary.remainingTimeSeconds).toBe(0);
+    expect(summary.remainingCost).toEqual({ gold: 0, elixir: 0, dark_elixir: 0 });
   });
 });

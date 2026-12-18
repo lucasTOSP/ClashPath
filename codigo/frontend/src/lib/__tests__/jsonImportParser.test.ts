@@ -8,9 +8,16 @@ describe('jsonImportParser', () => {
 
     expect(result.tag).toBe('#9Q8L2V0P');
     expect(result.townHallLevel).toBe(11);
-    expect(result.activeTimersCount).toBe(4);
+    expect(result.hasBuilderBase).toBe(true);
+    expect(result.builderHallLevel).toBe(7);
+    expect(result.activeTimersCount).toBe(6);
     expect(result.ignoredCount).toBe(1);
     expect(result.ignoredIds).toContain(1000093);
+
+    // Builder Base parsed from sample export (BH7)
+    expect(result.builderItems[28000003].levels).toEqual([15]); // Battle Machine
+    expect(result.builderItems[1000033].levels).toHaveLength(140); // BH7 walls
+    expect(result.builderItems[4000031].levels).toEqual([14]); // Raged Barbarian
 
     // Cannons (ID 1000008): 3x lvl 15, 3x lvl 14, 1x lvl 13 (with timer)
     const cannons = result.items[1000008];

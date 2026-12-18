@@ -1,4 +1,9 @@
 import {
+  BUILDER_CATALOG,
+  BUILDER_CATEGORIES_ORDER,
+  getMaxCountForBh,
+} from '../data/builderCatalog';
+import {
   CATALOG,
   CATEGORIES_ORDER,
   getMaxCountForTh,
@@ -11,6 +16,7 @@ import {
   GoldPassDiscount,
   ResourceType,
   VillageItemState,
+  VillageMode,
   VillageProfile,
   VillageProgressSummary,
 } from '../types/game';
@@ -30,16 +36,22 @@ export function applyGoldPassDiscount(
   return Math.round(value * (1 - discount / 100));
 }
 
+function getEntityMaxCount(entity: EntityDefinition, hallLevel: number): number {
+  return entity.category.startsWith('bb_')
+    ? getMaxCountForBh(entity, hallLevel)
+    : getMaxCountForTh(entity, hallLevel);
+}
+
 /**
- * Returns normalized levels array for an entity at a given Town Hall.
+ * Returns normalized levels array for an entity at a given Town Hall / Builder Hall.
  */
 export function getNormalizedInstanceLevels(
   entity: EntityDefinition,
-  townHallLevel: number,
+  hallLevel: number,
   itemState?: VillageItemState
 ): number[] {
-  const maxCount = getMaxCountForTh(entity, townHallLevel);
-  const maxLevel = getMaxLevelForTh(entity, townHallLevel);
+  const maxCount = getEntityMaxCount(entity, hallLevel);
+  const maxLevel = getMaxLevelForTh(entity, hallLevel);
   const result: number[] = [];
 
   for (let i = 0; i < maxCount; i++) {
@@ -52,15 +64,15 @@ export function getNormalizedInstanceLevels(
 
 /**
  * Returns the cost and build time for the next single upgrade of an instance,
- * or null if it is already maxed for the current Town Hall.
+ * or null if it is already maxed for the current Hall level.
  */
 export function getNextUpgradeInfo(
   entity: EntityDefinition,
   currentLevel: number,
-  townHallLevel: number,
+  hallLevel: number,
   discount: GoldPassDiscount
 ): NextUpgradeInfo | null {
-  const maxLevel = getMaxLevelForTh(entity, townHallLevel);
+  const maxLevel = getMaxLevelForTh(entity, hallLevel);
   if (currentLevel >= maxLevel) return null;
 
   const nextLevelNum = currentLevel + 1;
@@ -80,13 +92,13 @@ export function getNextUpgradeInfo(
  */
 export function calculateEntityRemaining(
   entity: EntityDefinition,
-  townHallLevel: number,
+  hallLevel: number,
   discount: GoldPassDiscount,
   itemState?: VillageItemState
 ) {
-  const maxCount = getMaxCountForTh(entity, townHallLevel);
-  const maxLevel = getMaxLevelForTh(entity, townHallLevel);
-  const levels = getNormalizedInstanceLevels(entity, townHallLevel, itemState);
+  const maxCount = getEntityMaxCount(entity, hallLevel);
+  const maxLevel = getMaxLevelForTh(entity, hallLevel);
+  const levels = getNormalizedInstanceLevels(entity, hallLevel, itemState);
 
   let completedLevels = 0;
   const totalLevels = maxCount * maxLevel;
@@ -125,15 +137,16 @@ export function calculateEntityRemaining(
   };
 }
 
-/**
- * Calculates complete village progress across all categories and overall.
- */
-export function calculateVillageProgress(
-  village: VillageProfile
+function calculateProgressForSet(
+  catalog: EntityDefinition[],
+  categoriesOrder: Category[],
+  hallLevel: number,
+  discount: GoldPassDiscount,
+  itemsMap: Record<number, VillageItemState>
 ): VillageProgressSummary {
-  const categories = {} as Record<Category, CategoryProgress>;
+  const categories: Record<string, CategoryProgress> = {};
 
-  for (const cat of CATEGORIES_ORDER) {
+  for (const cat of categoriesOrder) {
     categories[cat] = {
       category: cat,
       completedLevels: 0,
@@ -151,16 +164,16 @@ export function calculateVillageProgress(
   let overallTime = 0;
   const overallCost = { gold: 0, elixir: 0, dark_elixir: 0 };
 
-  for (const entity of CATALOG) {
-    const maxCount = getMaxCountForTh(entity, village.townHallLevel);
-    const maxLevel = getMaxLevelForTh(entity, village.townHallLevel);
+  for (const entity of catalog) {
+    const maxCount = getEntityMaxCount(entity, hallLevel);
+    const maxLevel = getMaxLevelForTh(entity, hallLevel);
     if (maxCount === 0 || maxLevel === 0) continue;
 
     const stats = calculateEntityRemaining(
       entity,
-      village.townHallLevel,
-      village.goldPassDiscount,
-      village.items[entity.id]
+      hallLevel,
+      discount,
+      itemsMap[entity.id]
     );
 
     const catStats = categories[entity.category];
@@ -181,7 +194,7 @@ export function calculateVillageProgress(
     overallCost.dark_elixir += stats.remainingCost.dark_elixir;
   }
 
-  for (const cat of CATEGORIES_ORDER) {
+  for (const cat of categoriesOrder) {
     const c = categories[cat];
     c.percent = c.totalLevels > 0 ? (c.completedLevels / c.totalLevels) * 100 : 100;
   }
@@ -195,4 +208,30 @@ export function calculateVillageProgress(
     remainingCost: overallCost,
     categories,
   };
+}
+
+/**
+ * Calculates complete Home Village or Builder Base progress.
+ */
+export function calculateVillageProgress(
+  village: VillageProfile,
+  mode: VillageMode = 'home'
+): VillageProgressSummary {
+  if (mode === 'builder') {
+    return calculateProgressForSet(
+      BUILDER_CATALOG,
+      BUILDER_CATEGORIES_ORDER,
+      village.builderHallLevel,
+      village.goldPassDiscount,
+      village.builderItems ?? {}
+    );
+  }
+
+  return calculateProgressForSet(
+    CATALOG,
+    CATEGORIES_ORDER,
+    village.townHallLevel,
+    village.goldPassDiscount,
+    village.items ?? {}
+  );
 }
