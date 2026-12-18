@@ -7,6 +7,7 @@ import {
   getMaxLevelForTh,
 } from '../data/catalog';
 import {
+  Language,
   OfficialExportEntry,
   OfficialGameExport,
   ParsedImportResult,
@@ -26,23 +27,30 @@ export class JsonImportError extends Error {
 }
 
 /**
- * Parses and validates the official Clash of Clans Export JSON string or object.
+ * Parses and validates the official Clash of Clans Export JSON string or object
+ * including buildings, traps, heroes, units (troops), spells, siege_machines, and pets.
  */
 export function parseOfficialGameExport(
-  input: string | OfficialGameExport
+  input: string | OfficialGameExport,
+  language: Language = 'pt-BR'
 ): ParsedImportResult {
+  const isEn = language === 'en';
   let raw: unknown;
 
   if (typeof input === 'string') {
     const trimmed = input.trim();
     if (!trimmed) {
-      throw new JsonImportError('O campo de JSON está vazio.');
+      throw new JsonImportError(
+        isEn ? 'JSON input is empty.' : 'O campo de JSON está vazio.'
+      );
     }
     try {
       raw = JSON.parse(trimmed);
     } catch {
       throw new JsonImportError(
-        'JSON inválido. Verifique se você copiou o conteúdo completo exportado pelo jogo.'
+        isEn
+          ? 'Invalid JSON. Make sure you copied the full export from the game.'
+          : 'JSON inválido. Verifique se você copiou o conteúdo completo exportado pelo jogo.'
       );
     }
   } else {
@@ -50,18 +58,28 @@ export function parseOfficialGameExport(
   }
 
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
-    throw new JsonImportError('Formato inválido: o arquivo deve ser um objeto JSON.');
+    throw new JsonImportError(
+      isEn
+        ? 'Invalid format: input must be a JSON object.'
+        : 'Formato inválido: o arquivo deve ser um objeto JSON.'
+    );
   }
 
   const data = raw as OfficialGameExport;
   const hasAnySection =
     Array.isArray(data.buildings) ||
     Array.isArray(data.traps) ||
-    Array.isArray(data.heroes);
+    Array.isArray(data.heroes) ||
+    Array.isArray(data.units) ||
+    Array.isArray(data.spells) ||
+    Array.isArray(data.siege_machines) ||
+    Array.isArray(data.pets);
 
   if (!hasAnySection) {
     throw new JsonImportError(
-      'JSON não reconhecido como exportação do Clash of Clans (faltam os campos buildings, traps ou heroes).'
+      isEn
+        ? 'Unrecognized Clash of Clans export JSON (missing buildings, traps, heroes, units, or spells).'
+        : 'JSON não reconhecido como exportação do Clash of Clans (faltam os campos buildings, traps, heroes, units ou spells).'
     );
   }
 
@@ -74,11 +92,15 @@ export function parseOfficialGameExport(
     }
   }
 
-  // 2. Collect all entries from buildings, traps, and heroes
+  // 2. Collect all entries from every supported section
   const allEntries: OfficialExportEntry[] = [
     ...(Array.isArray(data.buildings) ? data.buildings : []),
     ...(Array.isArray(data.traps) ? data.traps : []),
     ...(Array.isArray(data.heroes) ? data.heroes : []),
+    ...(Array.isArray(data.units) ? data.units : []),
+    ...(Array.isArray(data.spells) ? data.spells : []),
+    ...(Array.isArray(data.siege_machines) ? data.siege_machines : []),
+    ...(Array.isArray(data.pets) ? data.pets : []),
   ];
 
   const grouped = new Map<number, RawInstance[]>();

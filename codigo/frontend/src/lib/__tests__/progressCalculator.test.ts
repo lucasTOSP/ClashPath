@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { CATALOG, getMaxCountForTh, getMaxLevelForTh } from '../../data/catalog';
+import {
+  CATALOG,
+  CATALOG_BY_ID,
+  MAX_TH,
+  getMaxCountForTh,
+  getMaxLevelForTh,
+} from '../../data/catalog';
 import { SAMPLE_TH11_EXPORT } from '../../data/sampleExport';
 import { parseOfficialGameExport } from '../jsonImportParser';
 import {
@@ -11,6 +17,28 @@ import { createVillageProfile } from '../storage';
 import { VillageItemState, VillageProfile } from '../../types/game';
 
 describe('progressCalculator', () => {
+  it('supports up to TH19 with accurate hero, wall, lab, and pet caps', () => {
+    expect(MAX_TH).toBe(19);
+    // Barbarian King & Archer Queen max 115 at TH19
+    expect(getMaxLevelForTh(CATALOG_BY_ID[28000000], 19)).toBe(115);
+    expect(getMaxLevelForTh(CATALOG_BY_ID[28000001], 19)).toBe(115);
+    // Minion Prince unlocks TH9 (10) -> TH19 (100)
+    expect(getMaxCountForTh(CATALOG_BY_ID[28000006], 8)).toBe(0);
+    expect(getMaxLevelForTh(CATALOG_BY_ID[28000006], 9)).toBe(10);
+    expect(getMaxLevelForTh(CATALOG_BY_ID[28000006], 19)).toBe(100);
+    // Dragon Duke unlocks TH15 (10) -> TH19 (30)
+    expect(getMaxCountForTh(CATALOG_BY_ID[28000007], 14)).toBe(0);
+    expect(getMaxLevelForTh(CATALOG_BY_ID[28000007], 15)).toBe(10);
+    expect(getMaxLevelForTh(CATALOG_BY_ID[28000007], 19)).toBe(30);
+    // Walls: 350 segments & Lv 20 at TH19
+    expect(getMaxCountForTh(CATALOG_BY_ID[1000010], 19)).toBe(350);
+    expect(getMaxLevelForTh(CATALOG_BY_ID[1000010], 19)).toBe(20);
+    // Laboratory Lv 17, Hero Hall Lv 13, Clan Castle Lv 15 at TH19
+    expect(getMaxLevelForTh(CATALOG_BY_ID[1000007], 19)).toBe(17);
+    expect(getMaxLevelForTh(CATALOG_BY_ID[1000071], 19)).toBe(13);
+    expect(getMaxLevelForTh(CATALOG_BY_ID[1000014], 19)).toBe(15);
+  });
+
   it('returns 0% for an empty village', () => {
     const empty = createVillageProfile('Vila Vazia', 7);
     const summary = calculateVillageProgress(empty);
@@ -22,8 +50,8 @@ describe('progressCalculator', () => {
     expect(summary.remainingCost.gold).toBeGreaterThan(0);
   });
 
-  it('returns 100% and zero remaining costs/time for a fully maxed TH village', () => {
-    const th = 8;
+  it('returns 100% and zero remaining costs/time for a fully maxed TH19 village', () => {
+    const th = 19;
     const maxedItems: Record<number, VillageItemState> = {};
 
     for (const entity of CATALOG) {
@@ -38,8 +66,8 @@ describe('progressCalculator', () => {
     }
 
     const maxedVillage: VillageProfile = {
-      id: 'max-th8',
-      name: 'Max TH8',
+      id: 'max-th19',
+      name: 'Max TH19',
       townHallLevel: th,
       goldPassDiscount: 0,
       items: maxedItems,
@@ -48,6 +76,8 @@ describe('progressCalculator', () => {
 
     const summary = calculateVillageProgress(maxedVillage);
     expect(summary.overallPercent).toBe(100);
+    expect(summary.categories.laboratory.percent).toBe(100);
+    expect(summary.categories.pets.percent).toBe(100);
     expect(summary.remainingTimeSeconds).toBe(0);
     expect(summary.remainingCost).toEqual({ gold: 0, elixir: 0, dark_elixir: 0 });
   });
@@ -77,7 +107,6 @@ describe('progressCalculator', () => {
     expect(sum0.overallPercent).toBeCloseTo(sum20.overallPercent, 5);
     expect(sum20.remainingTimeSeconds).toBeLessThan(sum0.remainingTimeSeconds);
     expect(sum20.remainingCost.gold).toBeLessThan(sum0.remainingCost.gold);
-    // Allow tiny rounding variance across summed levels
     expect(sum20.remainingCost.gold / sum0.remainingCost.gold).toBeCloseTo(0.8, 3);
   });
 

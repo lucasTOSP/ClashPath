@@ -1,21 +1,35 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Castle,
+  Check,
   Download,
   Edit3,
   FileJson,
+  Languages,
+  Moon,
   Plus,
   Sparkles,
+  Sun,
   Trash2,
-  Check,
   X,
 } from 'lucide-react';
 import { MAX_TH, MIN_TH } from '../data/catalog';
-import { GoldPassDiscount, VillageProfile } from '../types/game';
+import { getTownHallSpriteCandidates } from '../lib/assetResolver';
+import { TRANSLATIONS } from '../lib/i18n';
+import {
+  GoldPassDiscount,
+  Language,
+  ThemeMode,
+  VillageProfile,
+} from '../types/game';
 
 interface HeaderProps {
   villages: VillageProfile[];
   activeVillage: VillageProfile;
+  theme: ThemeMode;
+  language: Language;
+  onToggleTheme: () => void;
+  onToggleLanguage: () => void;
   onSelectVillage: (id: string) => void;
   onCreateVillage: () => void;
   onRenameVillage: (id: string, newName: string) => void;
@@ -31,6 +45,10 @@ const DISCOUNTS: GoldPassDiscount[] = [0, 10, 15, 20];
 export function Header({
   villages,
   activeVillage,
+  theme,
+  language,
+  onToggleTheme,
+  onToggleLanguage,
   onSelectVillage,
   onCreateVillage,
   onRenameVillage,
@@ -40,8 +58,21 @@ export function Header({
   onOpenImportModal,
   onOpenBackupModal,
 }: HeaderProps) {
+  const t = TRANSLATIONS[language];
   const [isEditingName, setIsEditingName] = useState(false);
   const [draftName, setDraftName] = useState(activeVillage.name);
+
+  const thCandidates = useMemo(
+    () => getTownHallSpriteCandidates(activeVillage.townHallLevel),
+    [activeVillage.townHallLevel]
+  );
+  const [thSpriteIdx, setThSpriteIdx] = useState(0);
+
+  useEffect(() => {
+    setThSpriteIdx(0);
+  }, [activeVillage.townHallLevel]);
+
+  const thSpriteSrc = thCandidates[thSpriteIdx];
 
   const startRename = () => {
     setDraftName(activeVillage.name);
@@ -57,55 +88,93 @@ export function Header({
   };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800/90 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md transition-colors">
       <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3.5 sm:px-6">
-        {/* Top Row: Brand + Actions */}
+        {/* Top Row: Brand + Preferences + Actions */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600 text-slate-950 shadow-lg shadow-amber-500/20">
-              <Castle className="h-5 w-5" />
+            <div className="relative flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600 text-slate-950 shadow-lg shadow-amber-500/20">
+              {thSpriteSrc ? (
+                <img
+                  src={thSpriteSrc}
+                  alt={`${t.thShort} ${activeVillage.townHallLevel}`}
+                  className="h-full w-full object-contain p-0.5"
+                  onError={() => setThSpriteIdx((prev) => prev + 1)}
+                />
+              ) : (
+                <Castle className="h-5 w-5" />
+              )}
+              <span className="absolute right-0.5 bottom-0.5 rounded bg-slate-950/90 px-1 py-0.5 text-[9px] font-extrabold leading-none text-amber-300">
+                {activeVillage.townHallLevel}
+              </span>
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-lg font-bold tracking-tight text-white">
+                <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
                   Clash Tracker
                 </h1>
-                <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-300 ring-1 ring-amber-500/30">
-                  MVP
+                <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/30">
+                  {t.thShort} 1–{MAX_TH}
                 </span>
               </div>
-              <p className="text-xs text-slate-400">
-                Acompanhe a evolução da sua vila no Clash of Clans
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {t.appSubtitle}
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {/* Language Switcher */}
+            <button
+              type="button"
+              onClick={onToggleLanguage}
+              title={t.switchLanguage}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 px-2.5 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 transition hover:border-amber-500/50 hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+            >
+              <Languages className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+              <span>{language === 'pt-BR' ? 'PT-BR' : 'EN'}</span>
+            </button>
+
+            {/* Light / Dark Mode Switcher */}
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              title={theme === 'dark' ? t.switchToLight : t.switchToDark}
+              aria-label={theme === 'dark' ? t.switchToLight : t.switchToDark}
+              className="inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 p-2 text-slate-700 dark:text-amber-300 transition hover:border-amber-500/50 hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+            >
+              {theme === 'dark' ? (
+                <Sun className="h-4 w-4" />
+              ) : (
+                <Moon className="h-4 w-4" />
+              )}
+            </button>
+
             <button
               type="button"
               onClick={onOpenImportModal}
               className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 px-3.5 py-2 text-sm font-semibold text-slate-950 shadow-md shadow-amber-500/20 transition hover:brightness-110 active:scale-[0.99] cursor-pointer"
             >
               <FileJson className="h-4 w-4" />
-              Importar JSON do Jogo
+              {t.importJsonButton}
             </button>
             <button
               type="button"
               onClick={onOpenBackupModal}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 transition hover:border-slate-400 dark:hover:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
             >
-              <Download className="h-4 w-4 text-slate-400" />
-              Backup
+              <Download className="h-4 w-4 text-slate-500 dark:text-slate-400" />
+              {t.backupButton}
             </button>
           </div>
         </div>
 
         {/* Bottom Control Strip: Village Selector, TH Selector, Gold Pass */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800/80 bg-slate-900/70 px-3 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-900/70 px-3 py-2.5">
           {/* Village Selector */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
-              Vila:
+            <span className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              {t.villageLabel}
             </span>
 
             {isEditingName ? (
@@ -119,21 +188,21 @@ export function Header({
                     if (e.key === 'Escape') setIsEditingName(false);
                   }}
                   autoFocus
-                  className="w-44 rounded-lg border border-amber-500/60 bg-slate-950 px-2.5 py-1 text-sm text-white focus:outline-none"
+                  className="w-44 rounded-lg border border-amber-500/60 bg-white dark:bg-slate-950 px-2.5 py-1 text-sm text-slate-900 dark:text-white focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={commitRename}
-                  className="rounded-md bg-emerald-500/20 p-1.5 text-emerald-300 hover:bg-emerald-500/30 cursor-pointer"
-                  title="Salvar nome"
+                  className="rounded-md bg-emerald-500/20 p-1.5 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/30 cursor-pointer"
+                  title={t.saveNameTitle}
                 >
                   <Check className="h-3.5 w-3.5" />
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsEditingName(false)}
-                  className="rounded-md bg-slate-800 p-1.5 text-slate-400 hover:text-white cursor-pointer"
-                  title="Cancelar"
+                  className="rounded-md bg-slate-200 dark:bg-slate-800 p-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                  title={t.cancelTitle}
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -143,11 +212,11 @@ export function Header({
                 <select
                   value={activeVillage.id}
                   onChange={(e) => onSelectVillage(e.target.value)}
-                  className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-sm font-medium text-white focus:border-amber-500 focus:outline-none"
+                  className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-sm font-medium text-slate-900 dark:text-white focus:border-amber-500 focus:outline-none"
                 >
                   {villages.map((v) => (
                     <option key={v.id} value={v.id}>
-                      {v.name} (CV {v.townHallLevel})
+                      {v.name} ({t.thShort} {v.townHallLevel})
                       {v.tag ? ` • ${v.tag}` : ''}
                     </option>
                   ))}
@@ -155,16 +224,16 @@ export function Header({
                 <button
                   type="button"
                   onClick={startRename}
-                  className="rounded-lg border border-slate-800 bg-slate-950 p-1.5 text-slate-400 transition hover:border-slate-700 hover:text-white cursor-pointer"
-                  title="Renomear vila"
+                  className="rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 p-1.5 text-slate-500 dark:text-slate-400 transition hover:border-slate-400 dark:hover:border-slate-700 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                  title={t.renameVillageTitle}
                 >
                   <Edit3 className="h-3.5 w-3.5" />
                 </button>
                 <button
                   type="button"
                   onClick={onCreateVillage}
-                  className="rounded-lg border border-slate-800 bg-slate-950 p-1.5 text-slate-400 transition hover:border-amber-500/50 hover:text-amber-300 cursor-pointer"
-                  title="Adicionar nova vila"
+                  className="rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 p-1.5 text-slate-500 dark:text-slate-400 transition hover:border-amber-500/50 hover:text-amber-600 dark:hover:text-amber-300 cursor-pointer"
+                  title={t.addVillageTitle}
                 >
                   <Plus className="h-3.5 w-3.5" />
                 </button>
@@ -172,8 +241,8 @@ export function Header({
                   <button
                     type="button"
                     onClick={() => onDeleteVillage(activeVillage.id)}
-                    className="rounded-lg border border-slate-800 bg-slate-950 p-1.5 text-slate-400 transition hover:border-red-500/50 hover:text-red-400 cursor-pointer"
-                    title="Excluir vila atual"
+                    className="rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 p-1.5 text-slate-500 dark:text-slate-400 transition hover:border-red-500/50 hover:text-red-600 dark:hover:text-red-400 cursor-pointer"
+                    title={t.deleteVillageTitle}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -187,20 +256,20 @@ export function Header({
             <div className="flex items-center gap-2">
               <label
                 htmlFor="th-select"
-                className="text-xs font-medium uppercase tracking-wider text-slate-400"
+                className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400"
               >
-                Centro de Vila:
+                {t.townHallLabel}
               </label>
               <select
                 id="th-select"
                 value={activeVillage.townHallLevel}
                 onChange={(e) => onChangeTh(Number(e.target.value))}
-                className="rounded-lg border border-amber-500/40 bg-slate-950 px-2.5 py-1.5 text-sm font-bold text-amber-300 focus:border-amber-400 focus:outline-none"
+                className="rounded-lg border border-amber-500/50 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-sm font-bold text-amber-700 dark:text-amber-300 focus:border-amber-500 focus:outline-none"
               >
                 {Array.from({ length: MAX_TH - MIN_TH + 1 }, (_, i) => MIN_TH + i).map(
                   (th) => (
                     <option key={th} value={th}>
-                      CV {th}
+                      {t.thShort} {th}
                     </option>
                   )
                 )}
@@ -208,11 +277,11 @@ export function Header({
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 text-xs font-medium uppercase tracking-wider text-amber-300/90">
-                <Sparkles className="h-3.5 w-3.5 text-amber-400" />
-                Bilhete Dourado:
+              <span className="inline-flex items-center gap-1 text-xs font-medium uppercase tracking-wider text-amber-700 dark:text-amber-300/90">
+                <Sparkles className="h-3.5 w-3.5 text-amber-500 dark:text-amber-400" />
+                {t.goldPassLabel}
               </span>
-              <div className="inline-flex rounded-lg border border-slate-800 bg-slate-950 p-0.5">
+              <div className="inline-flex rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 p-0.5">
                 {DISCOUNTS.map((d) => {
                   const active = activeVillage.goldPassDiscount === d;
                   return (
@@ -223,10 +292,10 @@ export function Header({
                       className={`rounded-md px-2 py-1 text-xs font-semibold transition cursor-pointer ${
                         active
                           ? 'bg-amber-500 text-slate-950 shadow-sm'
-                          : 'text-slate-400 hover:text-white'
+                          : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                       }`}
                     >
-                      {d === 0 ? 'Sem' : `-${d}%`}
+                      {d === 0 ? t.goldPassNone : `-${d}%`}
                     </button>
                   );
                 })}

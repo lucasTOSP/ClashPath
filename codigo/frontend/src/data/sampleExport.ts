@@ -55,14 +55,16 @@ export const SAMPLE_TH11_EXPORT: OfficialGameExport = {
     { data: 1000020, lvl: 6, cnt: 1 },
     { data: 1000029, lvl: 5, cnt: 1 },
     { data: 1000014, lvl: 7, cnt: 1 },
+    { data: 1000071, lvl: 5, cnt: 1 },
+    { data: 1000070, lvl: 4, cnt: 1 },
 
     // Walls (300 total at TH11)
     { data: 1000010, lvl: 12, cnt: 140 },
     { data: 1000010, lvl: 11, cnt: 120 },
     { data: 1000010, lvl: 10, cnt: 40 },
 
-    // Uncataloged example entry (e.g., Builder Hut) to show graceful ignoring
-    { data: 1000015, lvl: 1, cnt: 5 },
+    // Uncataloged example entry (e.g. Helper Hut) to demonstrate graceful ignoring
+    { data: 1000093, lvl: 1, cnt: 1 },
   ],
   traps: [
     { data: 12000000, lvl: 8, cnt: 4 },
@@ -81,7 +83,45 @@ export const SAMPLE_TH11_EXPORT: OfficialGameExport = {
   heroes: [
     { data: 28000000, lvl: 46, timer: 112000 },
     { data: 28000001, lvl: 50 },
+    { data: 28000006, lvl: 24 },
     { data: 28000002, lvl: 17 },
+  ],
+  units: [
+    { data: 4000000, lvl: 7 },
+    { data: 4000001, lvl: 7 },
+    { data: 4000003, lvl: 8 },
+    { data: 4000002, lvl: 7 },
+    { data: 4000004, lvl: 6 },
+    { data: 4000005, lvl: 7 },
+    { data: 4000006, lvl: 8 },
+    { data: 4000007, lvl: 5 },
+    { data: 4000008, lvl: 6 },
+    { data: 4000009, lvl: 6 },
+    { data: 4000023, lvl: 5 },
+    { data: 4000024, lvl: 4 },
+    { data: 4000059, lvl: 2 },
+    { data: 4000010, lvl: 6 },
+    { data: 4000011, lvl: 7 },
+    { data: 4000012, lvl: 5 },
+    { data: 4000013, lvl: 6 },
+    { data: 4000015, lvl: 4 },
+    { data: 4000017, lvl: 4 },
+    { data: 4000022, lvl: 3 },
+    { data: 4000058, lvl: 2 },
+  ],
+  spells: [
+    { data: 26000000, lvl: 8 },
+    { data: 26000001, lvl: 7 },
+    { data: 26000002, lvl: 5 },
+    { data: 26000003, lvl: 3 },
+    { data: 26000005, lvl: 6 },
+    { data: 26000016, lvl: 3 },
+    { data: 26000035, lvl: 2 },
+    { data: 26000009, lvl: 5 },
+    { data: 26000010, lvl: 5 },
+    { data: 26000011, lvl: 4 },
+    { data: 26000017, lvl: 3 },
+    { data: 26000028, lvl: 4 },
   ],
 };
 

@@ -4,17 +4,20 @@ import {
   Coins,
   Crown,
   Flame,
+  FlaskConical,
+  PawPrint,
   Shield,
   Swords,
 } from 'lucide-react';
 import { getSpriteCandidates } from '../lib/assetResolver';
-import { Category } from '../types/game';
+import { Category, Language } from '../types/game';
 
 interface BuildingSpriteProps {
   category: Category;
   slug: string;
   name: string;
   level: number;
+  language?: Language;
   size?: 'sm' | 'md' | 'lg';
 }
 
@@ -23,34 +26,44 @@ const CATEGORY_STYLES: Record<
   { bg: string; border: string; iconColor: string }
 > = {
   defenses: {
-    bg: 'from-amber-500/20 to-orange-950/50',
-    border: 'border-amber-500/30',
-    iconColor: 'text-amber-400',
+    bg: 'from-amber-500/20 to-orange-200/60 dark:from-amber-500/20 dark:to-orange-950/50',
+    border: 'border-amber-400/50 dark:border-amber-500/30',
+    iconColor: 'text-amber-600 dark:text-amber-400',
   },
   resources: {
-    bg: 'from-emerald-500/20 to-teal-950/50',
-    border: 'border-emerald-500/30',
-    iconColor: 'text-emerald-400',
+    bg: 'from-emerald-500/20 to-teal-200/60 dark:from-emerald-500/20 dark:to-teal-950/50',
+    border: 'border-emerald-400/50 dark:border-emerald-500/30',
+    iconColor: 'text-emerald-600 dark:text-emerald-400',
   },
   army: {
-    bg: 'from-fuchsia-500/20 to-purple-950/50',
-    border: 'border-fuchsia-500/30',
-    iconColor: 'text-fuchsia-400',
+    bg: 'from-fuchsia-500/20 to-purple-200/60 dark:from-fuchsia-500/20 dark:to-purple-950/50',
+    border: 'border-fuchsia-400/50 dark:border-fuchsia-500/30',
+    iconColor: 'text-fuchsia-600 dark:text-fuchsia-400',
   },
   traps: {
-    bg: 'from-orange-500/20 to-red-950/50',
-    border: 'border-orange-500/30',
-    iconColor: 'text-orange-400',
+    bg: 'from-orange-500/20 to-red-200/60 dark:from-orange-500/20 dark:to-red-950/50',
+    border: 'border-orange-400/50 dark:border-orange-500/30',
+    iconColor: 'text-orange-600 dark:text-orange-400',
   },
   heroes: {
-    bg: 'from-violet-500/20 to-indigo-950/50',
-    border: 'border-violet-500/30',
-    iconColor: 'text-violet-300',
+    bg: 'from-violet-500/20 to-indigo-200/60 dark:from-violet-500/20 dark:to-indigo-950/50',
+    border: 'border-violet-400/50 dark:border-violet-500/30',
+    iconColor: 'text-violet-600 dark:text-violet-300',
+  },
+  laboratory: {
+    bg: 'from-cyan-500/20 to-sky-200/60 dark:from-cyan-500/20 dark:to-sky-950/50',
+    border: 'border-cyan-400/50 dark:border-cyan-500/30',
+    iconColor: 'text-cyan-600 dark:text-cyan-400',
+  },
+  pets: {
+    bg: 'from-pink-500/20 to-rose-200/60 dark:from-pink-500/20 dark:to-rose-950/50',
+    border: 'border-pink-400/50 dark:border-pink-500/30',
+    iconColor: 'text-pink-600 dark:text-pink-400',
   },
   walls: {
-    bg: 'from-sky-500/20 to-slate-900/60',
-    border: 'border-sky-500/30',
-    iconColor: 'text-sky-400',
+    bg: 'from-sky-500/20 to-slate-200/70 dark:from-sky-500/20 dark:to-slate-900/60',
+    border: 'border-sky-400/50 dark:border-sky-500/30',
+    iconColor: 'text-sky-600 dark:text-sky-400',
   },
 };
 
@@ -72,6 +85,10 @@ function CategoryIcon({
       return <Flame className={className} />;
     case 'heroes':
       return <Crown className={className} />;
+    case 'laboratory':
+      return <FlaskConical className={className} />;
+    case 'pets':
+      return <PawPrint className={className} />;
     case 'walls':
       return <BrickWall className={className} />;
   }
@@ -82,6 +99,7 @@ export function BuildingSprite({
   slug,
   name,
   level,
+  language = 'pt-BR',
   size = 'md',
 }: BuildingSpriteProps) {
   const candidates = useMemo(
@@ -101,16 +119,18 @@ export function BuildingSprite({
     size === 'sm' ? 'h-10 w-10' : size === 'lg' ? 'h-16 w-16' : 'h-13 w-13';
   const iconSize =
     size === 'sm' ? 'h-4 w-4' : size === 'lg' ? 'h-7 w-7' : 'h-5 w-5';
+  const lvlWord = language === 'en' ? 'Level' : 'Nível';
+  const lvlAbbr = language === 'en' ? 'Lv.' : 'Nv.';
 
   return (
     <div
       className={`relative flex shrink-0 items-center justify-center rounded-xl border bg-gradient-to-br ${style.bg} ${style.border} ${boxSize} overflow-hidden shadow-inner`}
-      title={`${name} — Nível ${level}`}
+      title={`${name} — ${lvlWord} ${level}`}
     >
       {currentSrc ? (
         <img
           src={currentSrc}
-          alt={`${name} Nv. ${level}`}
+          alt={`${name} ${lvlAbbr} ${level}`}
           className="h-full w-full object-contain p-1"
           onError={() => setCandidateIdx((prev) => prev + 1)}
         />
@@ -118,7 +138,7 @@ export function BuildingSprite({
         <CategoryIcon category={category} className={`${iconSize} ${style.iconColor}`} />
       )}
 
-      <span className="absolute right-0.5 bottom-0.5 rounded bg-slate-950/90 px-1 py-0.5 text-[10px] font-bold leading-none text-amber-300 ring-1 ring-slate-700/80">
+      <span className="absolute right-0.5 bottom-0.5 rounded bg-slate-900/90 dark:bg-slate-950/90 px-1 py-0.5 text-[10px] font-bold leading-none text-amber-300 ring-1 ring-slate-700/80">
         {level}
       </span>
     </div>

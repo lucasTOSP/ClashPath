@@ -1,13 +1,21 @@
 import { CATALOG, MAX_TH, MIN_TH, getMaxCountForTh, getMaxLevelForTh } from '../data/catalog';
 import {
+  AppPreferences,
   AppStorageState,
   GoldPassDiscount,
+  Language,
+  ThemeMode,
   VillageItemState,
   VillageProfile,
 } from '../types/game';
 
 export const STORAGE_KEY = 'clash_tracker_state_v1';
 export const STORAGE_VERSION = 1;
+
+export const DEFAULT_PREFERENCES: AppPreferences = {
+  theme: 'dark',
+  language: 'pt-BR',
+};
 
 export interface StorageLike {
   getItem(key: string): string | null;
@@ -107,11 +115,33 @@ export function createDefaultAppState(): AppStorageState {
     version: STORAGE_VERSION,
     activeVillageId: firstVillage.id,
     villages: [firstVillage],
+    preferences: { ...DEFAULT_PREFERENCES },
   };
 }
 
 function isValidDiscount(val: unknown): val is GoldPassDiscount {
   return val === 0 || val === 10 || val === 15 || val === 20;
+}
+
+function isValidTheme(val: unknown): val is ThemeMode {
+  return val === 'dark' || val === 'light';
+}
+
+function isValidLanguage(val: unknown): val is Language {
+  return val === 'pt-BR' || val === 'en';
+}
+
+function sanitizePreferences(raw: unknown): AppPreferences {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { ...DEFAULT_PREFERENCES };
+  }
+  const prefs = raw as Partial<AppPreferences>;
+  return {
+    theme: isValidTheme(prefs.theme) ? prefs.theme : DEFAULT_PREFERENCES.theme,
+    language: isValidLanguage(prefs.language)
+      ? prefs.language
+      : DEFAULT_PREFERENCES.language,
+  };
 }
 
 function sanitizeAppState(raw: unknown): AppStorageState | null {
@@ -163,10 +193,13 @@ function sanitizeAppState(raw: unknown): AppStorageState | null {
       ? candidate.activeVillageId!
       : validVillages[0].id,
     villages: validVillages,
+    preferences: sanitizePreferences(candidate.preferences),
   };
 }
 
-export function loadAppState(storage: StorageLike | null = getDefaultStorage()): AppStorageState {
+export function loadAppState(
+  storage: StorageLike | null = getDefaultStorage()
+): AppStorageState {
   if (!storage) return createDefaultAppState();
 
   try {
@@ -203,18 +236,25 @@ export function exportBackupJson(state: AppStorageState): string {
   );
 }
 
-export function parseBackupJson(jsonText: string): AppStorageState {
+export function parseBackupJson(jsonText: string, language: Language = 'pt-BR'): AppStorageState {
+  const isEn = language === 'en';
   let parsed: unknown;
   try {
     parsed = JSON.parse(jsonText);
   } catch {
-    throw new Error('Arquivo de backup inválido: não é um JSON bem formado.');
+    throw new Error(
+      isEn
+        ? 'Invalid backup file: not a valid JSON file.'
+        : 'Arquivo de backup inválido: não é um JSON bem formado.'
+    );
   }
 
   const sanitized = sanitizeAppState(parsed);
   if (!sanitized) {
     throw new Error(
-      'Arquivo de backup não contém vilas válidas do Clash Tracker.'
+      isEn
+        ? 'Backup file does not contain valid Clash Tracker villages.'
+        : 'Arquivo de backup não contém vilas válidas do Clash Tracker.'
     );
   }
 

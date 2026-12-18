@@ -4,11 +4,17 @@ export type Category =
   | 'army'
   | 'traps'
   | 'heroes'
+  | 'laboratory'
+  | 'pets'
   | 'walls';
 
 export type ResourceType = 'gold' | 'elixir' | 'dark_elixir';
 
 export type GoldPassDiscount = 0 | 10 | 15 | 20;
+
+export type ThemeMode = 'dark' | 'light';
+
+export type Language = 'pt-BR' | 'en';
 
 export interface UpgradeLevel {
   level: number;
@@ -22,7 +28,16 @@ export interface EntityDefinition {
   id: number;
   slug: string;
   name: string;
+  nameEn: string;
   category: Category;
+  /** Optional subtitle/group tag (e.g. 'merged', 'elixir_troop', 'dark_troop', 'elixir_spell', 'dark_spell', 'siege') */
+  subGroup?:
+    | 'merged'
+    | 'elixir_troop'
+    | 'dark_troop'
+    | 'elixir_spell'
+    | 'dark_spell'
+    | 'siege';
   /** Maximum number of instances available at each Town Hall level */
   maxCountByTh: Record<number, number>;
   /** Ordered list of upgrade levels starting from level 1 */
@@ -33,7 +48,7 @@ export interface EntityDefinition {
 
 export interface VillageItemState {
   entityId: number;
-  /** Current level of each instance (0 = not built yet) */
+  /** Current level of each instance (0 = not built/unlocked yet) */
   levels: number[];
   /** Optional remaining upgrade timer in seconds per instance */
   timers?: (number | null)[];
@@ -49,10 +64,16 @@ export interface VillageProfile {
   updatedAt: string;
 }
 
+export interface AppPreferences {
+  theme: ThemeMode;
+  language: Language;
+}
+
 export interface AppStorageState {
   version: number;
   activeVillageId: string;
   villages: VillageProfile[];
+  preferences?: AppPreferences;
 }
 
 export interface CategoryProgress {
@@ -98,6 +119,8 @@ export interface OfficialGameExport {
   heroes?: OfficialExportEntry[];
   units?: OfficialExportEntry[];
   spells?: OfficialExportEntry[];
+  siege_machines?: OfficialExportEntry[];
+  pets?: OfficialExportEntry[];
 }
 
 export interface ParsedImportResult {

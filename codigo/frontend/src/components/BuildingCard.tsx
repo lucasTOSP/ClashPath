@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { getMaxCountForTh, getMaxLevelForTh } from '../data/catalog';
 import { formatDuration, formatPercent, formatResource } from '../lib/formatters';
+import { getEntityName, TRANSLATIONS } from '../lib/i18n';
 import {
   calculateEntityRemaining,
   getNextUpgradeInfo,
@@ -19,6 +20,7 @@ import {
 import {
   EntityDefinition,
   GoldPassDiscount,
+  Language,
   ResourceType,
   VillageItemState,
 } from '../types/game';
@@ -30,36 +32,43 @@ interface BuildingCardProps {
   goldPassDiscount: GoldPassDiscount;
   itemState?: VillageItemState;
   onlyPending: boolean;
-  onUpdateLevels: (entityId: number, newLevels: number[], newTimers?: (number | null)[]) => void;
+  language: Language;
+  onUpdateLevels: (
+    entityId: number,
+    newLevels: number[],
+    newTimers?: (number | null)[]
+  ) => void;
 }
 
 function ResourceBadge({
   resource,
   amount,
+  language,
 }: {
   resource: ResourceType;
   amount: number;
+  language: Language;
 }) {
   if (resource === 'gold') {
     return (
-      <span className="inline-flex items-center gap-1 text-amber-300">
+      <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-300">
         <Coins className="h-3 w-3" />
-        {formatResource(amount)}
+        {formatResource(amount, language)}
       </span>
     );
   }
   if (resource === 'elixir') {
     return (
-      <span className="inline-flex items-center gap-1 text-fuchsia-300">
+      <span className="inline-flex items-center gap-1 text-fuchsia-700 dark:text-fuchsia-300">
         <Droplet className="h-3 w-3" />
-        {formatResource(amount)}
+        {formatResource(amount, language)}
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 text-violet-300">
+    <span className="inline-flex items-center gap-1 text-violet-700 dark:text-violet-300">
       <Flame className="h-3 w-3" />
-      {formatResource(amount)}
+      {formatResource(amount, language)}
     </span>
   );
 }
@@ -70,8 +79,11 @@ export function BuildingCard({
   goldPassDiscount,
   itemState,
   onlyPending,
+  language,
   onUpdateLevels,
 }: BuildingCardProps) {
+  const t = TRANSLATIONS[language];
+  const displayName = getEntityName(entity, language);
   const maxCount = getMaxCountForTh(entity, townHallLevel);
   const maxLevel = getMaxLevelForTh(entity, townHallLevel);
 
@@ -96,7 +108,6 @@ export function BuildingCard({
     const updated = [...levels];
     updated[index] = clamped;
     const updatedTimers = [...timers];
-    // Clear active timer if the user manually edits the instance level
     updatedTimers[index] = null;
     onUpdateLevels(entity.id, updated, updatedTimers);
   };
@@ -109,7 +120,6 @@ export function BuildingCard({
     );
   };
 
-  // Bulk wall helper: upgrade `amount` walls currently at `fromLevel` to `fromLevel + 1`
   const handleUpgradeWallBatch = (fromLevel: number, delta: number, amount: number) => {
     const updated = [...levels];
     let changed = 0;
@@ -129,44 +139,52 @@ export function BuildingCard({
   };
 
   return (
-    <article className="flex flex-col rounded-2xl border border-slate-800/90 bg-slate-900/75 p-4 shadow-lg transition hover:border-slate-700/90">
+    <article className="flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-slate-900/75 p-4 shadow-sm dark:shadow-lg transition hover:border-slate-300 dark:hover:border-slate-700/90">
       {/* Card Header */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <BuildingSprite
             category={entity.category}
             slug={entity.slug}
-            name={entity.name}
+            name={displayName}
             level={representativeLevel}
+            language={language}
             size="md"
           />
           <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-base font-bold text-white">{entity.name}</h3>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                {displayName}
+              </h3>
+              {entity.subGroup && (
+                <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:text-slate-300 ring-1 ring-slate-200 dark:ring-slate-700">
+                  {t.subGroups[entity.subGroup]}
+                </span>
+              )}
               {isAllMaxed ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-300 ring-1 ring-emerald-500/30">
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/30">
                   <CheckCircle2 className="h-3 w-3" />
-                  Máx CV {townHallLevel}
+                  {t.maxForThBadge(townHallLevel)}
                 </span>
               ) : (
-                <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[11px] font-semibold text-slate-300">
-                  {stats.maxedInstances}/{stats.totalInstances} no máx
+                <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                  {t.maxedCount(stats.maxedInstances, stats.totalInstances)}
                 </span>
               )}
             </div>
 
-            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
-              <span>Máx CV {townHallLevel}: Nv. {maxLevel}</span>
+            <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+              <span>{t.maxLevelForTh(townHallLevel, maxLevel)}</span>
               <span>•</span>
-              <span className="font-semibold text-amber-300">
-                {formatPercent(stats.percent)}
+              <span className="font-semibold text-amber-600 dark:text-amber-300">
+                {formatPercent(stats.percent, language)}
               </span>
               {stats.remainingTimeSeconds > 0 && (
                 <>
                   <span>•</span>
-                  <span className="inline-flex items-center gap-1 text-sky-300">
+                  <span className="inline-flex items-center gap-1 text-sky-600 dark:text-sky-300">
                     <Clock className="h-3 w-3" />
-                    {formatDuration(stats.remainingTimeSeconds)}
+                    {formatDuration(stats.remainingTimeSeconds, language)}
                   </span>
                 </>
               )}
@@ -178,21 +196,21 @@ export function BuildingCard({
           <button
             type="button"
             onClick={handleMaxAll}
-            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/20 cursor-pointer"
-            title={`Definir todas as instâncias de ${entity.name} para Nv. ${maxLevel}`}
+            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300 transition hover:bg-amber-500/20 cursor-pointer"
+            title={t.maxAllTitle(displayName, maxLevel)}
           >
             <Zap className="h-3 w-3" />
-            Máx todos
+            {t.maxAllButton}
           </button>
         )}
       </div>
 
       {/* Card Progress Bar */}
-      <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+      <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
         <div
           className={`h-full rounded-full transition-all duration-300 ${
             isAllMaxed
-              ? 'bg-emerald-400'
+              ? 'bg-emerald-500 dark:bg-emerald-400'
               : 'bg-gradient-to-r from-amber-500 to-orange-400'
           }`}
           style={{ width: `${Math.min(100, stats.percent)}%` }}
@@ -223,35 +241,37 @@ export function BuildingCard({
               return (
                 <div
                   key={lvl}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800/80 bg-slate-950/60 px-3 py-2"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950/60 px-3 py-2"
                 >
                   <div className="flex items-center gap-2.5">
                     <BuildingSprite
                       category={entity.category}
                       slug={entity.slug}
-                      name={entity.name}
+                      name={displayName}
                       level={lvl}
+                      language={language}
                       size="sm"
                     />
                     <div>
-                      <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                        <span>{lvl === 0 ? 'Não construídos' : `Nível ${lvl}`}</span>
-                        <span className="rounded bg-slate-800 px-1.5 py-0.5 text-xs text-sky-300">
+                      <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
+                        <span>{lvl === 0 ? t.notBuilt : t.levelLabel(lvl)}</span>
+                        <span className="rounded bg-sky-100 dark:bg-slate-800 px-1.5 py-0.5 text-xs text-sky-700 dark:text-sky-300">
                           {count}x
                         </span>
                       </div>
                       {nextInfo ? (
-                        <div className="mt-0.5 text-[11px] text-slate-400">
-                          Próx. Nv. {nextInfo.nextLevel}:{' '}
+                        <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                          {t.nextLevelEach(nextInfo.nextLevel)}{' '}
                           <ResourceBadge
                             resource={nextInfo.resource}
                             amount={nextInfo.cost}
+                            language={language}
                           />{' '}
-                          cada
+                          {t.eachLabel}
                         </div>
                       ) : (
-                        <div className="mt-0.5 text-[11px] text-emerald-400">
-                          No nível máximo do CV {townHallLevel}
+                        <div className="mt-0.5 text-[11px] text-emerald-600 dark:text-emerald-400">
+                          {t.atMaxForTh(townHallLevel)}
                         </div>
                       )}
                     </div>
@@ -262,8 +282,8 @@ export function BuildingCard({
                       <button
                         type="button"
                         onClick={() => handleUpgradeWallBatch(lvl, -1, 1)}
-                        className="rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-xs font-semibold text-slate-300 hover:bg-slate-800 cursor-pointer"
-                        title="Reduzir 1 muro deste nível"
+                        className="rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                        title={t.reduceOneWallTitle}
                       >
                         -1
                       </button>
@@ -273,7 +293,7 @@ export function BuildingCard({
                         <button
                           type="button"
                           onClick={() => handleUpgradeWallBatch(lvl, 1, 1)}
-                          className="rounded-md border border-amber-500/40 bg-amber-500/15 px-2 py-1 text-xs font-semibold text-amber-300 hover:bg-amber-500/25 cursor-pointer"
+                          className="rounded-md border border-amber-500/40 bg-amber-500/15 px-2 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 cursor-pointer"
                         >
                           +1
                         </button>
@@ -281,7 +301,7 @@ export function BuildingCard({
                           <button
                             type="button"
                             onClick={() => handleUpgradeWallBatch(lvl, 1, 10)}
-                            className="rounded-md border border-amber-500/40 bg-amber-500/15 px-2 py-1 text-xs font-semibold text-amber-300 hover:bg-amber-500/25 cursor-pointer"
+                            className="rounded-md border border-amber-500/40 bg-amber-500/15 px-2 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 cursor-pointer"
                           >
                             +10
                           </button>
@@ -290,7 +310,7 @@ export function BuildingCard({
                           <button
                             type="button"
                             onClick={() => handleUpgradeWallBatch(lvl, 1, 25)}
-                            className="rounded-md border border-amber-500/40 bg-amber-500/15 px-2 py-1 text-xs font-semibold text-amber-300 hover:bg-amber-500/25 cursor-pointer"
+                            className="rounded-md border border-amber-500/40 bg-amber-500/15 px-2 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 cursor-pointer"
                           >
                             +25
                           </button>
@@ -304,7 +324,7 @@ export function BuildingCard({
           })()}
         </div>
       ) : (
-        /* Individual Instances List */
+        /* Individual Instances List (with per-instance sprite for multi-instance buildings) */
         <div className="mt-4 space-y-2">
           {levels.map((lvl, idx) => {
             const isMax = lvl >= maxLevel;
@@ -322,53 +342,72 @@ export function BuildingCard({
             return (
               <div
                 key={idx}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800/70 bg-slate-950/60 px-3 py-2"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-800/70 bg-slate-50 dark:bg-slate-950/60 px-3 py-2"
               >
-                <div className="min-w-[140px] flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-semibold text-slate-400">
-                      #{idx + 1}
-                    </span>
-                    <span
-                      className={`text-sm font-bold ${
-                        isMax ? 'text-emerald-400' : 'text-white'
-                      }`}
-                    >
-                      Nv. {lvl}
-                      <span className="text-xs font-normal text-slate-500">
-                        /{maxLevel}
+                <div className="flex min-w-[160px] flex-1 items-center gap-2.5">
+                  {maxCount > 1 && (
+                    <BuildingSprite
+                      category={entity.category}
+                      slug={entity.slug}
+                      name={`${displayName} #${idx + 1}`}
+                      level={lvl}
+                      language={language}
+                      size="sm"
+                    />
+                  )}
+                  <div className="flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {maxCount > 1 && (
+                        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                          #{idx + 1}
+                        </span>
+                      )}
+                      <span
+                        className={`text-sm font-bold ${
+                          isMax
+                            ? 'text-emerald-600 dark:text-emerald-400'
+                            : 'text-slate-900 dark:text-white'
+                        }`}
+                      >
+                        {t.lvlShort} {lvl}
+                        <span className="text-xs font-normal text-slate-400 dark:text-slate-500">
+                          /{maxLevel}
+                        </span>
                       </span>
-                    </span>
 
-                    {activeTimer && activeTimer > 0 && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/15 px-2 py-0.5 text-[10px] font-semibold text-sky-300 ring-1 ring-sky-500/30">
-                        <Hammer className="h-2.5 w-2.5" />
-                        {formatDuration(activeTimer)}
-                      </span>
+                      {activeTimer && activeTimer > 0 && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/15 px-2 py-0.5 text-[10px] font-semibold text-sky-700 dark:text-sky-300 ring-1 ring-sky-500/30">
+                          <Hammer className="h-2.5 w-2.5" />
+                          {formatDuration(activeTimer, language)}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Mini Bar */}
+                    <div className="mt-1.5 h-1 w-full max-w-[180px] overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                      <div
+                        className={`h-full rounded-full ${
+                          isMax
+                            ? 'bg-emerald-500 dark:bg-emerald-400'
+                            : 'bg-amber-500 dark:bg-amber-400'
+                        }`}
+                        style={{ width: `${Math.min(100, pct)}%` }}
+                      />
+                    </div>
+
+                    {/* Next Upgrade Info */}
+                    {nextInfo && (
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                        <ResourceBadge
+                          resource={nextInfo.resource}
+                          amount={nextInfo.cost}
+                          language={language}
+                        />
+                        <span>•</span>
+                        <span>{formatDuration(nextInfo.buildTimeSeconds, language)}</span>
+                      </div>
                     )}
                   </div>
-
-                  {/* Mini Bar */}
-                  <div className="mt-1.5 h-1 w-full max-w-[180px] overflow-hidden rounded-full bg-slate-800">
-                    <div
-                      className={`h-full rounded-full ${
-                        isMax ? 'bg-emerald-400' : 'bg-amber-400'
-                      }`}
-                      style={{ width: `${Math.min(100, pct)}%` }}
-                    />
-                  </div>
-
-                  {/* Next Upgrade Info */}
-                  {nextInfo && (
-                    <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
-                      <ResourceBadge
-                        resource={nextInfo.resource}
-                        amount={nextInfo.cost}
-                      />
-                      <span>•</span>
-                      <span>{formatDuration(nextInfo.buildTimeSeconds)}</span>
-                    </div>
-                  )}
                 </div>
 
                 {/* Quick Controls (- / + / Máx) */}
@@ -377,8 +416,8 @@ export function BuildingCard({
                     type="button"
                     disabled={lvl <= 0}
                     onClick={() => handleSetSingleLevel(idx, lvl - 1)}
-                    className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-700 bg-slate-900 text-slate-300 transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
-                    title="Diminuir nível"
+                    className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 transition hover:bg-slate-100 dark:hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
+                    title={t.decreaseLevelTitle}
                   >
                     <Minus className="h-3.5 w-3.5" />
                   </button>
@@ -386,8 +425,8 @@ export function BuildingCard({
                     type="button"
                     disabled={isMax}
                     onClick={() => handleSetSingleLevel(idx, lvl + 1)}
-                    className="flex h-7 w-7 items-center justify-center rounded-lg border border-amber-500/40 bg-amber-500/15 text-amber-300 transition hover:bg-amber-500/25 disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
-                    title="Aumentar nível"
+                    className="flex h-7 w-7 items-center justify-center rounded-lg border border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-300 transition hover:bg-amber-500/25 disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
+                    title={t.increaseLevelTitle}
                   >
                     <Plus className="h-3.5 w-3.5" />
                   </button>
@@ -395,10 +434,10 @@ export function BuildingCard({
                     type="button"
                     disabled={isMax}
                     onClick={() => handleSetSingleLevel(idx, maxLevel)}
-                    className="h-7 rounded-lg border border-slate-700 bg-slate-900 px-2 text-[11px] font-semibold text-slate-300 transition hover:border-emerald-500/50 hover:text-emerald-300 disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
-                    title={`Definir para o nível máximo (${maxLevel})`}
+                    className="h-7 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 text-[11px] font-semibold text-slate-700 dark:text-slate-300 transition hover:border-emerald-500/50 hover:text-emerald-700 dark:hover:text-emerald-300 disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
+                    title={t.setMaxLevelTitle(maxLevel)}
                   >
-                    Máx
+                    {t.maxShort}
                   </button>
                 </div>
               </div>

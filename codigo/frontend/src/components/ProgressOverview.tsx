@@ -1,13 +1,15 @@
 import { Clock, Coins, Droplet, Flame, TrendingUp } from 'lucide-react';
 import { CATEGORIES_ORDER, CATEGORY_META } from '../data/catalog';
 import { formatDuration, formatPercent, formatResource } from '../lib/formatters';
-import { Category, VillageProgressSummary } from '../types/game';
+import { TRANSLATIONS } from '../lib/i18n';
+import { Category, Language, VillageProgressSummary } from '../types/game';
 
 interface ProgressOverviewProps {
   summary: VillageProgressSummary;
   townHallLevel: number;
   goldPassDiscount: number;
   activeCategory: Category;
+  language: Language;
   onSelectCategory: (cat: Category) => void;
 }
 
@@ -16,8 +18,11 @@ export function ProgressOverview({
   townHallLevel,
   goldPassDiscount,
   activeCategory,
+  language,
   onSelectCategory,
 }: ProgressOverviewProps) {
+  const t = TRANSLATIONS[language];
+  const locale = language === 'en' ? 'en-US' : 'pt-BR';
   const estimatedFiveBuilders = Math.ceil(summary.remainingTimeSeconds / 5);
 
   return (
@@ -25,113 +30,115 @@ export function ProgressOverview({
       {/* Top 3 Hero Metric Cards */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {/* Overall Progress */}
-        <div className="rounded-2xl border border-slate-800/90 bg-gradient-to-br from-slate-900 to-slate-950 p-5 shadow-lg">
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-950 p-5 shadow-sm dark:shadow-lg">
           <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
-              <TrendingUp className="h-4 w-4 text-amber-400" />
-              Progresso Geral (CV {townHallLevel})
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <TrendingUp className="h-4 w-4 text-amber-500 dark:text-amber-400" />
+              {t.overallProgress(townHallLevel)}
             </span>
-            <span className="text-2xl font-extrabold text-amber-400">
-              {formatPercent(summary.overallPercent)}
+            <span className="text-2xl font-extrabold text-amber-600 dark:text-amber-400">
+              {formatPercent(summary.overallPercent, language)}
             </span>
           </div>
 
-          <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-slate-800">
+          <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-emerald-400 transition-all duration-500"
+              className="h-full rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-emerald-500 transition-all duration-500"
               style={{ width: `${Math.min(100, summary.overallPercent)}%` }}
             />
           </div>
 
-          <div className="mt-3 flex items-center justify-between text-xs text-slate-400">
+          <div className="mt-3 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
             <span>
-              <strong className="text-slate-200">
-                {summary.completedLevels.toLocaleString('pt-BR')}
-              </strong>{' '}
-              de {summary.totalLevels.toLocaleString('pt-BR')} níveis concluídos
+              {t.levelsCompleted(
+                summary.completedLevels.toLocaleString(locale),
+                summary.totalLevels.toLocaleString(locale)
+              )}
             </span>
             {goldPassDiscount > 0 && (
-              <span className="rounded bg-amber-500/15 px-1.5 py-0.5 font-semibold text-amber-300">
-                -{goldPassDiscount}% ativo
+              <span className="rounded bg-amber-500/15 px-1.5 py-0.5 font-semibold text-amber-700 dark:text-amber-300">
+                {t.discountActive(goldPassDiscount)}
               </span>
             )}
           </div>
         </div>
 
         {/* Remaining Builder Time */}
-        <div className="rounded-2xl border border-slate-800/90 bg-gradient-to-br from-slate-900 to-slate-950 p-5 shadow-lg">
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-950 p-5 shadow-sm dark:shadow-lg">
           <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
-              <Clock className="h-4 w-4 text-sky-400" />
-              Tempo Restante
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <Clock className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+              {t.remainingTimeTitle}
             </span>
-            <span className="text-xs text-slate-500">Total de construtores</span>
+            <span className="text-xs text-slate-400 dark:text-slate-500">
+              {t.totalBuilderTime}
+            </span>
           </div>
 
           <div className="mt-2.5 flex items-baseline gap-2">
-            <span className="text-2xl font-extrabold text-white">
+            <span className="text-2xl font-extrabold text-slate-900 dark:text-white">
               {summary.remainingTimeSeconds > 0
-                ? formatDuration(summary.remainingTimeSeconds)
-                : 'Concluído!'}
+                ? formatDuration(summary.remainingTimeSeconds, language)
+                : t.completedLabel}
             </span>
           </div>
 
-          <p className="mt-2 text-xs text-slate-400">
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
             {summary.remainingTimeSeconds > 0 ? (
               <>
-                Com 5 construtores:{' '}
-                <strong className="text-sky-300">
-                  ~{formatDuration(estimatedFiveBuilders)}
+                {t.withFiveBuilders}{' '}
+                <strong className="text-sky-700 dark:text-sky-300">
+                  ~{formatDuration(estimatedFiveBuilders, language)}
                 </strong>
               </>
             ) : (
-              'Todas as construções catalogadas estão no máximo deste CV.'
+              t.allMaxedForTh
             )}
           </p>
         </div>
 
         {/* Remaining Resources */}
-        <div className="rounded-2xl border border-slate-800/90 bg-gradient-to-br from-slate-900 to-slate-950 p-5 shadow-lg">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-            Recursos Restantes Estimados
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-950 p-5 shadow-sm dark:shadow-lg">
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            {t.remainingResourcesTitle}
           </span>
 
           <div className="mt-3 grid grid-cols-3 gap-2">
-            <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-2.5">
-              <div className="flex items-center gap-1 text-[11px] font-medium text-amber-300">
+            <div className="rounded-xl border border-amber-300/60 dark:border-amber-500/20 bg-amber-50 dark:bg-amber-500/5 p-2.5">
+              <div className="flex items-center gap-1 text-[11px] font-medium text-amber-700 dark:text-amber-300">
                 <Coins className="h-3.5 w-3.5" />
-                Ouro
+                {t.goldLabel}
               </div>
-              <div className="mt-1 text-base font-bold text-amber-200">
-                {formatResource(summary.remainingCost.gold)}
+              <div className="mt-1 text-base font-bold text-amber-800 dark:text-amber-200">
+                {formatResource(summary.remainingCost.gold, language)}
               </div>
             </div>
 
-            <div className="rounded-xl border border-fuchsia-500/20 bg-fuchsia-500/5 p-2.5">
-              <div className="flex items-center gap-1 text-[11px] font-medium text-fuchsia-300">
+            <div className="rounded-xl border border-fuchsia-300/60 dark:border-fuchsia-500/20 bg-fuchsia-50 dark:bg-fuchsia-500/5 p-2.5">
+              <div className="flex items-center gap-1 text-[11px] font-medium text-fuchsia-700 dark:text-fuchsia-300">
                 <Droplet className="h-3.5 w-3.5" />
-                Elixir
+                {t.elixirLabel}
               </div>
-              <div className="mt-1 text-base font-bold text-fuchsia-200">
-                {formatResource(summary.remainingCost.elixir)}
+              <div className="mt-1 text-base font-bold text-fuchsia-800 dark:text-fuchsia-200">
+                {formatResource(summary.remainingCost.elixir, language)}
               </div>
             </div>
 
-            <div className="rounded-xl border border-violet-500/20 bg-violet-500/5 p-2.5">
-              <div className="flex items-center gap-1 text-[11px] font-medium text-violet-300">
+            <div className="rounded-xl border border-violet-300/60 dark:border-violet-500/20 bg-violet-50 dark:bg-violet-500/5 p-2.5">
+              <div className="flex items-center gap-1 text-[11px] font-medium text-violet-700 dark:text-violet-300">
                 <Flame className="h-3.5 w-3.5" />
-                Negro
+                {t.darkElixirLabel}
               </div>
-              <div className="mt-1 text-base font-bold text-violet-200">
-                {formatResource(summary.remainingCost.dark_elixir)}
+              <div className="mt-1 text-base font-bold text-violet-800 dark:text-violet-200">
+                {formatResource(summary.remainingCost.dark_elixir, language)}
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Category Progress Mini Cards */}
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+      {/* Category Progress Mini Cards (8 Categories) */}
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-8">
         {CATEGORIES_ORDER.map((cat) => {
           const stats = summary.categories[cat];
           const meta = CATEGORY_META[cat];
@@ -145,28 +152,32 @@ export function ProgressOverview({
               onClick={() => onSelectCategory(cat)}
               className={`group rounded-xl border p-3 text-left transition cursor-pointer ${
                 isSelected
-                  ? 'border-amber-500/60 bg-slate-900 shadow-md shadow-amber-500/10'
-                  : 'border-slate-800/80 bg-slate-900/50 hover:border-slate-700 hover:bg-slate-900/80'
+                  ? 'border-amber-500/70 bg-white dark:bg-slate-900 shadow-md shadow-amber-500/10 ring-1 ring-amber-500/30'
+                  : 'border-slate-200 dark:border-slate-800/80 bg-white/80 dark:bg-slate-900/50 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-white dark:hover:bg-slate-900/80'
               }`}
             >
               <div className="flex items-center justify-between gap-1">
-                <span className={`text-xs font-semibold ${meta.accent}`}>
-                  {meta.label}
+                <span className={`truncate text-xs font-semibold ${meta.accent}`}>
+                  {t.categories[cat]}
                 </span>
                 <span
-                  className={`text-xs font-bold ${
-                    isMaxed ? 'text-emerald-400' : 'text-slate-200'
+                  className={`shrink-0 text-xs font-bold ${
+                    isMaxed
+                      ? 'text-emerald-600 dark:text-emerald-400'
+                      : 'text-slate-700 dark:text-slate-200'
                   }`}
                 >
-                  {stats.totalInstances === 0 ? '—' : formatPercent(stats.percent)}
+                  {stats.totalInstances === 0
+                    ? '—'
+                    : formatPercent(stats.percent, language)}
                 </span>
               </div>
 
-              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
                 <div
                   className={`h-full rounded-full transition-all duration-300 ${
                     isMaxed
-                      ? 'bg-emerald-400'
+                      ? 'bg-emerald-500 dark:bg-emerald-400'
                       : 'bg-gradient-to-r from-amber-500 to-orange-400'
                   }`}
                   style={{
@@ -177,10 +188,10 @@ export function ProgressOverview({
                 />
               </div>
 
-              <div className="mt-1.5 text-[11px] text-slate-400">
+              <div className="mt-1.5 truncate text-[11px] text-slate-500 dark:text-slate-400">
                 {stats.totalInstances === 0
-                  ? 'Desbloqueia depois'
-                  : `${stats.maxedInstances}/${stats.totalInstances} no máx`}
+                  ? t.unlocksLater
+                  : t.maxedCount(stats.maxedInstances, stats.totalInstances)}
               </div>
             </button>
           );

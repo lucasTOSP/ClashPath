@@ -1,10 +1,10 @@
-# Guia de Imagens — Supercell Fan Kit (`public/assets`)
+# Guia de Imagens — Supercell Fan Kit (`public/assets`) — CV 1 ao CV 19
 
-Este aplicativo já funciona imediatamente com ícones estilizados em fallback, mas você pode adicionar os PNGs oficiais baixados em [fankit.supercell.com](https://fankit.supercell.com/) para exibir os sprites reais de cada nível das construções.
+Este aplicativo já funciona imediatamente com ícones estilizados em fallback, mas você pode adicionar os PNGs oficiais baixados em [fankit.supercell.com](https://fankit.supercell.com/) para exibir os sprites reais de cada nível das construções, heróis, tropas, feitiços e pets.
 
 ## Ordem de Carregamento Automático
 
-Para cada construção e nível, o frontend tenta carregar automaticamente:
+Para cada item e nível, o frontend tenta carregar automaticamente:
 
 1. `/assets/<categoria>/<slug>/lvl_<nivel>.png` (ex.: `public/assets/defenses/cannon/lvl_15.png`)
 2. `/assets/<categoria>/<slug>/default.png` (ex.: `public/assets/defenses/cannon/default.png`)
@@ -12,24 +12,35 @@ Para cada construção e nível, o frontend tenta carregar automaticamente:
 
 ---
 
-## Mapa de Pastas e Slugs
+## Mapa de Pastas e Slugs (CV 1–19)
 
 ### Centro de Vila (`town_hall`)
-- `public/assets/town_hall/lvl_1.png` ... `lvl_16.png` (ou `default.png`)
+- `public/assets/town_hall/lvl_1.png` ... `lvl_19.png` (ou `default.png`)
 
-### Defesas (`defenses`)
-- `public/assets/defenses/cannon/` — Canhão
-- `public/assets/defenses/archer_tower/` — Torre Arqueira
-- `public/assets/defenses/mortar/` — Morteiro
-- `public/assets/defenses/air_defense/` — Defesa Aérea
-- `public/assets/defenses/wizard_tower/` — Torre do Mago
-- `public/assets/defenses/air_sweeper/` — Dispensador Aéreo
-- `public/assets/defenses/hidden_tesla/` — Tesla Oculta
-- `public/assets/defenses/bomb_tower/` — Torre de Bombas
-- `public/assets/defenses/x_bow/` — X-Besta
-- `public/assets/defenses/inferno_tower/` — Torre Inferno
-- `public/assets/defenses/eagle_artillery/` — Artilharia Águia
-- `public/assets/defenses/scattershot/` — Disseminador
+### Defesas & Defesas Fundidas (`defenses`)
+- `public/assets/defenses/cannon/` — Canhão (`Cannon`)
+- `public/assets/defenses/archer_tower/` — Torre Arqueira (`Archer Tower`)
+- `public/assets/defenses/mortar/` — Morteiro (`Mortar`)
+- `public/assets/defenses/air_defense/` — Defesa Aérea (`Air Defense`)
+- `public/assets/defenses/wizard_tower/` — Torre do Mago (`Wizard Tower`)
+- `public/assets/defenses/air_sweeper/` — Dispensador Aéreo (`Air Sweeper`)
+- `public/assets/defenses/hidden_tesla/` — Tesla Oculta (`Hidden Tesla`)
+- `public/assets/defenses/bomb_tower/` — Torre de Bombas (`Bomb Tower`)
+- `public/assets/defenses/x_bow/` — X-Besta (`X-Bow`)
+- `public/assets/defenses/inferno_tower/` — Torre Inferno (`Inferno Tower`)
+- `public/assets/defenses/eagle_artillery/` — Artilharia Águia (`Eagle Artillery`)
+- `public/assets/defenses/scattershot/` — Disseminador (`Scattershot`)
+- `public/assets/defenses/builders_hut/` — Cabana do Construtor Armada (`Builder's Hut`)
+- `public/assets/defenses/spell_tower/` — Torre de Feitiços (`Spell Tower`)
+- `public/assets/defenses/monolith/` — Monólito (`Monolith`)
+- `public/assets/defenses/firespitter/` — Cuspidor de Fogo (`Firespitter`)
+- `public/assets/defenses/revenge_tower/` — Torre da Vingança (`Revenge Tower`)
+- `public/assets/defenses/spiky_tower/` — Torre Espinhosa (`Spiky Tower`)
+- `public/assets/defenses/ricochet_cannon/` — Canhão Ricochete (`Ricochet Cannon`)
+- `public/assets/defenses/multi_archer_tower/` — Torre Multi-Arqueira (`Multi-Archer Tower`)
+- `public/assets/defenses/multi_gear_tower/` — Torre Multi-Engrenagem (`Multi-Gear Tower`)
+- `public/assets/defenses/super_wizard_tower/` — Torre do Super Mago (`Super Wizard Tower`)
+- `public/assets/defenses/firecracker_tower/` — Torre de Fogos (`Firecracker Tower`)
 
 ### Recursos (`resources`)
 - `public/assets/resources/gold_mine/` — Mina de Ouro
@@ -47,7 +58,10 @@ Para cada construção e nível, o frontend tenta carregar automaticamente:
 - `public/assets/army/spell_factory/` — Fábrica de Feitiços
 - `public/assets/army/dark_spell_factory/` — Fábrica de Feitiços Sombrios
 - `public/assets/army/clan_castle/` — Castelo do Clã
+- `public/assets/army/hero_hall/` — Salão de Heróis
+- `public/assets/army/blacksmith/` — Ferreiro
 - `public/assets/army/workshop/` — Oficina
+- `public/assets/army/pet_house/` — Casa dos Pets
 
 ### Armadilhas (`traps`)
 - `public/assets/traps/bomb/` — Bomba
@@ -57,12 +71,25 @@ Para cada construção e nível, o frontend tenta carregar automaticamente:
 - `public/assets/traps/seeking_air_mine/` — Mina Aérea Guiada
 - `public/assets/traps/skeleton_trap/` — Armadilha de Esqueleto
 - `public/assets/traps/tornado_trap/` — Armadilha de Tornado
+- `public/assets/traps/giga_bomb/` — Giga Bomba
 
 ### Heróis (`heroes`)
 - `public/assets/heroes/barbarian_king/` — Rei Bárbaro
 - `public/assets/heroes/archer_queen/` — Rainha Arqueira
+- `public/assets/heroes/minion_prince/` — Príncipe Servo
 - `public/assets/heroes/grand_warden/` — Grande Guardião
 - `public/assets/heroes/royal_champion/` — Campeã Real
+- `public/assets/heroes/dragon_duke/` — Duque Dragão
+
+### Laboratório (`laboratory`)
+- **Tropas de Elixir:** `barbarian`, `archer`, `giant`, `goblin`, `wall_breaker`, `balloon`, `wizard`, `healer`, `dragon`, `pekka`, `baby_dragon`, `miner`, `electro_dragon`, `yeti`, `dragon_rider`, `electro_titan`, `root_rider`, `thrower`, `meteor_golem`
+- **Tropas de Elixir Negro:** `minion`, `hog_rider`, `valkyrie`, `golem`, `witch`, `lava_hound`, `bowler`, `ice_golem`, `headhunter`, `apprentice_warden`, `druid`, `furnace`, `ruin_witch`
+- **Feitiços de Elixir:** `lightning_spell`, `healing_spell`, `rage_spell`, `jump_spell`, `freeze_spell`, `clone_spell`, `invisibility_spell`, `recall_spell`, `revive_spell`, `totem_spell`, `heroic_spell`
+- **Feitiços Sombrios:** `poison_spell`, `earthquake_spell`, `haste_spell`, `skeleton_spell`, `bat_spell`, `overgrowth_spell`, `ice_block_spell`
+- **Máquinas de Cerco:** `wall_wrecker`, `battle_blimp`, `stone_slammer`, `siege_barracks`, `log_launcher`, `flame_flinger`, `battle_drill`, `troop_launcher`, `sky_wagon`
+
+### Pets (`pets`)
+- `lassi`, `mighty_yak`, `electro_owl`, `unicorn`, `frosty`, `diggy`, `poison_lizard`, `phoenix`, `spirit_fox`, `angry_jelly`, `sneezy`, `greedy_raven`
 
 ### Muros (`walls`)
-- `public/assets/walls/wall/` — Muros (`lvl_1.png` ... `lvl_17.png`)
+- `public/assets/walls/wall/` — Muros (`lvl_1.png` ... `lvl_20.png`)

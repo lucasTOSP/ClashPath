@@ -1,37 +1,28 @@
-import { Category, EntityDefinition, ResourceType, UpgradeLevel } from '../types/game';
+import { Category, EntityDefinition } from '../types/game';
+import {
+  DAY,
+  HOUR,
+  MAX_TH,
+  MIN_TH,
+  MINUTE,
+  TOWN_HALL_ID,
+  buildLevels,
+  buildMilestoneLevels,
+  countsByTh,
+} from './catalogHelpers';
+import { LABORATORY_AND_PETS_CATALOG } from './laboratoryCatalog';
 
-export const TOWN_HALL_ID = 1000001;
-export const MIN_TH = 1;
-export const MAX_TH = 16;
+export { MAX_TH, MIN_TH, TOWN_HALL_ID };
 
-export const CATEGORY_META: Record<
-  Category,
-  { label: string; accent: string }
-> = {
-  defenses: {
-    label: 'Defesas',
-    accent: 'text-amber-400',
-  },
-  resources: {
-    label: 'Recursos',
-    accent: 'text-emerald-400',
-  },
-  army: {
-    label: 'Exército',
-    accent: 'text-fuchsia-400',
-  },
-  traps: {
-    label: 'Armadilhas',
-    accent: 'text-orange-400',
-  },
-  heroes: {
-    label: 'Heróis',
-    accent: 'text-violet-400',
-  },
-  walls: {
-    label: 'Muros',
-    accent: 'text-sky-400',
-  },
+export const CATEGORY_META: Record<Category, { accent: string }> = {
+  defenses: { accent: 'text-amber-600 dark:text-amber-400' },
+  resources: { accent: 'text-emerald-600 dark:text-emerald-400' },
+  army: { accent: 'text-fuchsia-600 dark:text-fuchsia-400' },
+  traps: { accent: 'text-orange-600 dark:text-orange-400' },
+  heroes: { accent: 'text-violet-600 dark:text-violet-400' },
+  laboratory: { accent: 'text-cyan-600 dark:text-cyan-400' },
+  pets: { accent: 'text-pink-600 dark:text-pink-400' },
+  walls: { accent: 'text-sky-600 dark:text-sky-400' },
 };
 
 export const CATEGORIES_ORDER: Category[] = [
@@ -40,92 +31,18 @@ export const CATEGORIES_ORDER: Category[] = [
   'army',
   'traps',
   'heroes',
+  'laboratory',
+  'pets',
   'walls',
 ];
 
-const MINUTE = 60;
-const HOUR = 3600;
-const DAY = 86400;
-
-/**
- * Helper to expand concise [th, count] milestones into a full Record<number, number> for TH1..TH16.
- */
-function countsByTh(milestones: Array<[number, number]>): Record<number, number> {
-  const result: Record<number, number> = {};
-  let current = 0;
-  const map = new Map(milestones);
-  for (let th = MIN_TH; th <= MAX_TH; th++) {
-    if (map.has(th)) {
-      current = map.get(th)!;
-    }
-    result[th] = current;
-  }
-  return result;
-}
-
-/**
- * Helper to build UpgradeLevel entries concisely from tuples:
- * [level, minTh, cost, buildTimeSeconds]
- */
-function buildLevels(
-  resource: ResourceType,
-  specs: Array<[number, number, number, number]>
-): UpgradeLevel[] {
-  return specs.map(([level, minTh, cost, buildTimeSeconds]) => ({
-    level,
-    minTh,
-    cost,
-    resource,
-    buildTimeSeconds,
-  }));
-}
-
-/**
- * Generates hero levels cleanly from TH cap milestones.
- */
-function buildHeroLevels(
-  resource: ResourceType,
-  maxLevelByTh: Array<[number, number]>,
-  baseCost: number,
-  costStep: number,
-  baseTimeHours: number,
-  maxTimeHours: number
-): UpgradeLevel[] {
-  const levels: UpgradeLevel[] = [];
-  const totalMax = maxLevelByTh[maxLevelByTh.length - 1][1];
-  let milestoneIdx = 0;
-
-  for (let lvl = 1; lvl <= totalMax; lvl++) {
-    while (
-      milestoneIdx < maxLevelByTh.length - 1 &&
-      lvl > maxLevelByTh[milestoneIdx][1]
-    ) {
-      milestoneIdx++;
-    }
-    const minTh = maxLevelByTh[milestoneIdx][0];
-    const progress = totalMax > 1 ? (lvl - 1) / (totalMax - 1) : 0;
-    const cost = lvl === 1 ? baseCost : Math.round((baseCost + (lvl - 1) * costStep) / 500) * 500;
-    const timeHours =
-      lvl === 1
-        ? 0
-        : Math.round(baseTimeHours + progress * (maxTimeHours - baseTimeHours));
-    levels.push({
-      level: lvl,
-      minTh,
-      cost,
-      resource,
-      buildTimeSeconds: timeHours * HOUR,
-    });
-  }
-  return levels;
-}
-
-export const CATALOG: EntityDefinition[] = [
+const HOME_VILLAGE_CATALOG: EntityDefinition[] = [
   // ============================ DEFENSES ============================
   {
     id: 1000008,
     slug: 'cannon',
     name: 'Canhão',
+    nameEn: 'Cannon',
     category: 'defenses',
     maxCountByTh: countsByTh([
       [1, 2],
@@ -133,6 +50,8 @@ export const CATALOG: EntityDefinition[] = [
       [7, 5],
       [10, 6],
       [11, 7],
+      [16, 3], // 4 cannons merge into 2x Ricochet Cannon
+      [17, 2], // 1 more merges into Multi-Gear Tower
     ]),
     levels: buildLevels('gold', [
       [1, 1, 250, 10],
@@ -162,6 +81,7 @@ export const CATALOG: EntityDefinition[] = [
     id: 1000009,
     slug: 'archer_tower',
     name: 'Torre Arqueira',
+    nameEn: 'Archer Tower',
     category: 'defenses',
     maxCountByTh: countsByTh([
       [2, 1],
@@ -172,6 +92,9 @@ export const CATALOG: EntityDefinition[] = [
       [9, 6],
       [10, 7],
       [11, 8],
+      [16, 4], // 4 merge into 2x Multi-Archer Tower
+      [17, 3], // 1 merges into Multi-Gear Tower
+      [19, 1], // 2 merge with Scattershots into Firecracker Towers
     ]),
     levels: buildLevels('gold', [
       [1, 2, 1000, 15 * MINUTE],
@@ -201,6 +124,7 @@ export const CATALOG: EntityDefinition[] = [
     id: 1000013,
     slug: 'mortar',
     name: 'Morteiro',
+    nameEn: 'Mortar',
     category: 'defenses',
     maxCountByTh: countsByTh([
       [3, 1],
@@ -225,18 +149,22 @@ export const CATALOG: EntityDefinition[] = [
       [14, 14, 11500000, 7.5 * DAY],
       [15, 15, 14500000, 9 * DAY],
       [16, 16, 17500000, 10 * DAY],
+      [17, 17, 20000000, 11.5 * DAY],
+      [18, 19, 23000000, 13 * DAY],
     ]),
   },
   {
     id: 1000012,
     slug: 'air_defense',
     name: 'Defesa Aérea',
+    nameEn: 'Air Defense',
     category: 'defenses',
     maxCountByTh: countsByTh([
       [4, 1],
       [6, 2],
       [7, 3],
       [9, 4],
+      [19, 5],
     ]),
     levels: buildLevels('gold', [
       [1, 4, 22000, 2 * HOUR],
@@ -253,12 +181,16 @@ export const CATALOG: EntityDefinition[] = [
       [12, 14, 12500000, 8 * DAY],
       [13, 15, 15500000, 9.5 * DAY],
       [14, 16, 18500000, 11 * DAY],
+      [15, 17, 21000000, 12 * DAY],
+      [16, 18, 23500000, 13 * DAY],
+      [17, 19, 26000000, 14 * DAY],
     ]),
   },
   {
     id: 1000011,
     slug: 'wizard_tower',
     name: 'Torre do Mago',
+    nameEn: 'Wizard Tower',
     category: 'defenses',
     maxCountByTh: countsByTh([
       [5, 1],
@@ -266,6 +198,7 @@ export const CATALOG: EntityDefinition[] = [
       [8, 3],
       [9, 4],
       [11, 5],
+      [18, 3], // 2 merge into Super Wizard Tower
     ]),
     levels: buildLevels('gold', [
       [1, 5, 120000, 4 * HOUR],
@@ -284,12 +217,14 @@ export const CATALOG: EntityDefinition[] = [
       [14, 14, 13800000, 8.5 * DAY],
       [15, 15, 16200000, 10 * DAY],
       [16, 16, 19000000, 11 * DAY],
+      [17, 17, 21500000, 12.5 * DAY],
     ]),
   },
   {
     id: 1000028,
     slug: 'air_sweeper',
     name: 'Dispensador Aéreo',
+    nameEn: 'Air Sweeper',
     category: 'defenses',
     maxCountByTh: countsByTh([
       [6, 1],
@@ -309,6 +244,7 @@ export const CATALOG: EntityDefinition[] = [
     id: 1000019,
     slug: 'hidden_tesla',
     name: 'Tesla Oculta',
+    nameEn: 'Hidden Tesla',
     category: 'defenses',
     maxCountByTh: countsByTh([
       [7, 2],
@@ -332,12 +268,15 @@ export const CATALOG: EntityDefinition[] = [
       [13, 14, 13000000, 8 * DAY],
       [14, 15, 15800000, 9.5 * DAY],
       [15, 16, 18500000, 11 * DAY],
+      [16, 17, 21000000, 12 * DAY],
+      [17, 19, 24000000, 13.5 * DAY],
     ]),
   },
   {
     id: 1000032,
     slug: 'bomb_tower',
     name: 'Torre de Bombas',
+    nameEn: 'Bomb Tower',
     category: 'defenses',
     maxCountByTh: countsByTh([
       [8, 1],
@@ -355,12 +294,15 @@ export const CATALOG: EntityDefinition[] = [
       [9, 14, 12500000, 7.5 * DAY],
       [10, 15, 15200000, 9 * DAY],
       [11, 16, 18200000, 10.5 * DAY],
+      [12, 17, 21000000, 12 * DAY],
+      [13, 19, 24000000, 13.5 * DAY],
     ]),
   },
   {
     id: 1000021,
     slug: 'x_bow',
     name: 'X-Besta',
+    nameEn: 'X-Bow',
     category: 'defenses',
     maxCountByTh: countsByTh([
       [9, 2],
@@ -379,12 +321,16 @@ export const CATALOG: EntityDefinition[] = [
       [9, 14, 14500000, 9.5 * DAY],
       [10, 15, 17000000, 11 * DAY],
       [11, 16, 19800000, 12 * DAY],
+      [12, 17, 22000000, 13 * DAY],
+      [13, 18, 24500000, 14 * DAY],
+      [14, 19, 27000000, 15 * DAY],
     ]),
   },
   {
     id: 1000027,
     slug: 'inferno_tower',
     name: 'Torre Inferno',
+    nameEn: 'Inferno Tower',
     category: 'defenses',
     maxCountByTh: countsByTh([
       [10, 2],
@@ -401,14 +347,20 @@ export const CATALOG: EntityDefinition[] = [
       [8, 14, 14200000, 9 * DAY],
       [9, 15, 17500000, 10.5 * DAY],
       [10, 16, 20500000, 12 * DAY],
+      [11, 17, 23000000, 13.5 * DAY],
+      [12, 19, 26500000, 15 * DAY],
     ]),
   },
   {
     id: 1000031,
     slug: 'eagle_artillery',
     name: 'Artilharia Águia',
+    nameEn: 'Eagle Artillery',
     category: 'defenses',
-    maxCountByTh: countsByTh([[11, 1]]),
+    maxCountByTh: countsByTh([
+      [11, 1],
+      [17, 0], // Merged into Town Hall 17 (Inferno Artillery)
+    ]),
     levels: buildLevels('gold', [
       [1, 11, 5000000, 3.5 * DAY],
       [2, 11, 7000000, 5 * DAY],
@@ -423,14 +375,181 @@ export const CATALOG: EntityDefinition[] = [
     id: 1000067,
     slug: 'scattershot',
     name: 'Disseminador',
+    nameEn: 'Scattershot',
     category: 'defenses',
-    maxCountByTh: countsByTh([[13, 2]]),
+    maxCountByTh: countsByTh([
+      [13, 2],
+      [19, 0], // Merged into Firecracker Towers at TH19
+    ]),
     levels: buildLevels('gold', [
       [1, 13, 9500000, 6 * DAY],
       [2, 13, 12500000, 8 * DAY],
       [3, 14, 15800000, 9.5 * DAY],
       [4, 15, 18800000, 11 * DAY],
       [5, 16, 21500000, 12.5 * DAY],
+      [6, 17, 24000000, 13.5 * DAY],
+      [7, 18, 26500000, 14.5 * DAY],
+    ]),
+  },
+  {
+    id: 1000015,
+    slug: 'builders_hut',
+    name: 'Cabana do Construtor (Armada)',
+    nameEn: "Builder's Hut (Weaponized)",
+    category: 'defenses',
+    maxCountByTh: countsByTh([[14, 5]]),
+    levels: buildLevels('gold', [
+      [1, 14, 0, 0],
+      [2, 14, 8000000, 5 * DAY],
+      [3, 14, 10500000, 6.5 * DAY],
+      [4, 14, 13000000, 8 * DAY],
+      [5, 15, 16000000, 10 * DAY],
+      [6, 16, 19000000, 11.5 * DAY],
+      [7, 17, 21500000, 12.5 * DAY],
+      [8, 18, 24000000, 13.5 * DAY],
+      [9, 19, 26500000, 14.5 * DAY],
+    ]),
+  },
+  {
+    id: 1000072,
+    slug: 'spell_tower',
+    name: 'Torre de Feitiços',
+    nameEn: 'Spell Tower',
+    category: 'defenses',
+    maxCountByTh: countsByTh([[15, 2]]),
+    levels: buildLevels('gold', [
+      [1, 15, 12000000, 8 * DAY],
+      [2, 15, 15500000, 10 * DAY],
+      [3, 15, 19000000, 12 * DAY],
+      [4, 18, 24000000, 14 * DAY],
+    ]),
+  },
+  {
+    id: 1000077,
+    slug: 'monolith',
+    name: 'Monólito',
+    nameEn: 'Monolith',
+    category: 'defenses',
+    maxCountByTh: countsByTh([[15, 1]]),
+    levels: buildLevels('dark_elixir', [
+      [1, 15, 240000, 10 * DAY],
+      [2, 15, 290000, 12 * DAY],
+      [3, 16, 330000, 13.5 * DAY],
+      [4, 17, 360000, 14.5 * DAY],
+      [5, 19, 390000, 15.5 * DAY],
+    ]),
+  },
+  {
+    id: 1000089,
+    slug: 'firespitter',
+    name: 'Cuspidor de Fogo',
+    nameEn: 'Firespitter',
+    category: 'defenses',
+    maxCountByTh: countsByTh([[17, 2]]),
+    levels: buildLevels('gold', [
+      [1, 17, 19000000, 11 * DAY],
+      [2, 17, 22500000, 13 * DAY],
+      [3, 18, 25500000, 14.5 * DAY],
+    ]),
+  },
+  {
+    id: 1000095,
+    slug: 'revenge_tower',
+    name: 'Torre da Vingança',
+    nameEn: 'Revenge Tower',
+    category: 'defenses',
+    maxCountByTh: countsByTh([[18, 1]]),
+    levels: buildLevels('dark_elixir', [
+      [1, 18, 340000, 13 * DAY],
+      [2, 18, 375000, 14.5 * DAY],
+      [3, 19, 410000, 16 * DAY],
+    ]),
+  },
+  {
+    id: 1000102,
+    slug: 'spiky_tower',
+    name: 'Torre Espinhosa',
+    nameEn: 'Spiky Tower',
+    category: 'defenses',
+    maxCountByTh: countsByTh([[19, 2]]),
+    levels: buildLevels('dark_elixir', [
+      [1, 19, 370000, 14 * DAY],
+      [2, 19, 410000, 16 * DAY],
+    ]),
+  },
+
+  // ============================ MERGED DEFENSES ============================
+  {
+    id: 1000084,
+    slug: 'ricochet_cannon',
+    name: 'Canhão Ricochete',
+    nameEn: 'Ricochet Cannon',
+    category: 'defenses',
+    subGroup: 'merged',
+    maxCountByTh: countsByTh([[16, 2]]),
+    levels: buildLevels('gold', [
+      [1, 16, 18500000, 11 * DAY],
+      [2, 16, 21000000, 12.5 * DAY],
+      [3, 17, 23500000, 13.5 * DAY],
+      [4, 18, 25500000, 14.5 * DAY],
+      [5, 19, 28000000, 15.5 * DAY],
+    ]),
+  },
+  {
+    id: 1000085,
+    slug: 'multi_archer_tower',
+    name: 'Torre Multi-Arqueira',
+    nameEn: 'Multi-Archer Tower',
+    category: 'defenses',
+    subGroup: 'merged',
+    maxCountByTh: countsByTh([[16, 2]]),
+    levels: buildLevels('gold', [
+      [1, 16, 18500000, 11 * DAY],
+      [2, 16, 21000000, 12.5 * DAY],
+      [3, 17, 23500000, 13.5 * DAY],
+      [4, 18, 25500000, 14.5 * DAY],
+      [5, 19, 28000000, 15.5 * DAY],
+    ]),
+  },
+  {
+    id: 1000090,
+    slug: 'multi_gear_tower',
+    name: 'Torre Multi-Engrenagem',
+    nameEn: 'Multi-Gear Tower',
+    category: 'defenses',
+    subGroup: 'merged',
+    maxCountByTh: countsByTh([[17, 1]]),
+    levels: buildLevels('gold', [
+      [1, 17, 21500000, 12.5 * DAY],
+      [2, 17, 24000000, 14 * DAY],
+      [3, 19, 27500000, 15.5 * DAY],
+    ]),
+  },
+  {
+    id: 1000097,
+    slug: 'super_wizard_tower',
+    name: 'Torre do Super Mago',
+    nameEn: 'Super Wizard Tower',
+    category: 'defenses',
+    subGroup: 'merged',
+    maxCountByTh: countsByTh([[18, 1]]),
+    levels: buildLevels('gold', [
+      [1, 18, 24000000, 13.5 * DAY],
+      [2, 18, 26500000, 15 * DAY],
+      [3, 19, 29000000, 16 * DAY],
+    ]),
+  },
+  {
+    id: 1000103,
+    slug: 'firecracker_tower',
+    name: 'Torre de Fogos',
+    nameEn: 'Firecracker Tower',
+    category: 'defenses',
+    subGroup: 'merged',
+    maxCountByTh: countsByTh([[19, 2]]),
+    levels: buildLevels('gold', [
+      [1, 19, 26500000, 14.5 * DAY],
+      [2, 19, 29500000, 16 * DAY],
     ]),
   },
 
@@ -439,6 +558,7 @@ export const CATALOG: EntityDefinition[] = [
     id: 1000004,
     slug: 'gold_mine',
     name: 'Mina de Ouro',
+    nameEn: 'Gold Mine',
     category: 'resources',
     maxCountByTh: countsByTh([
       [1, 1],
@@ -466,12 +586,14 @@ export const CATALOG: EntityDefinition[] = [
       [14, 10, 1200000, 2 * DAY],
       [15, 12, 2200000, 3 * DAY],
       [16, 14, 3800000, 4 * DAY],
+      [17, 17, 5500000, 5 * DAY],
     ]),
   },
   {
     id: 1000002,
     slug: 'elixir_collector',
     name: 'Coletor de Elixir',
+    nameEn: 'Elixir Collector',
     category: 'resources',
     maxCountByTh: countsByTh([
       [1, 1],
@@ -499,12 +621,14 @@ export const CATALOG: EntityDefinition[] = [
       [14, 10, 1200000, 2 * DAY],
       [15, 12, 2200000, 3 * DAY],
       [16, 14, 3800000, 4 * DAY],
+      [17, 17, 5500000, 5 * DAY],
     ]),
   },
   {
     id: 1000023,
     slug: 'dark_elixir_drill',
     name: 'Broca de Elixir Negro',
+    nameEn: 'Dark Elixir Drill',
     category: 'resources',
     maxCountByTh: countsByTh([
       [7, 1],
@@ -522,12 +646,14 @@ export const CATALOG: EntityDefinition[] = [
       [8, 11, 4200000, 3.5 * DAY],
       [9, 12, 5800000, 4.5 * DAY],
       [10, 14, 8200000, 6 * DAY],
+      [11, 17, 11500000, 7.5 * DAY],
     ]),
   },
   {
     id: 1000005,
     slug: 'gold_storage',
     name: 'Depósito de Ouro',
+    nameEn: 'Gold Storage',
     category: 'resources',
     maxCountByTh: countsByTh([
       [1, 1],
@@ -553,12 +679,16 @@ export const CATALOG: EntityDefinition[] = [
       [15, 14, 7200000, 5.5 * DAY],
       [16, 15, 9500000, 7 * DAY],
       [17, 16, 12000000, 8.5 * DAY],
+      [18, 17, 14500000, 10 * DAY],
+      [19, 18, 17000000, 11 * DAY],
+      [20, 19, 19500000, 12 * DAY],
     ]),
   },
   {
     id: 1000003,
     slug: 'elixir_storage',
     name: 'Depósito de Elixir',
+    nameEn: 'Elixir Storage',
     category: 'resources',
     maxCountByTh: countsByTh([
       [1, 1],
@@ -584,12 +714,16 @@ export const CATALOG: EntityDefinition[] = [
       [15, 14, 7200000, 5.5 * DAY],
       [16, 15, 9500000, 7 * DAY],
       [17, 16, 12000000, 8.5 * DAY],
+      [18, 17, 14500000, 10 * DAY],
+      [19, 18, 17000000, 11 * DAY],
+      [20, 19, 19500000, 12 * DAY],
     ]),
   },
   {
     id: 1000024,
     slug: 'dark_elixir_storage',
     name: 'Depósito de Elixir Negro',
+    nameEn: 'Dark Elixir Storage',
     category: 'resources',
     maxCountByTh: countsByTh([[7, 1]]),
     levels: buildLevels('elixir', [
@@ -604,6 +738,9 @@ export const CATALOG: EntityDefinition[] = [
       [9, 14, 10500000, 6.5 * DAY],
       [10, 15, 13500000, 8 * DAY],
       [11, 16, 16500000, 9.5 * DAY],
+      [12, 17, 19500000, 11 * DAY],
+      [13, 18, 22500000, 12.5 * DAY],
+      [14, 19, 25500000, 14 * DAY],
     ]),
   },
 
@@ -612,6 +749,7 @@ export const CATALOG: EntityDefinition[] = [
     id: 1000000,
     slug: 'army_camp',
     name: 'Acampamento',
+    nameEn: 'Army Camp',
     category: 'army',
     maxCountByTh: countsByTh([
       [1, 1],
@@ -632,12 +770,15 @@ export const CATALOG: EntityDefinition[] = [
       [10, 12, 7500000, 5 * DAY],
       [11, 13, 10500000, 7 * DAY],
       [12, 15, 15000000, 9.5 * DAY],
+      [13, 17, 20000000, 12 * DAY],
+      [14, 18, 23500000, 13.5 * DAY],
     ]),
   },
   {
     id: 1000006,
     slug: 'barracks',
     name: 'Quartel',
+    nameEn: 'Barracks',
     category: 'army',
     maxCountByTh: countsByTh([[1, 1]]),
     levels: buildLevels('elixir', [
@@ -656,14 +797,17 @@ export const CATALOG: EntityDefinition[] = [
       [13, 11, 4600000, 3.5 * DAY],
       [14, 12, 6800000, 5 * DAY],
       [15, 13, 9500000, 6.5 * DAY],
-      [16, 15, 13500000, 8.5 * DAY],
-      [17, 16, 17500000, 10.5 * DAY],
+      [16, 14, 12500000, 8 * DAY],
+      [17, 15, 15500000, 9.5 * DAY],
+      [18, 16, 18500000, 11 * DAY],
+      [19, 17, 21500000, 12.5 * DAY],
     ]),
   },
   {
     id: 1000026,
     slug: 'dark_barracks',
     name: 'Quartel Negro',
+    nameEn: 'Dark Barracks',
     category: 'army',
     maxCountByTh: countsByTh([[7, 1]]),
     levels: buildLevels('elixir', [
@@ -676,14 +820,17 @@ export const CATALOG: EntityDefinition[] = [
       [7, 10, 4000000, 2.5 * DAY],
       [8, 11, 5200000, 3.5 * DAY],
       [9, 12, 7200000, 5 * DAY],
-      [10, 15, 11500000, 7.5 * DAY],
-      [11, 16, 15500000, 9.5 * DAY],
+      [10, 13, 9500000, 6.5 * DAY],
+      [11, 14, 12500000, 8 * DAY],
+      [12, 15, 15800000, 9.5 * DAY],
+      [13, 16, 19000000, 11 * DAY],
     ]),
   },
   {
     id: 1000007,
     slug: 'laboratory',
     name: 'Laboratório',
+    nameEn: 'Laboratory',
     category: 'army',
     maxCountByTh: countsByTh([[3, 1]]),
     levels: buildLevels('elixir', [
@@ -701,12 +848,16 @@ export const CATALOG: EntityDefinition[] = [
       [12, 14, 9800000, 7 * DAY],
       [13, 15, 12500000, 8.5 * DAY],
       [14, 16, 15800000, 10 * DAY],
+      [15, 17, 19000000, 11.5 * DAY],
+      [16, 18, 22500000, 13 * DAY],
+      [17, 19, 26000000, 14.5 * DAY],
     ]),
   },
   {
     id: 1000020,
     slug: 'spell_factory',
     name: 'Fábrica de Feitiços',
+    nameEn: 'Spell Factory',
     category: 'army',
     maxCountByTh: countsByTh([[5, 1]]),
     levels: buildLevels('elixir', [
@@ -717,12 +868,16 @@ export const CATALOG: EntityDefinition[] = [
       [5, 10, 3000000, 2.5 * DAY],
       [6, 11, 4500000, 3.5 * DAY],
       [7, 13, 8500000, 6 * DAY],
+      [8, 15, 13500000, 8.5 * DAY],
+      [9, 16, 17500000, 10.5 * DAY],
+      [10, 17, 21500000, 12.5 * DAY],
     ]),
   },
   {
     id: 1000029,
     slug: 'dark_spell_factory',
     name: 'Fábrica de Feitiços Sombrios',
+    nameEn: 'Dark Spell Factory',
     category: 'army',
     maxCountByTh: countsByTh([[8, 1]]),
     levels: buildLevels('elixir', [
@@ -731,13 +886,15 @@ export const CATALOG: EntityDefinition[] = [
       [3, 9, 2200000, 1.5 * DAY],
       [4, 9, 2800000, 2 * DAY],
       [5, 10, 3800000, 3 * DAY],
-      [6, 14, 9500000, 6.5 * DAY],
+      [6, 12, 7200000, 5 * DAY],
+      [7, 14, 11500000, 7.5 * DAY],
     ]),
   },
   {
     id: 1000014,
     slug: 'clan_castle',
     name: 'Castelo do Clã',
+    nameEn: 'Clan Castle',
     category: 'army',
     maxCountByTh: countsByTh([[1, 1]]),
     levels: buildLevels('elixir', [
@@ -753,12 +910,58 @@ export const CATALOG: EntityDefinition[] = [
       [10, 14, 15800000, 10 * DAY],
       [11, 15, 18800000, 11.5 * DAY],
       [12, 16, 21500000, 13 * DAY],
+      [13, 17, 24000000, 14 * DAY],
+      [14, 18, 26500000, 15 * DAY],
+      [15, 19, 29000000, 16 * DAY],
+    ]),
+  },
+  {
+    id: 1000071,
+    slug: 'hero_hall',
+    name: 'Salão de Heróis',
+    nameEn: 'Hero Hall',
+    category: 'army',
+    maxCountByTh: countsByTh([[7, 1]]),
+    levels: buildLevels('elixir', [
+      [1, 7, 500000, 8 * HOUR],
+      [2, 8, 1200000, 16 * HOUR],
+      [3, 9, 2200000, 1.5 * DAY],
+      [4, 10, 3600000, 2.5 * DAY],
+      [5, 11, 5400000, 3.5 * DAY],
+      [6, 12, 7800000, 5 * DAY],
+      [7, 13, 10500000, 6.5 * DAY],
+      [8, 14, 13200000, 8 * DAY],
+      [9, 15, 16000000, 9.5 * DAY],
+      [10, 16, 19000000, 11 * DAY],
+      [11, 17, 22000000, 12.5 * DAY],
+      [12, 18, 25000000, 14 * DAY],
+      [13, 19, 28000000, 15.5 * DAY],
+    ]),
+  },
+  {
+    id: 1000070,
+    slug: 'blacksmith',
+    name: 'Ferreiro',
+    nameEn: 'Blacksmith',
+    category: 'army',
+    maxCountByTh: countsByTh([[8, 1]]),
+    levels: buildLevels('elixir', [
+      [1, 8, 1000000, 12 * HOUR],
+      [2, 9, 2000000, 1.5 * DAY],
+      [3, 10, 3500000, 2.5 * DAY],
+      [4, 11, 5200000, 3.5 * DAY],
+      [5, 12, 7400000, 5 * DAY],
+      [6, 13, 10000000, 6.5 * DAY],
+      [7, 14, 13000000, 8 * DAY],
+      [8, 15, 16000000, 9.5 * DAY],
+      [9, 16, 19000000, 11 * DAY],
     ]),
   },
   {
     id: 1000059,
     slug: 'workshop',
     name: 'Oficina',
+    nameEn: 'Workshop',
     category: 'army',
     maxCountByTh: countsByTh([[12, 1]]),
     levels: buildLevels('elixir', [
@@ -769,6 +972,30 @@ export const CATALOG: EntityDefinition[] = [
       [5, 13, 12200000, 8.5 * DAY],
       [6, 14, 14800000, 10 * DAY],
       [7, 15, 17500000, 11.5 * DAY],
+      [8, 16, 20500000, 12.5 * DAY],
+      [9, 17, 23500000, 14 * DAY],
+    ]),
+  },
+  {
+    id: 1000068,
+    slug: 'pet_house',
+    name: 'Casa dos Pets',
+    nameEn: 'Pet House',
+    category: 'army',
+    maxCountByTh: countsByTh([[14, 1]]),
+    levels: buildLevels('elixir', [
+      [1, 14, 11000000, 7 * DAY],
+      [2, 14, 12500000, 8 * DAY],
+      [3, 14, 14000000, 9 * DAY],
+      [4, 14, 15500000, 10 * DAY],
+      [5, 15, 16500000, 10.5 * DAY],
+      [6, 15, 17500000, 11 * DAY],
+      [7, 15, 18500000, 11.5 * DAY],
+      [8, 15, 19500000, 12 * DAY],
+      [9, 16, 21000000, 12.5 * DAY],
+      [10, 16, 22500000, 13 * DAY],
+      [11, 17, 24000000, 14 * DAY],
+      [12, 18, 26000000, 15 * DAY],
     ]),
   },
 
@@ -777,6 +1004,7 @@ export const CATALOG: EntityDefinition[] = [
     id: 12000000,
     slug: 'bomb',
     name: 'Bomba',
+    nameEn: 'Bomb',
     category: 'traps',
     maxCountByTh: countsByTh([
       [3, 2],
@@ -798,12 +1026,15 @@ export const CATALOG: EntityDefinition[] = [
       [10, 14, 5200000, 3 * DAY],
       [11, 15, 7000000, 4 * DAY],
       [12, 16, 9200000, 5 * DAY],
+      [13, 17, 11500000, 6 * DAY],
+      [14, 19, 14000000, 7 * DAY],
     ]),
   },
   {
     id: 12000001,
     slug: 'spring_trap',
     name: 'Armadilha de Mola',
+    nameEn: 'Spring Trap',
     category: 'traps',
     maxCountByTh: countsByTh([
       [4, 2],
@@ -811,19 +1042,19 @@ export const CATALOG: EntityDefinition[] = [
       [8, 6],
       [13, 8],
       [14, 9],
+      [19, 10],
     ]),
-    levels: buildLevels('gold', [
-      [1, 4, 2000, 10],
-      [2, 7, 150000, 4 * HOUR],
-      [3, 8, 450000, 8 * HOUR],
-      [4, 9, 900000, 16 * HOUR],
-      [5, 10, 1800000, 1.5 * DAY],
-    ]),
+    levels: buildMilestoneLevels(
+      'gold',
+      [[4, 1], [7, 2], [8, 3], [9, 4], [10, 5], [14, 7], [16, 9], [17, 11], [18, 12], [19, 14]],
+      2_000, 11_000_000, 1, 144, false
+    ),
   },
   {
     id: 12000002,
     slug: 'giant_bomb',
     name: 'Bomba Gigante',
+    nameEn: 'Giant Bomb',
     category: 'traps',
     maxCountByTh: countsByTh([
       [6, 1],
@@ -833,6 +1064,7 @@ export const CATALOG: EntityDefinition[] = [
       [10, 5],
       [12, 6],
       [14, 7],
+      [17, 8],
     ]),
     levels: buildLevels('gold', [
       [1, 6, 12500, 10],
@@ -845,12 +1077,15 @@ export const CATALOG: EntityDefinition[] = [
       [8, 14, 8000000, 4.5 * DAY],
       [9, 15, 10200000, 5.5 * DAY],
       [10, 16, 12500000, 6.5 * DAY],
+      [11, 17, 15000000, 7.5 * DAY],
+      [12, 19, 17500000, 8.5 * DAY],
     ]),
   },
   {
     id: 12000005,
     slug: 'air_bomb',
     name: 'Bomba Aérea',
+    nameEn: 'Air Bomb',
     category: 'traps',
     maxCountByTh: countsByTh([
       [5, 2],
@@ -870,12 +1105,15 @@ export const CATALOG: EntityDefinition[] = [
       [8, 14, 7200000, 4 * DAY],
       [9, 15, 9500000, 5 * DAY],
       [10, 16, 11800000, 6 * DAY],
+      [11, 17, 14500000, 7 * DAY],
+      [12, 19, 17000000, 8 * DAY],
     ]),
   },
   {
     id: 12000006,
     slug: 'seeking_air_mine',
     name: 'Mina Aérea Guiada',
+    nameEn: 'Seeking Air Mine',
     category: 'traps',
     maxCountByTh: countsByTh([
       [7, 1],
@@ -885,6 +1123,7 @@ export const CATALOG: EntityDefinition[] = [
       [12, 6],
       [13, 7],
       [14, 8],
+      [17, 9],
     ]),
     levels: buildLevels('gold', [
       [1, 7, 15000, 10],
@@ -893,12 +1132,15 @@ export const CATALOG: EntityDefinition[] = [
       [4, 13, 4600000, 2.5 * DAY],
       [5, 15, 8200000, 4.5 * DAY],
       [6, 16, 11200000, 6 * DAY],
+      [7, 17, 14500000, 7.5 * DAY],
+      [8, 19, 17500000, 9 * DAY],
     ]),
   },
   {
     id: 12000008,
     slug: 'skeleton_trap',
     name: 'Armadilha de Esqueleto',
+    nameEn: 'Skeleton Trap',
     category: 'traps',
     maxCountByTh: countsByTh([
       [8, 2],
@@ -916,6 +1158,7 @@ export const CATALOG: EntityDefinition[] = [
     id: 12000016,
     slug: 'tornado_trap',
     name: 'Armadilha de Tornado',
+    nameEn: 'Tornado Trap',
     category: 'traps',
     maxCountByTh: countsByTh([[11, 1]]),
     levels: buildLevels('gold', [
@@ -924,106 +1167,170 @@ export const CATALOG: EntityDefinition[] = [
       [3, 12, 4200000, 2.5 * DAY],
     ]),
   },
+  {
+    id: 12000020,
+    slug: 'giga_bomb',
+    name: 'Giga Bomba',
+    nameEn: 'Giga Bomb',
+    category: 'traps',
+    maxCountByTh: countsByTh([[17, 1]]),
+    levels: buildLevels('gold', [
+      [1, 17, 14000000, 7 * DAY],
+      [2, 17, 17000000, 8.5 * DAY],
+      [3, 17, 20000000, 10 * DAY],
+      [4, 19, 23500000, 12 * DAY],
+    ]),
+  },
 
-  // ============================ HEROES ============================
+  // ============================ HEROES (6 — TH7 to TH19) ============================
   {
     id: 28000000,
     slug: 'barbarian_king',
     name: 'Rei Bárbaro',
+    nameEn: 'Barbarian King',
     category: 'heroes',
     maxCountByTh: countsByTh([[7, 1]]),
-    levels: buildHeroLevels(
+    levels: buildMilestoneLevels(
       'dark_elixir',
       [
-        [7, 5],
-        [8, 10],
+        [7, 10],
+        [8, 20],
         [9, 30],
         [10, 40],
         [11, 50],
         [12, 65],
         [13, 75],
-        [14, 80],
+        [14, 85],
         [15, 90],
         [16, 95],
+        [17, 100],
+        [18, 110],
+        [19, 115],
       ],
-      10000,
-      3500,
-      12,
-      192
+      10_000, 420_000, 12, 192, true
     ),
   },
   {
     id: 28000001,
     slug: 'archer_queen',
     name: 'Rainha Arqueira',
+    nameEn: 'Archer Queen',
     category: 'heroes',
-    maxCountByTh: countsByTh([[9, 1]]),
-    levels: buildHeroLevels(
+    maxCountByTh: countsByTh([[8, 1]]),
+    levels: buildMilestoneLevels(
       'dark_elixir',
       [
+        [8, 10],
         [9, 30],
         [10, 40],
         [11, 50],
         [12, 65],
         [13, 75],
-        [14, 80],
+        [14, 85],
         [15, 90],
         [16, 95],
+        [17, 100],
+        [18, 110],
+        [19, 115],
       ],
-      20000,
-      3600,
-      12,
-      192
+      15_000, 420_000, 12, 192, true
+    ),
+  },
+  {
+    id: 28000006,
+    slug: 'minion_prince',
+    name: 'Príncipe Servo',
+    nameEn: 'Minion Prince',
+    category: 'heroes',
+    maxCountByTh: countsByTh([[9, 1]]),
+    levels: buildMilestoneLevels(
+      'dark_elixir',
+      [
+        [9, 10],
+        [10, 20],
+        [11, 30],
+        [12, 40],
+        [13, 50],
+        [14, 60],
+        [15, 70],
+        [16, 80],
+        [17, 90],
+        [18, 95],
+        [19, 100],
+      ],
+      20_000, 400_000, 12, 192, true
     ),
   },
   {
     id: 28000002,
     slug: 'grand_warden',
     name: 'Grande Guardião',
+    nameEn: 'Grand Warden',
     category: 'heroes',
     maxCountByTh: countsByTh([[11, 1]]),
-    levels: buildHeroLevels(
+    levels: buildMilestoneLevels(
       'elixir',
       [
         [11, 20],
         [12, 40],
         [13, 50],
-        [14, 55],
+        [14, 60],
         [15, 65],
         [16, 70],
+        [17, 75],
+        [18, 85],
+        [19, 90],
       ],
-      1000000,
-      240000,
-      24,
-      192
+      1_000_000, 24_000_000, 24, 192, true
     ),
   },
   {
     id: 28000004,
     slug: 'royal_champion',
     name: 'Campeã Real',
+    nameEn: 'Royal Champion',
     category: 'heroes',
     maxCountByTh: countsByTh([[13, 1]]),
-    levels: buildHeroLevels(
+    levels: buildMilestoneLevels(
       'dark_elixir',
       [
         [13, 25],
         [14, 30],
         [15, 40],
         [16, 45],
+        [17, 50],
+        [18, 55],
+        [19, 60],
       ],
-      80000,
-      6000,
-      36,
-      192
+      80_000, 420_000, 36, 192, true
+    ),
+  },
+  {
+    id: 28000007,
+    slug: 'dragon_duke',
+    name: 'Duque Dragão',
+    nameEn: 'Dragon Duke',
+    category: 'heroes',
+    maxCountByTh: countsByTh([[15, 1]]),
+    levels: buildMilestoneLevels(
+      'dark_elixir',
+      [
+        [15, 10],
+        [16, 15],
+        [17, 20],
+        [18, 25],
+        [19, 30],
+      ],
+      140_000, 430_000, 48, 192, true
     ),
   },
 
-  // ============================ WALLS ============================
+  // ============================ WALLS (up to 350 / Lv. 20 at TH19) ============================
   {
     id: 1000010,
     slug: 'wall',
     name: 'Muros',
+    nameEn: 'Walls',
     category: 'walls',
     isGrouped: true,
     maxCountByTh: countsByTh([
@@ -1039,6 +1346,7 @@ export const CATALOG: EntityDefinition[] = [
       [10, 275],
       [11, 300],
       [14, 325],
+      [19, 350],
     ]),
     levels: buildLevels('gold', [
       [1, 2, 50, 0],
@@ -1058,8 +1366,16 @@ export const CATALOG: EntityDefinition[] = [
       [15, 14, 5500000, 0],
       [16, 15, 7000000, 0],
       [17, 16, 9000000, 0],
+      [18, 17, 10000000, 0],
+      [19, 18, 11000000, 0],
+      [20, 19, 12000000, 0],
     ]),
   },
+];
+
+export const CATALOG: EntityDefinition[] = [
+  ...HOME_VILLAGE_CATALOG,
+  ...LABORATORY_AND_PETS_CATALOG,
 ];
 
 export const CATALOG_BY_ID: Record<number, EntityDefinition> = Object.fromEntries(
