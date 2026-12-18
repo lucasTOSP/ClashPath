@@ -25,6 +25,10 @@ export type ResourceType = 'gold' | 'elixir' | 'dark_elixir';
 
 export type GoldPassDiscount = 0 | 10 | 15 | 20;
 
+export type HomeBuilderCount = 2 | 3 | 4 | 5 | 6;
+
+export type BuilderBaseBuilderCount = 1 | 2 | 3;
+
 export type ThemeMode = 'dark' | 'light';
 
 export type Language = 'pt-BR' | 'en';
@@ -74,10 +78,29 @@ export interface VillageProfile {
   tag?: string;
   townHallLevel: number;
   builderHallLevel: number;
+  homeBuilders: HomeBuilderCount;
+  builderBaseBuilders: BuilderBaseBuilderCount;
+  /** Number of Home Village Gear-Ups completed (0..3) for the 6th Builder (B.O.B.) */
+  gearUpsCompleted: number;
   goldPassDiscount: GoldPassDiscount;
   items: Record<number, VillageItemState>;
   builderItems: Record<number, VillageItemState>;
   updatedAt: string;
+}
+
+export interface BobProgressSummary {
+  builderHallReady: boolean;
+  gearUpsCompleted: number;
+  gearUpsReady: boolean;
+  maxTroopLevel: number;
+  troopReady: boolean;
+  maxDefenseLevel: number;
+  defenseReady: boolean;
+  combinedHeroLevels: number;
+  heroesReady: boolean;
+  completedTasks: number;
+  totalTasks: number;
+  isUnlocked: boolean;
 }
 
 export interface AppPreferences {
@@ -125,6 +148,7 @@ export interface OfficialExportEntry {
   lvl: number;
   cnt?: number;
   timer?: number;
+  gear_up?: number | boolean;
 }
 
 export interface OfficialGameExport {
@@ -150,6 +174,7 @@ export interface ParsedImportResult {
   townHallLevel: number;
   builderHallLevel: number;
   hasBuilderBase: boolean;
+  gearUpsCompleted: number;
   items: Record<number, VillageItemState>;
   builderItems: Record<number, VillageItemState>;
   recognizedCount: number;

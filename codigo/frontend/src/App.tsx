@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { FileJson, Sparkles } from 'lucide-react';
 import { BackupModal } from './components/BackupModal';
+import { BobProgressCard } from './components/BobProgressCard';
 import { BuildingCard } from './components/BuildingCard';
 import { CategoryTabs } from './components/CategoryTabs';
 import { Footer } from './components/Footer';
@@ -22,6 +23,7 @@ import { SAMPLE_TH11_EXPORT } from './data/sampleExport';
 import { TRANSLATIONS } from './lib/i18n';
 import { parseOfficialGameExport } from './lib/jsonImportParser';
 import {
+  calculateBobProgress,
   calculateVillageProgress,
   getNormalizedInstanceLevels,
 } from './lib/progressCalculator';
@@ -35,9 +37,11 @@ import {
 } from './lib/storage';
 import {
   AppStorageState,
+  BuilderBaseBuilderCount,
   BuilderCategory,
   Category,
   GoldPassDiscount,
+  HomeBuilderCount,
   HomeCategory,
   Language,
   ParsedImportResult,
@@ -55,6 +59,7 @@ export default function App() {
     useState<BuilderCategory>('bb_defenses');
   const [searchQuery, setSearchQuery] = useState('');
   const [onlyPending, setOnlyPending] = useState(false);
+  const [manualEditEnabled, setManualEditEnabled] = useState(false);
   const [isImportOpen, setIsImportOpen] = useState(false);
   const [isBackupOpen, setIsBackupOpen] = useState(false);
 
@@ -101,6 +106,19 @@ export default function App() {
     () => calculateVillageProgress(activeVillage, villageMode),
     [activeVillage, villageMode]
   );
+
+  const bobProgress = useMemo(
+    () => calculateBobProgress(activeVillage),
+    [activeVillage]
+  );
+
+  const activeBuilderCount = isBuilder
+    ? activeVillage.builderBaseBuilders
+    : activeVillage.homeBuilders;
+
+  const effectiveDiscount: GoldPassDiscount = isBuilder
+    ? 0
+    : activeVillage.goldPassDiscount;
 
   const updateActiveVillage = (
     updater: (village: VillageProfile) => VillageProfile
@@ -188,6 +206,31 @@ export default function App() {
     updateActiveVillage((v) => resizeVillageForBh(v, newBh));
   };
 
+  const handleChangeHomeBuilders = (count: HomeBuilderCount) => {
+    updateActiveVillage((v) => ({
+      ...v,
+      homeBuilders: count,
+      updatedAt: new Date().toISOString(),
+    }));
+  };
+
+  const handleChangeBuilderBaseBuilders = (count: BuilderBaseBuilderCount) => {
+    updateActiveVillage((v) => ({
+      ...v,
+      builderBaseBuilders: count,
+      updatedAt: new Date().toISOString(),
+    }));
+  };
+
+  const handleChangeGearUps = (nextCount: number) => {
+    const clamped = Math.max(0, Math.min(3, nextCount));
+    updateActiveVillage((v) => ({
+      ...v,
+      gearUpsCompleted: clamped,
+      updatedAt: new Date().toISOString(),
+    }));
+  };
+
   const handleChangeDiscount = (discount: GoldPassDiscount) => {
     updateActiveVillage((v) => ({
       ...v,
@@ -201,29 +244,40 @@ export default function App() {
     newLevels: number[],
     newTimers?: (number | null)[]
   ) => {
+    const mergeArray = <T,>(existing: T[] | undefined, next: T[]): T[] => {
+      if (!existing || existing.length <= next.length) return next;
+      return [...next, ...existing.slice(next.length)];
+    };
+
     updateActiveVillage((v) => {
       if (isBuilder) {
+        const prevItem = v.builderItems[entityId];
         return {
           ...v,
           builderItems: {
             ...v.builderItems,
             [entityId]: {
               entityId,
-              levels: newLevels,
-              timers: newTimers ?? v.builderItems[entityId]?.timers,
+              levels: mergeArray(prevItem?.levels, newLevels),
+              timers: newTimers
+                ? mergeArray(prevItem?.timers, newTimers)
+                : prevItem?.timers,
             },
           },
           updatedAt: new Date().toISOString(),
         };
       }
+      const prevItem = v.items[entityId];
       return {
         ...v,
         items: {
           ...v.items,
           [entityId]: {
             entityId,
-            levels: newLevels,
-            timers: newTimers ?? v.items[entityId]?.timers,
+            levels: mergeArray(prevItem?.levels, newLevels),
+            timers: newTimers
+              ? mergeArray(prevItem?.timers, newTimers)
+              : prevItem?.timers,
           },
         },
         updatedAt: new Date().toISOString(),
@@ -237,6 +291,7 @@ export default function App() {
       tag: result.tag ?? v.tag,
       townHallLevel: result.townHallLevel,
       items: result.items,
+      gearUpsCompleted: result.gearUpsCompleted,
       builderHallLevel: result.hasBuilderBase
         ? result.builderHallLevel
         : v.builderHallLevel,
@@ -260,6 +315,7 @@ export default function App() {
       ...base,
       tag: result.tag,
       items: result.items,
+      gearUpsCompleted: result.gearUpsCompleted,
       builderItems: result.hasBuilderBase
         ? result.builderItems
         : base.builderItems,
@@ -337,6 +393,8 @@ export default function App() {
         onDeleteVillage={handleDeleteVillage}
         onChangeTh={handleChangeTh}
         onChangeBh={handleChangeBh}
+        onChangeHomeBuilders={handleChangeHomeBuilders}
+        onChangeBuilderBaseBuilders={handleChangeBuilderBaseBuilders}
         onChangeDiscount={handleChangeDiscount}
         onOpenImportModal={() => setIsImportOpen(true)}
         onOpenBackupModal={() => setIsBackupOpen(true)}
@@ -378,23 +436,35 @@ export default function App() {
           summary={summary}
           villageMode={villageMode}
           hallLevel={currentHallLevel}
-          goldPassDiscount={activeVillage.goldPassDiscount}
+          builderCount={activeBuilderCount}
+          goldPassDiscount={effectiveDiscount}
           categoriesOrder={categoriesOrder}
           activeCategory={activeCategory}
           language={language}
           onSelectCategory={handleSelectCategory}
         />
 
+        {isBuilder && (
+          <BobProgressCard
+            bob={bobProgress}
+            builderHallLevel={activeVillage.builderHallLevel}
+            homeBuilders={activeVillage.homeBuilders}
+            manualEditEnabled={manualEditEnabled}
+            language={language}
+            onChangeGearUps={handleChangeGearUps}
+            onEnableSixthBuilder={() => handleChangeHomeBuilders(6)}
+          />
+        )}
+
         <CategoryTabs
-          villageMode={villageMode}
-          categoriesOrder={categoriesOrder}
           activeCategory={activeCategory}
-          onSelectCategory={handleSelectCategory}
           summary={summary}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           onlyPending={onlyPending}
           onToggleOnlyPending={() => setOnlyPending((prev) => !prev)}
+          manualEditEnabled={manualEditEnabled}
+          onToggleManualEdit={() => setManualEditEnabled((prev) => !prev)}
           language={language}
         />
 
@@ -442,9 +512,10 @@ export default function App() {
                 entity={entity}
                 villageMode={villageMode}
                 hallLevel={currentHallLevel}
-                goldPassDiscount={activeVillage.goldPassDiscount}
+                goldPassDiscount={effectiveDiscount}
                 itemState={currentItemsMap[entity.id]}
                 onlyPending={onlyPending}
+                manualEditEnabled={manualEditEnabled}
                 language={language}
                 onUpdateLevels={handleUpdateEntityLevels}
               />

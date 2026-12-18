@@ -22,7 +22,9 @@ import {
 } from '../lib/assetResolver';
 import { TRANSLATIONS } from '../lib/i18n';
 import {
+  BuilderBaseBuilderCount,
   GoldPassDiscount,
+  HomeBuilderCount,
   Language,
   ThemeMode,
   VillageMode,
@@ -44,12 +46,16 @@ interface HeaderProps {
   onDeleteVillage: (id: string) => void;
   onChangeTh: (th: number) => void;
   onChangeBh: (bh: number) => void;
+  onChangeHomeBuilders: (count: HomeBuilderCount) => void;
+  onChangeBuilderBaseBuilders: (count: BuilderBaseBuilderCount) => void;
   onChangeDiscount: (discount: GoldPassDiscount) => void;
   onOpenImportModal: () => void;
   onOpenBackupModal: () => void;
 }
 
 const DISCOUNTS: GoldPassDiscount[] = [0, 10, 15, 20];
+const HOME_BUILDERS: HomeBuilderCount[] = [2, 3, 4, 5, 6];
+const BB_BUILDERS: BuilderBaseBuilderCount[] = [1, 2, 3];
 
 export function Header({
   villages,
@@ -66,6 +72,8 @@ export function Header({
   onDeleteVillage,
   onChangeTh,
   onChangeBh,
+  onChangeHomeBuilders,
+  onChangeBuilderBaseBuilders,
   onChangeDiscount,
   onOpenImportModal,
   onOpenBackupModal,
@@ -354,31 +362,82 @@ export function Header({
               )}
             </div>
 
+            {/* Builders Selector (2-6 Home / 1-3 Builder Base) */}
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 text-xs font-medium uppercase tracking-wider text-amber-700 dark:text-amber-300/90">
-                <Sparkles className="h-3.5 w-3.5 text-amber-500 dark:text-amber-400" />
-                {t.goldPassLabel}
+              <span className="inline-flex items-center gap-1 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <Hammer className="h-3.5 w-3.5 text-sky-500 dark:text-sky-400" />
+                {t.buildersLabel}
               </span>
               <div className="inline-flex rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 p-0.5">
-                {DISCOUNTS.map((d) => {
-                  const active = activeVillage.goldPassDiscount === d;
-                  return (
-                    <button
-                      key={d}
-                      type="button"
-                      onClick={() => onChangeDiscount(d)}
-                      className={`rounded-md px-2 py-1 text-xs font-semibold transition cursor-pointer ${
-                        active
-                          ? 'bg-amber-500 text-slate-950 shadow-sm'
-                          : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                      }`}
-                    >
-                      {d === 0 ? t.goldPassNone : `-${d}%`}
-                    </button>
-                  );
-                })}
+                {isBuilder
+                  ? BB_BUILDERS.map((count) => {
+                      const active = activeVillage.builderBaseBuilders === count;
+                      return (
+                        <button
+                          key={count}
+                          type="button"
+                          onClick={() => onChangeBuilderBaseBuilders(count)}
+                          title={t.builderBaseBuildersTooltip(count)}
+                          className={`rounded-md px-2 py-1 text-xs font-semibold transition cursor-pointer ${
+                            active
+                              ? 'bg-sky-500 text-white shadow-sm'
+                              : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                          }`}
+                        >
+                          {count}
+                        </button>
+                      );
+                    })
+                  : HOME_BUILDERS.map((count) => {
+                      const active = activeVillage.homeBuilders === count;
+                      return (
+                        <button
+                          key={count}
+                          type="button"
+                          onClick={() => onChangeHomeBuilders(count)}
+                          title={t.homeBuildersTooltip(count)}
+                          className={`rounded-md px-2 py-1 text-xs font-semibold transition cursor-pointer ${
+                            active
+                              ? count === 6
+                                ? 'bg-emerald-500 text-slate-950 shadow-sm'
+                                : 'bg-amber-500 text-slate-950 shadow-sm'
+                              : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                          }`}
+                        >
+                          {count === 6 ? '6 ★' : count}
+                        </button>
+                      );
+                    })}
               </div>
             </div>
+
+            {!isBuilder && (
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center gap-1 text-xs font-medium uppercase tracking-wider text-amber-700 dark:text-amber-300/90">
+                  <Sparkles className="h-3.5 w-3.5 text-amber-500 dark:text-amber-400" />
+                  {t.goldPassLabel}
+                </span>
+                <div className="inline-flex rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 p-0.5">
+                  {DISCOUNTS.map((d) => {
+                    const active = activeVillage.goldPassDiscount === d;
+                    return (
+                      <button
+                        key={d}
+                        type="button"
+                        onClick={() => onChangeDiscount(d)}
+                        className={`rounded-md px-2 py-1 text-xs font-semibold transition cursor-pointer ${
+                          active
+                            ? 'bg-amber-500 text-slate-950 shadow-sm'
+                            : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        }`}
+                      >
+                        {d === 0 ? t.goldPassNone : `-${d}%`}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

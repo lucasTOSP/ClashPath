@@ -10,6 +10,7 @@ import {
   getMaxLevelForTh,
 } from '../data/catalog';
 import {
+  BobProgressSummary,
   Category,
   CategoryProgress,
   EntityDefinition,
@@ -218,11 +219,12 @@ export function calculateVillageProgress(
   mode: VillageMode = 'home'
 ): VillageProgressSummary {
   if (mode === 'builder') {
+    // Gold Pass cost/time boost does not apply to Builder Base upgrades here
     return calculateProgressForSet(
       BUILDER_CATALOG,
       BUILDER_CATEGORIES_ORDER,
       village.builderHallLevel,
-      village.goldPassDiscount,
+      0,
       village.builderItems ?? {}
     );
   }
@@ -234,4 +236,68 @@ export function calculateVillageProgress(
     village.goldPassDiscount,
     village.items ?? {}
   );
+}
+
+/**
+ * Calculates live progress toward unlocking the 6th Builder (B.O.B.) for the Home Village
+ * based on Builder Base levels (BH9+, Troop Lv18, Defense Lv9, Combined Heroes 45, 3 Gear-Ups).
+ */
+export function calculateBobProgress(village: VillageProfile): BobProgressSummary {
+  const bh = village.builderHallLevel;
+  const bbItems = village.builderItems ?? {};
+  const builderHallReady = bh >= 9;
+
+  const gearUpsCompleted = Math.max(0, Math.min(3, village.gearUpsCompleted ?? 0));
+  const gearUpsReady = gearUpsCompleted >= 3;
+
+  let maxTroopLevel = 0;
+  let maxDefenseLevel = 0;
+  let combinedHeroLevels = 0;
+
+  for (const entity of BUILDER_CATALOG) {
+    const levels = bbItems[entity.id]?.levels ?? [];
+    if (entity.category === 'bb_laboratory') {
+      for (const lvl of levels) {
+        if (lvl > maxTroopLevel) maxTroopLevel = lvl;
+      }
+    } else if (entity.category === 'bb_defenses') {
+      for (const lvl of levels) {
+        if (lvl > maxDefenseLevel) maxDefenseLevel = lvl;
+      }
+    } else if (entity.category === 'bb_heroes') {
+      for (const lvl of levels) {
+        combinedHeroLevels += Math.max(0, lvl);
+      }
+    }
+  }
+
+  const troopReady = maxTroopLevel >= 18;
+  const defenseReady = maxDefenseLevel >= 9;
+  const heroesReady = combinedHeroLevels >= 45;
+
+  // Also honor B.O.B Control building explicitly maxed to level 5
+  const bobControlMaxed = (bbItems[1000080]?.levels?.[0] ?? 0) >= 5;
+
+  const tasks = [gearUpsReady, troopReady, defenseReady, heroesReady];
+  const completedTasks = bobControlMaxed
+    ? 4
+    : tasks.filter(Boolean).length;
+
+  const isUnlocked =
+    bobControlMaxed || (builderHallReady && completedTasks === 4);
+
+  return {
+    builderHallReady,
+    gearUpsCompleted: bobControlMaxed ? 3 : gearUpsCompleted,
+    gearUpsReady: bobControlMaxed || gearUpsReady,
+    maxTroopLevel,
+    troopReady: bobControlMaxed || troopReady,
+    maxDefenseLevel,
+    defenseReady: bobControlMaxed || defenseReady,
+    combinedHeroLevels,
+    heroesReady: bobControlMaxed || heroesReady,
+    completedTasks,
+    totalTasks: 4,
+    isUnlocked,
+  };
 }

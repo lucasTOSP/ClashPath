@@ -16,6 +16,7 @@ import { SAMPLE_TH11_EXPORT } from '../../data/sampleExport';
 import { parseOfficialGameExport } from '../jsonImportParser';
 import {
   applyGoldPassDiscount,
+  calculateBobProgress,
   calculateVillageProgress,
   getNextUpgradeInfo,
 } from '../progressCalculator';
@@ -76,6 +77,9 @@ describe('progressCalculator', () => {
       name: 'Max TH19',
       townHallLevel: th,
       builderHallLevel: 10,
+      homeBuilders: 6,
+      builderBaseBuilders: 3,
+      gearUpsCompleted: 3,
       goldPassDiscount: 0,
       items: maxedItems,
       builderItems: {},
@@ -102,6 +106,9 @@ describe('progressCalculator', () => {
       name: 'Sample TH11',
       townHallLevel: parsed.townHallLevel,
       builderHallLevel: parsed.builderHallLevel,
+      homeBuilders: 5,
+      builderBaseBuilders: 2,
+      gearUpsCompleted: 1,
       goldPassDiscount: 0,
       items: parsed.items,
       builderItems: parsed.builderItems,
@@ -118,6 +125,15 @@ describe('progressCalculator', () => {
     expect(sum20.remainingTimeSeconds).toBeLessThan(sum0.remainingTimeSeconds);
     expect(sum20.remainingCost.gold).toBeLessThan(sum0.remainingCost.gold);
     expect(sum20.remainingCost.gold / sum0.remainingCost.gold).toBeCloseTo(0.8, 3);
+
+    // Gold Pass discount must NOT affect Builder Base costs or build times
+    const bb0 = calculateVillageProgress(baseVillage, 'builder');
+    const bb20 = calculateVillageProgress(
+      { ...baseVillage, goldPassDiscount: 20 },
+      'builder'
+    );
+    expect(bb20.remainingTimeSeconds).toBe(bb0.remainingTimeSeconds);
+    expect(bb20.remainingCost).toEqual(bb0.remainingCost);
   });
 
   it('returns null next upgrade info when already maxed for current TH', () => {
@@ -154,5 +170,28 @@ describe('progressCalculator', () => {
     expect(summary.overallPercent).toBe(100);
     expect(summary.remainingTimeSeconds).toBe(0);
     expect(summary.remainingCost).toEqual({ gold: 0, elixir: 0, dark_elixir: 0 });
+  });
+
+  it('tracks B.O.B. (6th Builder) unlock requirements accurately from Builder Base state', () => {
+    const v = createVillageProfile('B.O.B. Test', 12, 9);
+    expect(calculateBobProgress(v).isUnlocked).toBe(false);
+    expect(calculateBobProgress(v).completedTasks).toBe(0);
+
+    // Complete all 4 tasks: 3 Gear-Ups, 1 Troop Lv18, 1 Defense Lv9, Combined Heroes 45
+    v.gearUpsCompleted = 3;
+    v.builderItems[4000036] = { entityId: 4000036, levels: [18] }; // Baby Dragon Lv18
+    v.builderItems[1000045] = { entityId: 1000045, levels: [9] }; // Multi Mortar Lv9
+    v.builderItems[28000003] = { entityId: 28000003, levels: [23] }; // Battle Machine 23
+    v.builderItems[28000005] = { entityId: 28000005, levels: [22] }; // Battle Copter 22
+
+    const bob = calculateBobProgress(v);
+    expect(bob.builderHallReady).toBe(true);
+    expect(bob.gearUpsReady).toBe(true);
+    expect(bob.troopReady).toBe(true);
+    expect(bob.defenseReady).toBe(true);
+    expect(bob.heroesReady).toBe(true);
+    expect(bob.combinedHeroLevels).toBe(45);
+    expect(bob.completedTasks).toBe(4);
+    expect(bob.isUnlocked).toBe(true);
   });
 });

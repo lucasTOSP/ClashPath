@@ -8,6 +8,7 @@ interface ProgressOverviewProps {
   summary: VillageProgressSummary;
   villageMode: VillageMode;
   hallLevel: number;
+  builderCount: number;
   goldPassDiscount: number;
   categoriesOrder: Category[];
   activeCategory: Category;
@@ -19,6 +20,7 @@ export function ProgressOverview({
   summary,
   villageMode,
   hallLevel,
+  builderCount,
   goldPassDiscount,
   categoriesOrder,
   activeCategory,
@@ -29,8 +31,9 @@ export function ProgressOverview({
   const locale = language === 'en' ? 'en-US' : 'pt-BR';
   const isBuilder = villageMode === 'builder';
   const hallLabel = isBuilder ? t.bhShort : t.thShort;
-  const builderDivisor = isBuilder ? 2 : 5;
-  const estimatedParallel = Math.ceil(summary.remainingTimeSeconds / builderDivisor);
+  const estimatedParallel = Math.ceil(
+    summary.remainingTimeSeconds / Math.max(1, builderCount)
+  );
 
   return (
     <section className="space-y-4">
@@ -86,37 +89,30 @@ export function ProgressOverview({
           </div>
         </div>
 
-        {/* Remaining Builder Time */}
+        {/* Remaining Builder Time (shown only based on selected builder count) */}
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-950 p-5 shadow-sm dark:shadow-lg">
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               <Clock className="h-4 w-4 text-sky-600 dark:text-sky-400" />
               {t.remainingTimeTitle}
             </span>
-            <span className="text-xs text-slate-400 dark:text-slate-500">
-              {t.totalBuilderTime}
+            <span className="rounded-full bg-sky-500/10 px-2 py-0.5 text-[11px] font-semibold text-sky-700 dark:text-sky-300">
+              {builderCount}x
             </span>
           </div>
 
           <div className="mt-2.5 flex items-baseline gap-2">
             <span className="text-2xl font-extrabold text-slate-900 dark:text-white">
               {summary.remainingTimeSeconds > 0
-                ? formatDuration(summary.remainingTimeSeconds, language)
+                ? formatDuration(estimatedParallel, language)
                 : t.completedLabel}
             </span>
           </div>
 
           <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-            {summary.remainingTimeSeconds > 0 ? (
-              <>
-                {isBuilder ? t.withTwoBuilders : t.withFiveBuilders}{' '}
-                <strong className="text-sky-700 dark:text-sky-300">
-                  ~{formatDuration(estimatedParallel, language)}
-                </strong>
-              </>
-            ) : (
-              t.allMaxedForHall(hallLabel)
-            )}
+            {summary.remainingTimeSeconds > 0
+              ? t.basedOnBuilders(builderCount, villageMode)
+              : t.allMaxedForHall(hallLabel)}
           </p>
         </div>
 

@@ -11,11 +11,13 @@ export const SAMPLE_TH11_EXPORT: OfficialGameExport = {
     // Town Hall 11
     { data: 1000001, lvl: 11 },
 
-    // Defenses
-    { data: 1000008, lvl: 15, cnt: 3 },
+    // Defenses (includes 2 Geared-Up defenses for B.O.B. progress preview)
+    { data: 1000008, lvl: 15, cnt: 1, gear_up: 1 },
+    { data: 1000008, lvl: 15, cnt: 2 },
     { data: 1000008, lvl: 14, cnt: 3 },
     { data: 1000008, lvl: 13, cnt: 1, timer: 145200 },
-    { data: 1000009, lvl: 15, cnt: 4 },
+    { data: 1000009, lvl: 15, cnt: 1, gear_up: 1 },
+    { data: 1000009, lvl: 15, cnt: 3 },
     { data: 1000009, lvl: 14, cnt: 3 },
     { data: 1000009, lvl: 13, cnt: 1 },
     { data: 1000013, lvl: 10, cnt: 2 },

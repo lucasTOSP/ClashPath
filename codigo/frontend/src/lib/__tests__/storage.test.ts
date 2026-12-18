@@ -36,10 +36,13 @@ describe('storage', () => {
     expect(recovered.preferences).toEqual({ theme: 'dark', language: 'pt-BR' });
   });
 
-  it('persists and reloads multiple villages and theme/language preferences accurately', () => {
+  it('persists and reloads multiple villages, builder counts (6 Home / 3 BB), and preferences accurately', () => {
     const mem = new MemoryStorage();
     const state = createDefaultAppState();
-    const second = createVillageProfile('TH19 Account', 19);
+    const second = createVillageProfile('TH19 Account', 19, 10);
+    second.homeBuilders = 6;
+    second.builderBaseBuilders = 3;
+    second.gearUpsCompleted = 3;
     state.villages.push(second);
     state.activeVillageId = second.id;
     state.preferences = { theme: 'light', language: 'en' };
@@ -51,6 +54,9 @@ describe('storage', () => {
     expect(loaded.activeVillageId).toBe(second.id);
     expect(loaded.villages[1].name).toBe('TH19 Account');
     expect(loaded.villages[1].townHallLevel).toBe(19);
+    expect(loaded.villages[1].homeBuilders).toBe(6);
+    expect(loaded.villages[1].builderBaseBuilders).toBe(3);
+    expect(loaded.villages[1].gearUpsCompleted).toBe(3);
     expect(loaded.preferences).toEqual({ theme: 'light', language: 'en' });
   });
 
@@ -73,33 +79,43 @@ describe('storage', () => {
     expect(() => parseBackupJson('{"villages":[]}')).toThrow();
   });
 
-  it('resizes village items properly when changing Town Hall level up to TH19', () => {
-    const village = createVillageProfile('Teste TH', 5);
-    village.items[1000008] = { entityId: 1000008, levels: [6, 5, 4] };
+  it('preserves all levels and merged buildings non-destructively when switching TH down or up', () => {
+    const village = createVillageProfile('TH14 Imported', 14, 7);
+    village.items[1000008] = {
+      entityId: 1000008,
+      levels: [19, 19, 19, 19, 19, 19, 19],
+    }; // 7x Cannon Lv 19
+    village.items[1000031] = { entityId: 1000031, levels: [5] }; // Eagle Artillery Lv 5
+    village.items[1000067] = { entityId: 1000067, levels: [3, 3] }; // 2x Scattershot Lv 3
 
-    // Upgrade TH5 -> TH19 (Air Defense expands to 5, Walls expand to 350)
-    const upgraded = resizeVillageForTh(village, 19);
-    expect(upgraded.townHallLevel).toBe(19);
-    expect(upgraded.items[1000012].levels).toHaveLength(5);
-    expect(upgraded.items[1000010].levels).toHaveLength(350);
+    // Scenario 1: Downgrade TH14 -> TH10 -> back to TH14 (Cannon Lv 19 must NOT be clamped to 13)
+    const downToTh10 = resizeVillageForTh(village, 10);
+    expect(downToTh10.townHallLevel).toBe(10);
+    const backFromTh10 = resizeVillageForTh(downToTh10, 14);
+    expect(backFromTh10.townHallLevel).toBe(14);
+    expect(backFromTh10.items[1000008].levels).toEqual([19, 19, 19, 19, 19, 19, 19]);
+    expect(backFromTh10.items[1000031].levels).toEqual([5]);
 
-    // Downgrade TH19 -> TH1 (Cannons shrink to 2 and clamp to TH1 max level 2)
-    const downgraded = resizeVillageForTh(upgraded, 1);
-    expect(downgraded.townHallLevel).toBe(1);
-    expect(downgraded.items[1000008].levels).toEqual([2, 2]);
+    // Scenario 2: Upgrade TH14 -> TH19 (merges hide Eagle/Scattershot & reduce Cannons) -> back to TH14
+    const upToTh19 = resizeVillageForTh(backFromTh10, 19);
+    expect(upToTh19.townHallLevel).toBe(19);
+    const backFromTh19 = resizeVillageForTh(upToTh19, 14);
+    expect(backFromTh19.townHallLevel).toBe(14);
+    expect(backFromTh19.items[1000008].levels).toEqual([19, 19, 19, 19, 19, 19, 19]);
+    expect(backFromTh19.items[1000031].levels).toEqual([5]);
+    expect(backFromTh19.items[1000067].levels).toEqual([3, 3]);
   });
 
-  it('resizes Builder Base items properly when changing Builder Hall level (BH1 to BH10)', () => {
-    const village = createVillageProfile('Teste BH', 11, 4);
-    village.builderItems[1000044] = { entityId: 1000044, levels: [4, 3] };
+  it('preserves Builder Base levels non-destructively when switching BH levels', () => {
+    const village = createVillageProfile('Teste BH', 11, 10);
+    village.builderItems[1000044] = { entityId: 1000044, levels: [10, 10, 9] };
+    village.builderItems[1000079] = { entityId: 1000079, levels: [5] }; // BH10 X-Bow
 
-    const upgraded = resizeVillageForBh(village, 10);
-    expect(upgraded.builderHallLevel).toBe(10);
-    expect(upgraded.builderItems[1000044].levels).toEqual([4, 3, 0]); // 3 cannons at BH10
-    expect(upgraded.builderItems[1000033].levels).toHaveLength(180); // 180 walls at BH10
-
-    const downgraded = resizeVillageForBh(upgraded, 1);
-    expect(downgraded.builderHallLevel).toBe(1);
-    expect(downgraded.builderItems[1000044].levels).toEqual([1]);
+    const downToBh4 = resizeVillageForBh(village, 4);
+    expect(downToBh4.builderHallLevel).toBe(4);
+    const backToBh10 = resizeVillageForBh(downToBh4, 10);
+    expect(backToBh10.builderHallLevel).toBe(10);
+    expect(backToBh10.builderItems[1000044].levels).toEqual([10, 10, 9]);
+    expect(backToBh10.builderItems[1000079].levels).toEqual([5]);
   });
 });

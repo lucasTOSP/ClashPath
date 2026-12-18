@@ -10,6 +10,9 @@ export interface Translations {
   villageLabel: string;
   townHallLabel: string;
   builderHallLabel: string;
+  buildersLabel: string;
+  builderBaseBuildersTooltip: (count: number) => string;
+  homeBuildersTooltip: (count: number) => string;
   goldPassLabel: string;
   goldPassNone: string;
   importJsonButton: string;
@@ -26,11 +29,21 @@ export interface Translations {
   levelsCompleted: (done: string, total: string) => string;
   discountActive: (discount: number) => string;
   remainingTimeTitle: string;
-  totalBuilderTime: string;
   completedLabel: string;
-  withFiveBuilders: string;
-  withTwoBuilders: string;
+  basedOnBuilders: (count: number, mode: VillageMode) => string;
   allMaxedForHall: (hallLabel: string) => string;
+  // B.O.B. 6th Builder Card
+  bobCardTitle: string;
+  bobCardSubtitle: string;
+  bobUnlockedBadge: string;
+  bobEnableSixthButton: string;
+  bobSixthActiveBadge: string;
+  bobTaskBh9: (bh: number) => string;
+  bobTaskGearUps: (done: number) => string;
+  bobTaskTroop18: (maxLvl: number) => string;
+  bobTaskDefense9: (maxLvl: number) => string;
+  bobTaskHeroes45: (total: number) => string;
+  bobBotoNote: string;
   remainingResourcesTitle: string;
   goldLabel: string;
   elixirLabel: string;
@@ -41,6 +54,9 @@ export interface Translations {
   maxedCount: (maxed: number, total: number) => string;
   searchPlaceholder: string;
   onlyPendingButton: string;
+  manualEditButton: string;
+  manualEditActiveTitle: string;
+  manualEditLockedTitle: string;
   emptyBannerTitle: (mode: VillageMode) => string;
   emptyBannerDesc: string;
   testSampleButton: string;
@@ -114,6 +130,17 @@ const PT_BR: Translations = {
   villageLabel: 'Conta:',
   townHallLabel: 'Centro de Vila:',
   builderHallLabel: 'Casa do Construtor:',
+  buildersLabel: 'Construtores:',
+  builderBaseBuildersTooltip: (count) =>
+    count === 1
+      ? '1 construtor (Mestre Construtor)'
+      : count === 2
+      ? '2 construtores (Mestre + O.T.T.O. no CC 6+)'
+      : '3 construtores (Mestre + O.T.T.O. + B.O.T.O.)',
+  homeBuildersTooltip: (count) =>
+    count === 6
+      ? '6 construtores (5 Cabanas + 6º Construtor B.O.B.)'
+      : `${count} construtores`,
   goldPassLabel: 'Bilhete Dourado:',
   goldPassNone: 'Sem',
   importJsonButton: 'Importar JSON do Jogo',
@@ -130,12 +157,32 @@ const PT_BR: Translations = {
   levelsCompleted: (done, total) => `${done} de ${total} níveis concluídos`,
   discountActive: (d) => `-${d}% ativo`,
   remainingTimeTitle: 'Tempo Restante',
-  totalBuilderTime: 'Total acumulado',
   completedLabel: 'Concluído!',
-  withFiveBuilders: 'Com 5 construtores:',
-  withTwoBuilders: 'Com 2 construtores (O.T.T.O.):',
+  basedOnBuilders: (count, mode) => {
+    if (mode === 'builder') {
+      if (count === 1) return 'Baseado em 1 construtor (Mestre)';
+      if (count === 2) return 'Baseado em 2 construtores (Mestre + O.T.T.O.)';
+      return 'Baseado em 3 construtores (Mestre + O.T.T.O. + B.O.T.O.)';
+    }
+    return count === 6
+      ? 'Baseado em 6 construtores (incl. B.O.B.)'
+      : `Baseado em ${count} construtores`;
+  },
   allMaxedForHall: (hall) =>
     `Todos os itens catalogados estão no máximo deste ${hall}.`,
+  bobCardTitle: 'Progresso do 6º Construtor (B.O.B.)',
+  bobCardSubtitle:
+    'Complete os 4 requisitos na Base do Construtor (CC 9+) para liberar o 6º construtor na Vila Principal',
+  bobUnlockedBadge: 'B.O.B. Desbloqueado!',
+  bobEnableSixthButton: 'Ativar 6º construtor na Vila Principal',
+  bobSixthActiveBadge: '6º construtor ativo',
+  bobTaskBh9: (bh) => `Casa do Construtor Nv. 9+ (atual: CC ${bh})`,
+  bobTaskGearUps: (done) => `3 Modificações na Vila Principal (${done}/3)`,
+  bobTaskTroop18: (maxLvl) => `1 Tropa no Nv. 18+ (máx. atual: ${maxLvl}/18)`,
+  bobTaskDefense9: (maxLvl) => `1 Defesa no Nv. 9+ (máx. atual: ${maxLvl}/9)`,
+  bobTaskHeroes45: (total) => `Heróis somando 45 níveis (${total}/45)`,
+  bobBotoNote:
+    'Dica: Na Base do Construtor você pode usar até 3 construtores — Mestre (CC 1), O.T.T.O. (CC 6) e B.O.T.O. (desbloqueável com gemas).',
   remainingResourcesTitle: 'Recursos Restantes Estimados',
   goldLabel: 'Ouro',
   elixirLabel: 'Elixir',
@@ -146,6 +193,9 @@ const PT_BR: Translations = {
   maxedCount: (maxed, total) => `${maxed}/${total} no máx`,
   searchPlaceholder: 'Buscar item...',
   onlyPendingButton: 'Apenas pendentes',
+  manualEditButton: 'Edição manual',
+  manualEditActiveTitle: 'Edição manual ativada — clique para travar nos níveis importados',
+  manualEditLockedTitle: 'Níveis travados (JSON importado) — clique para editar manualmente',
   emptyBannerTitle: (mode) =>
     mode === 'builder'
       ? 'Sua Base do Construtor ainda está zerada!'
@@ -257,6 +307,17 @@ const EN: Translations = {
   villageLabel: 'Account:',
   townHallLabel: 'Town Hall:',
   builderHallLabel: 'Builder Hall:',
+  buildersLabel: 'Builders:',
+  builderBaseBuildersTooltip: (count) =>
+    count === 1
+      ? '1 builder (Master Builder)'
+      : count === 2
+      ? '2 builders (Master + O.T.T.O. at BH 6+)'
+      : '3 builders (Master + O.T.T.O. + B.O.T.O.)',
+  homeBuildersTooltip: (count) =>
+    count === 6
+      ? '6 builders (5 Huts + 6th Builder B.O.B.)'
+      : `${count} builders`,
   goldPassLabel: 'Gold Pass:',
   goldPassNone: 'None',
   importJsonButton: 'Import Game JSON',
@@ -273,12 +334,32 @@ const EN: Translations = {
   levelsCompleted: (done, total) => `${done} of ${total} levels completed`,
   discountActive: (d) => `-${d}% active`,
   remainingTimeTitle: 'Remaining Time',
-  totalBuilderTime: 'Total combined',
   completedLabel: 'Maxed!',
-  withFiveBuilders: 'With 5 builders:',
-  withTwoBuilders: 'With 2 builders (O.T.T.O.):',
+  basedOnBuilders: (count, mode) => {
+    if (mode === 'builder') {
+      if (count === 1) return 'Based on 1 builder (Master)';
+      if (count === 2) return 'Based on 2 builders (Master + O.T.T.O.)';
+      return 'Based on 3 builders (Master + O.T.T.O. + B.O.T.O.)';
+    }
+    return count === 6
+      ? 'Based on 6 builders (incl. B.O.B.)'
+      : `Based on ${count} builders`;
+  },
   allMaxedForHall: (hall) =>
     `All cataloged items are maxed for this ${hall}.`,
+  bobCardTitle: '6th Builder (B.O.B.) Unlock Progress',
+  bobCardSubtitle:
+    'Complete all 4 Builder Base requirements (BH 9+) to unlock the 6th builder in your Home Village',
+  bobUnlockedBadge: 'B.O.B. Unlocked!',
+  bobEnableSixthButton: 'Enable 6th builder in Home Village',
+  bobSixthActiveBadge: '6th builder active',
+  bobTaskBh9: (bh) => `Builder Hall Lv. 9+ (current: BH ${bh})`,
+  bobTaskGearUps: (done) => `3 Home Village Gear-Ups (${done}/3)`,
+  bobTaskTroop18: (maxLvl) => `Any 1 Troop to Lv. 18+ (best: ${maxLvl}/18)`,
+  bobTaskDefense9: (maxLvl) => `Any 1 Defense to Lv. 9+ (best: ${maxLvl}/9)`,
+  bobTaskHeroes45: (total) => `Combined Hero Levels 45+ (${total}/45)`,
+  bobBotoNote:
+    'Tip: Builder Base supports up to 3 builders — Master Builder (BH 1), O.T.T.O. (BH 6), and B.O.T.O. (unlockable via gems).',
   remainingResourcesTitle: 'Estimated Remaining Resources',
   goldLabel: 'Gold',
   elixirLabel: 'Elixir',
@@ -289,6 +370,9 @@ const EN: Translations = {
   maxedCount: (maxed, total) => `${maxed}/${total} maxed`,
   searchPlaceholder: 'Search item...',
   onlyPendingButton: 'Pending only',
+  manualEditButton: 'Manual edit',
+  manualEditActiveTitle: 'Manual editing enabled — click to lock to imported JSON levels',
+  manualEditLockedTitle: 'Levels locked (imported JSON) — click to edit manually',
   emptyBannerTitle: (mode) =>
     mode === 'builder'
       ? 'Your Builder Base is currently empty!'

@@ -14,7 +14,8 @@ describe('jsonImportParser', () => {
     expect(result.ignoredCount).toBe(1);
     expect(result.ignoredIds).toContain(1000093);
 
-    // Builder Base parsed from sample export (BH7)
+    // Builder Base parsed from sample export (BH7) + 2 Gear-Ups auto-detected
+    expect(result.gearUpsCompleted).toBe(2);
     expect(result.builderItems[28000003].levels).toEqual([15]); // Battle Machine
     expect(result.builderItems[1000033].levels).toHaveLength(140); // BH7 walls
     expect(result.builderItems[4000031].levels).toEqual([14]); // Raged Barbarian
@@ -86,6 +87,19 @@ describe('jsonImportParser', () => {
     expect(() => parseOfficialGameExport('', 'en')).toThrow('JSON input is empty.');
     expect(() => parseOfficialGameExport('{broken json')).toThrow(JsonImportError);
     expect(() => parseOfficialGameExport('{"hello":"world"}')).toThrow(JsonImportError);
+  });
+
+  it('auto-detects 3 Gear-Ups from Multi-Gear Tower + Geared-Up Mortar at TH19', () => {
+    const th19WithGearUps = {
+      buildings: [
+        { data: 1000001, lvl: 19 },
+        { data: 1000090, lvl: 3 }, // Multi-Gear Tower (proves Cannon + Archer Tower gear-ups)
+        { data: 1000013, lvl: 17, gear_up: 1 }, // Geared-Up Mortar
+      ],
+    };
+
+    const result = parseOfficialGameExport(th19WithGearUps);
+    expect(result.gearUpsCompleted).toBe(3);
   });
 
   it('also accepts already-parsed object input', () => {

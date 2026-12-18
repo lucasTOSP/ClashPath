@@ -241,11 +241,44 @@ export function parseOfficialGameExport(
     ignoredIdSet
   );
 
+  // 4. Auto-detect Home Village Gear-Ups (gear_up: 1 / true on Cannon, Archer Tower, Mortar,
+  // or Multi-Gear Tower ID 1000090 which proves Cannon + Archer Tower gear-ups were completed)
+  const homeBuildings = Array.isArray(data.buildings) ? data.buildings : [];
+  const isGearedUp = (entry: OfficialExportEntry | undefined) =>
+    entry?.gear_up === 1 || entry?.gear_up === true;
+
+  const hasMultiGearTower = homeBuildings.some((b) => b?.data === 1000090);
+  const hasCannonGearUp =
+    hasMultiGearTower ||
+    homeBuildings.some((b) => b?.data === 1000008 && isGearedUp(b));
+  const hasArcherTowerGearUp =
+    hasMultiGearTower ||
+    homeBuildings.some((b) => b?.data === 1000009 && isGearedUp(b));
+  const hasMortarGearUp = homeBuildings.some(
+    (b) => b?.data === 1000013 && isGearedUp(b)
+  );
+
+  const distinctNamedGearUps =
+    (hasCannonGearUp ? 1 : 0) +
+    (hasArcherTowerGearUp ? 1 : 0) +
+    (hasMortarGearUp ? 1 : 0);
+
+  const rawFlagCount = homeBuildings.reduce(
+    (acc, b) => acc + (isGearedUp(b) ? 1 : 0),
+    0
+  );
+
+  const gearUpsCompleted = Math.min(
+    3,
+    Math.max(distinctNamedGearUps, rawFlagCount)
+  );
+
   return {
     tag: typeof data.tag === 'string' && data.tag.trim() ? data.tag.trim() : undefined,
     townHallLevel,
     builderHallLevel,
     hasBuilderBase,
+    gearUpsCompleted,
     items: homeParsed.items,
     builderItems: builderParsed.items,
     recognizedCount: homeParsed.recognizedCount + builderParsed.recognizedCount,
