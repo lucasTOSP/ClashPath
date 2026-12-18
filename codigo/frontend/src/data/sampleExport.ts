@@ -125,6 +125,25 @@ export const SAMPLE_TH11_EXPORT: OfficialGameExport = {
     { data: 26000017, lvl: 3 },
     { data: 26000028, lvl: 4 },
   ],
+  equipment: [
+    { data: 90000000, lvl: 12 }, // Barbarian Puppet
+    { data: 90000001, lvl: 12 }, // Rage Vial
+    { data: 90000008, lvl: 11 }, // Earthquake Boots
+    { data: 90000010, lvl: 15 }, // Giant Gauntlet (Epic)
+    { data: 90000002, lvl: 12 }, // Archer Puppet
+    { data: 90000003, lvl: 12 }, // Invisibility Vial
+    { data: 90000017, lvl: 10 }, // Giant Arrow
+    { data: 90000042, lvl: 9 }, // Henchmen Puppet
+    { data: 90000043, lvl: 11 }, // Dark Orb
+    { data: 90000004, lvl: 12 }, // Eternal Tome
+    { data: 90000005, lvl: 9 }, // Life Gem
+    { data: 90000024, lvl: 11 }, // Rage Gem
+  ],
+  helpers: [
+    { data: 93000000, lvl: 3 }, // Builder's Apprentice Lv 3 (+3h/day)
+    { data: 93000001, lvl: 4 }, // Lab Assistant Lv 4 (+4h/day)
+    { data: 93000002, lvl: 1 }, // Alchemist Lv 1
+  ],
   // Builder Base (BH 7 — official CoC data IDs)
   buildings2: [
     { data: 1000034, lvl: 7 }, // Builder Hall

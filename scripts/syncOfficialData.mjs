@@ -17,6 +17,10 @@ const OUTPUT_PATH = path.resolve(
   __dirname,
   '../codigo/frontend/src/data/officialGameData.json'
 );
+const EXTRAS_OUTPUT_PATH = path.resolve(
+  __dirname,
+  '../codigo/frontend/src/data/officialExtrasData.json'
+);
 
 // All entity IDs tracked by our Home Village, Laboratory, Pets, and Builder Base catalogs
 const TRACKED_IDS = new Set([
@@ -213,14 +217,134 @@ async function main() {
     };
   }
 
+  // Sync Hero Equipment (Ore costs: [level, minTh, shinyOre, glowyOre, starryOre])
+  const equipmentOutput = {};
+  for (const eq of data.equipment ?? []) {
+    const rawLevels = Array.isArray(eq.levels) ? eq.levels : [];
+    if (rawLevels.length === 0) continue;
+
+    let lastTh =
+      typeof rawLevels[0].required_townhall === 'number' &&
+      rawLevels[0].required_townhall > 0
+        ? rawLevels[0].required_townhall
+        : 8;
+
+    const levels = [];
+    for (let i = 0; i < rawLevels.length; i++) {
+      const curr = rawLevels[i];
+      const prev = i > 0 ? rawLevels[i - 1] : null;
+      const minTh =
+        typeof curr.required_townhall === 'number' && curr.required_townhall > 0
+          ? curr.required_townhall
+          : lastTh;
+      lastTh = minTh;
+
+      const prevCost = prev?.upgrade_cost ?? {};
+      levels.push([
+        curr.level,
+        minTh,
+        Math.max(0, Math.round(prevCost.shiny_ore ?? 0)),
+        Math.max(0, Math.round(prevCost.glowy_ore ?? 0)),
+        Math.max(0, Math.round(prevCost.starry_ore ?? 0)),
+      ]);
+    }
+
+    equipmentOutput[eq._id] = {
+      rarity:
+        eq.rarity === 'Legendary'
+          ? 'Legendary'
+          : eq.rarity === 'Epic'
+          ? 'Epic'
+          : 'Common',
+      hero: String(eq.hero || ''),
+      levels,
+    };
+  }
+
+  // Fallback for brand-new Legendary Equipment (Blizzard Axe / Machado Nevado, ID 90000063, Dec 2026)
+  // if not yet present in static_data.json. Official totals Lv 1->33: 79,760 Shiny / 5,100 Glowy / 705 Starry.
+  const hasBlizzardAxe = Object.values(equipmentOutput).some(
+    (e) => e.rarity === 'Legendary'
+  );
+  if (!hasBlizzardAxe && !equipmentOutput['90000063']) {
+    equipmentOutput['90000063'] = {
+      rarity: 'Legendary',
+      hero: 'Barbarian King',
+      levels: [
+        [1, 8, 0, 0, 0],
+        [2, 8, 120, 0, 0],
+        [3, 8, 240, 20, 0],
+        [4, 8, 400, 0, 0],
+        [5, 8, 600, 0, 0],
+        [6, 8, 840, 100, 0],
+        [7, 8, 1120, 0, 0],
+        [8, 8, 1440, 0, 0],
+        [9, 8, 1800, 200, 10],
+        [10, 8, 1900, 0, 0],
+        [11, 8, 2000, 0, 0],
+        [12, 8, 2100, 400, 20],
+        [13, 10, 2200, 0, 0],
+        [14, 10, 2300, 0, 0],
+        [15, 10, 2400, 600, 30],
+        [16, 12, 2500, 0, 0],
+        [17, 12, 2600, 0, 0],
+        [18, 12, 2700, 600, 50],
+        [19, 14, 2800, 0, 0],
+        [20, 14, 2900, 0, 0],
+        [21, 14, 3000, 600, 90],
+        [22, 15, 3100, 0, 0],
+        [23, 15, 3200, 0, 0],
+        [24, 15, 3300, 600, 110],
+        [25, 16, 3400, 0, 0],
+        [26, 16, 3500, 0, 0],
+        [27, 16, 3600, 600, 120],
+        [28, 16, 3700, 0, 0],
+        [29, 16, 3800, 0, 0],
+        [30, 16, 3900, 680, 135],
+        [31, 18, 4000, 0, 0],
+        [32, 18, 4100, 0, 0],
+        [33, 18, 4200, 700, 140],
+      ],
+    };
+  }
+
+  // Sync Village Helpers ([level, minTh, gemsCost, boostMultiplier])
+  const helpersOutput = {};
+  for (const helper of data.helpers ?? []) {
+    const rawLevels = Array.isArray(helper.levels) ? helper.levels : [];
+    if (rawLevels.length === 0) continue;
+
+    let lastTh = 9;
+    const levels = rawLevels.map((lvl) => {
+      const minTh =
+        typeof lvl.required_townhall === 'number' && lvl.required_townhall > 0
+          ? lvl.required_townhall
+          : lastTh;
+      lastTh = minTh;
+      return [
+        lvl.level,
+        minTh,
+        Math.max(0, Math.round(lvl.upgrade_cost ?? 0)),
+        Math.max(0, Math.round(lvl.boost_multiplier ?? 0)),
+      ];
+    });
+
+    helpersOutput[helper._id] = { levels };
+  }
+
   const missing = [...TRACKED_IDS].filter((id) => !output[id]);
   if (missing.length > 0) {
     console.warn('Warning: Missing IDs in static_data.json:', missing);
   }
 
   await fs.writeFile(OUTPUT_PATH, JSON.stringify(output, null, 2) + '\n', 'utf8');
+  await fs.writeFile(
+    EXTRAS_OUTPUT_PATH,
+    JSON.stringify({ equipment: equipmentOutput, helpers: helpersOutput }, null, 2) + '\n',
+    'utf8'
+  );
   console.log(
-    `Synced ${Object.keys(output).length}/${TRACKED_IDS.size} entities to ${OUTPUT_PATH}`
+    `Synced ${Object.keys(output).length}/${TRACKED_IDS.size} entities, ${Object.keys(equipmentOutput).length} equipment, and ${Object.keys(helpersOutput).length} helpers.`
   );
 }
 

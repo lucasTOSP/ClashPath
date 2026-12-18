@@ -11,11 +11,13 @@ import {
   getMaxLevelForTh,
 } from '../data/catalog';
 import {
+  ActiveUpgradeEntry,
   BobProgressSummary,
   Category,
   CategoryProgress,
   EntityDefinition,
   GoldPassDiscount,
+  OreCost,
   ResourceType,
   VillageItemState,
   VillageMode,
@@ -28,6 +30,7 @@ export interface NextUpgradeInfo {
   cost: number;
   resource: ResourceType;
   buildTimeSeconds: number;
+  oreCost?: OreCost;
 }
 
 export function applyGoldPassDiscount(
@@ -36,6 +39,35 @@ export function applyGoldPassDiscount(
 ): number {
   if (discount === 0 || value <= 0) return value;
   return Math.round(value * (1 - discount / 100));
+}
+
+/**
+ * Estimates calendar time in seconds for builder upgrades given N builders
+ * and optional Builder's Apprentice level (saves `apprenticeLevel` hours per day).
+ */
+export function estimateEffectiveBuilderTimeSeconds(
+  totalWorkSeconds: number,
+  builderCount: number,
+  apprenticeLevel = 0
+): number {
+  if (totalWorkSeconds <= 0) return 0;
+  const safeBuilders = Math.max(1, builderCount);
+  const safeApprentice = Math.max(0, Math.min(8, Math.floor(apprenticeLevel)));
+  const effectiveDailyBuilderHours = safeBuilders * 24 + safeApprentice;
+  return Math.ceil((totalWorkSeconds * 24) / effectiveDailyBuilderHours);
+}
+
+/**
+ * Estimates calendar time in seconds for Laboratory upgrades given Lab Assistant level
+ * (saves `labAssistantLevel` hours per day on top of 24h/day lab progress).
+ */
+export function estimateEffectiveLabTimeSeconds(
+  totalLabSeconds: number,
+  labAssistantLevel = 0
+): number {
+  if (totalLabSeconds <= 0) return 0;
+  const safeAssistant = Math.max(0, Math.min(12, Math.floor(labAssistantLevel)));
+  return Math.ceil((totalLabSeconds * 24) / (24 + safeAssistant));
 }
 
 function getEntityMaxCount(entity: EntityDefinition, hallLevel: number): number {
@@ -86,11 +118,13 @@ export function getNextUpgradeInfo(
     cost: applyGoldPassDiscount(spec.cost, discount),
     resource: spec.resource,
     buildTimeSeconds: applyGoldPassDiscount(spec.buildTimeSeconds, discount),
+    // Gold Pass never discounts Hero Equipment Ore costs
+    oreCost: spec.oreCost ? { ...spec.oreCost } : undefined,
   };
 }
 
 /**
- * Calculates remaining costs and time for one entity across all its instances.
+ * Calculates remaining costs, ores, and time for one entity across all its instances.
  */
 export function calculateEntityRemaining(
   entity: EntityDefinition,
@@ -106,6 +140,7 @@ export function calculateEntityRemaining(
   const totalLevels = maxCount * maxLevel;
   let remainingTimeSeconds = 0;
   const remainingCost = { gold: 0, elixir: 0, dark_elixir: 0 };
+  const remainingOre: OreCost = { shiny: 0, glowy: 0, starry: 0 };
   let maxedInstances = 0;
 
   const levelMap = new Map(entity.levels.map((l) => [l.level, l]));
@@ -125,6 +160,11 @@ export function calculateEntityRemaining(
         spec.buildTimeSeconds,
         discount
       );
+      if (spec.oreCost) {
+        remainingOre.shiny += spec.oreCost.shiny;
+        remainingOre.glowy += spec.oreCost.glowy;
+        remainingOre.starry += spec.oreCost.starry;
+      }
     }
   }
 
@@ -134,6 +174,7 @@ export function calculateEntityRemaining(
     percent: totalLevels > 0 ? (completedLevels / totalLevels) * 100 : 100,
     remainingTimeSeconds,
     remainingCost,
+    remainingOre,
     maxedInstances,
     totalInstances: maxCount,
   };
@@ -156,6 +197,7 @@ function calculateProgressForSet(
       percent: 100,
       remainingTimeSeconds: 0,
       remainingCost: { gold: 0, elixir: 0, dark_elixir: 0 },
+      remainingOre: { shiny: 0, glowy: 0, starry: 0 },
       maxedInstances: 0,
       totalInstances: 0,
     };
@@ -164,19 +206,21 @@ function calculateProgressForSet(
   let overallCompleted = 0;
   let overallTotal = 0;
   let overallTime = 0;
+  let builderTimeSeconds = 0;
+  let labTimeSeconds = 0;
   const overallCost = { gold: 0, elixir: 0, dark_elixir: 0 };
+  const buildingsRemainingCost = { gold: 0, elixir: 0, dark_elixir: 0 };
+  let wallsRemainingCost = 0;
+  const remainingOreOwned: OreCost = { shiny: 0, glowy: 0, starry: 0 };
+  const remainingOreAll: OreCost = { shiny: 0, glowy: 0, starry: 0 };
 
   for (const entity of catalog) {
     const maxCount = getEntityMaxCount(entity, hallLevel);
     const maxLevel = getMaxLevelForTh(entity, hallLevel);
     if (maxCount === 0 || maxLevel === 0) continue;
 
-    const stats = calculateEntityRemaining(
-      entity,
-      hallLevel,
-      discount,
-      itemsMap[entity.id]
-    );
+    const itemState = itemsMap[entity.id];
+    const stats = calculateEntityRemaining(entity, hallLevel, discount, itemState);
 
     const catStats = categories[entity.category];
     catStats.completedLevels += stats.completedLevels;
@@ -185,15 +229,46 @@ function calculateProgressForSet(
     catStats.remainingCost.gold += stats.remainingCost.gold;
     catStats.remainingCost.elixir += stats.remainingCost.elixir;
     catStats.remainingCost.dark_elixir += stats.remainingCost.dark_elixir;
+    catStats.remainingOre.shiny += stats.remainingOre.shiny;
+    catStats.remainingOre.glowy += stats.remainingOre.glowy;
+    catStats.remainingOre.starry += stats.remainingOre.starry;
     catStats.maxedInstances += stats.maxedInstances;
     catStats.totalInstances += stats.totalInstances;
 
     overallCompleted += stats.completedLevels;
     overallTotal += stats.totalLevels;
     overallTime += stats.remainingTimeSeconds;
+
+    if (entity.category === 'laboratory' || entity.category === 'bb_laboratory') {
+      labTimeSeconds += stats.remainingTimeSeconds;
+    } else if (entity.category !== 'pets' && entity.category !== 'equipment') {
+      builderTimeSeconds += stats.remainingTimeSeconds;
+    }
+
     overallCost.gold += stats.remainingCost.gold;
     overallCost.elixir += stats.remainingCost.elixir;
     overallCost.dark_elixir += stats.remainingCost.dark_elixir;
+
+    if (entity.category === 'walls' || entity.category === 'bb_walls') {
+      wallsRemainingCost += stats.remainingCost.gold + stats.remainingCost.elixir;
+    } else {
+      buildingsRemainingCost.gold += stats.remainingCost.gold;
+      buildingsRemainingCost.elixir += stats.remainingCost.elixir;
+      buildingsRemainingCost.dark_elixir += stats.remainingCost.dark_elixir;
+    }
+
+    if (entity.category === 'equipment') {
+      remainingOreAll.shiny += stats.remainingOre.shiny;
+      remainingOreAll.glowy += stats.remainingOre.glowy;
+      remainingOreAll.starry += stats.remainingOre.starry;
+
+      const currentLvl = itemState?.levels?.[0] ?? 0;
+      if (currentLvl >= 1) {
+        remainingOreOwned.shiny += stats.remainingOre.shiny;
+        remainingOreOwned.glowy += stats.remainingOre.glowy;
+        remainingOreOwned.starry += stats.remainingOre.starry;
+      }
+    }
   }
 
   for (const cat of categoriesOrder) {
@@ -207,7 +282,13 @@ function calculateProgressForSet(
     completedLevels: overallCompleted,
     totalLevels: overallTotal,
     remainingTimeSeconds: overallTime,
+    builderTimeSeconds,
+    labTimeSeconds,
     remainingCost: overallCost,
+    buildingsRemainingCost,
+    wallsRemainingCost,
+    remainingOreOwned,
+    remainingOreAll,
     categories,
   };
 }
@@ -237,6 +318,70 @@ export function calculateVillageProgress(
     village.goldPassDiscount,
     village.items ?? {}
   );
+}
+
+/**
+ * Extracts all currently active upgrade timers for Home Village or Builder Base,
+ * subtracting time elapsed since the JSON export timestamp.
+ */
+export function getActiveUpgrades(
+  village: VillageProfile,
+  mode: VillageMode,
+  nowSeconds = Math.floor(Date.now() / 1000)
+): ActiveUpgradeEntry[] {
+  const isBuilder = mode === 'builder';
+  const catalog = isBuilder ? BUILDER_CATALOG : CATALOG;
+  const hallLevel = isBuilder ? village.builderHallLevel : village.townHallLevel;
+  const itemsMap = isBuilder ? village.builderItems ?? {} : village.items ?? {};
+  const exportTs = village.exportTimestamp;
+  const elapsed =
+    typeof exportTs === 'number' && exportTs > 0
+      ? Math.max(0, nowSeconds - exportTs)
+      : 0;
+
+  const entries: ActiveUpgradeEntry[] = [];
+
+  for (const entity of catalog) {
+    const state = itemsMap[entity.id];
+    if (!state?.timers || state.timers.length === 0) continue;
+
+    const maxCount = getEntityMaxCount(entity, hallLevel);
+    const maxLevel = getMaxLevelForTh(entity, hallLevel);
+    if (maxCount === 0 || maxLevel === 0) continue;
+
+    const queue: ActiveUpgradeEntry['queue'] =
+      entity.category === 'laboratory' || entity.category === 'bb_laboratory'
+        ? 'laboratory'
+        : entity.category === 'pets'
+        ? 'pet_house'
+        : 'builder';
+
+    for (let i = 0; i < Math.min(maxCount, state.timers.length); i++) {
+      const rawTimer = state.timers[i];
+      if (!rawTimer || rawTimer <= 0) continue;
+
+      const remainingSeconds = Math.max(0, rawTimer - elapsed);
+      const fromLevel = state.levels[i] ?? 0;
+      const toLevel = Math.min(maxLevel, fromLevel + 1);
+      const finishTimestampMs =
+        (typeof exportTs === 'number' && exportTs > 0
+          ? exportTs + rawTimer
+          : nowSeconds + remainingSeconds) * 1000;
+
+      entries.push({
+        entity,
+        instanceIndex: i,
+        totalInstances: maxCount,
+        fromLevel,
+        toLevel,
+        remainingSeconds,
+        finishTimestampMs,
+        queue,
+      });
+    }
+  }
+
+  return entries.sort((a, b) => a.remainingSeconds - b.remainingSeconds);
 }
 
 /**

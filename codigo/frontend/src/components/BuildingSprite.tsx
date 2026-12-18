@@ -5,6 +5,7 @@ import {
   Crown,
   Flame,
   FlaskConical,
+  Gem,
   PawPrint,
   Shield,
   Swords,
@@ -60,6 +61,11 @@ const BASE_STYLES: Record<
     border: 'border-pink-400/50 dark:border-pink-500/30',
     iconColor: 'text-pink-600 dark:text-pink-400',
   },
+  equipment: {
+    bg: 'from-indigo-500/20 to-violet-200/60 dark:from-indigo-500/20 dark:to-violet-950/50',
+    border: 'border-indigo-400/50 dark:border-indigo-500/30',
+    iconColor: 'text-indigo-600 dark:text-indigo-300',
+  },
   walls: {
     bg: 'from-sky-500/20 to-slate-200/70 dark:from-sky-500/20 dark:to-slate-900/60',
     border: 'border-sky-400/50 dark:border-sky-500/30',
@@ -93,6 +99,8 @@ function CategoryIcon({
       return <FlaskConical className={className} />;
     case 'pets':
       return <PawPrint className={className} />;
+    case 'equipment':
+      return <Gem className={className} />;
     case 'walls':
       return <BrickWall className={className} />;
   }

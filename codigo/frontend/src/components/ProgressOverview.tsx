@@ -1,7 +1,8 @@
-import { Clock, Coins, Droplet, Flame, TrendingUp } from 'lucide-react';
+import { BrickWall, Clock, Coins, Droplet, Flame, TrendingUp } from 'lucide-react';
 import { CATEGORY_META } from '../data/catalog';
 import { formatDuration, formatPercent, formatResource } from '../lib/formatters';
 import { TRANSLATIONS } from '../lib/i18n';
+import { estimateEffectiveBuilderTimeSeconds } from '../lib/progressCalculator';
 import { Category, Language, VillageMode, VillageProgressSummary } from '../types/game';
 
 interface ProgressOverviewProps {
@@ -9,6 +10,7 @@ interface ProgressOverviewProps {
   villageMode: VillageMode;
   hallLevel: number;
   builderCount: number;
+  builderApprenticeLevel?: number;
   goldPassDiscount: number;
   categoriesOrder: Category[];
   activeCategory: Category;
@@ -21,6 +23,7 @@ export function ProgressOverview({
   villageMode,
   hallLevel,
   builderCount,
+  builderApprenticeLevel = 0,
   goldPassDiscount,
   categoriesOrder,
   activeCategory,
@@ -31,8 +34,11 @@ export function ProgressOverview({
   const locale = language === 'en' ? 'en-US' : 'pt-BR';
   const isBuilder = villageMode === 'builder';
   const hallLabel = isBuilder ? t.bhShort : t.thShort;
-  const estimatedParallel = Math.ceil(
-    summary.remainingTimeSeconds / Math.max(1, builderCount)
+  const effectiveApprentice = isBuilder ? 0 : builderApprenticeLevel;
+  const estimatedParallel = estimateEffectiveBuilderTimeSeconds(
+    summary.remainingTimeSeconds,
+    builderCount,
+    effectiveApprentice
   );
 
   return (
@@ -96,9 +102,16 @@ export function ProgressOverview({
               <Clock className="h-4 w-4 text-sky-600 dark:text-sky-400" />
               {t.remainingTimeTitle}
             </span>
-            <span className="rounded-full bg-sky-500/10 px-2 py-0.5 text-[11px] font-semibold text-sky-700 dark:text-sky-300">
-              {builderCount}x
-            </span>
+            <div className="flex items-center gap-1.5">
+              {effectiveApprentice > 0 && (
+                <span className="rounded-full bg-violet-500/15 px-2 py-0.5 text-[10px] font-semibold text-violet-700 dark:text-violet-300">
+                  {t.apprenticeActiveBadge(effectiveApprentice)}
+                </span>
+              )}
+              <span className="rounded-full bg-sky-500/10 px-2 py-0.5 text-[11px] font-semibold text-sky-700 dark:text-sky-300">
+                {builderCount}x
+              </span>
+            </div>
           </div>
 
           <div className="mt-2.5 flex items-baseline gap-2">
@@ -116,56 +129,79 @@ export function ProgressOverview({
           </p>
         </div>
 
-        {/* Remaining Resources */}
+        {/* Remaining Resources (Buildings separated from Walls) */}
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-950 p-5 shadow-sm dark:shadow-lg">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            {t.remainingResourcesTitle}
-          </span>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              {t.buildingsResourcesLabel}
+            </span>
+          </div>
 
           <div
-            className={`mt-3 grid gap-2 ${
+            className={`mt-2.5 grid gap-2 ${
               isBuilder ? 'grid-cols-2' : 'grid-cols-3'
             }`}
           >
-            <div className="rounded-xl border border-amber-300/60 dark:border-amber-500/20 bg-amber-50 dark:bg-amber-500/5 p-2.5">
+            <div className="rounded-xl border border-amber-300/60 dark:border-amber-500/20 bg-amber-50 dark:bg-amber-500/5 p-2">
               <div className="flex items-center gap-1 text-[11px] font-medium text-amber-700 dark:text-amber-300">
                 <Coins className="h-3.5 w-3.5" />
                 {isBuilder ? t.builderGoldLabel : t.goldLabel}
               </div>
-              <div className="mt-1 text-base font-bold text-amber-800 dark:text-amber-200">
-                {formatResource(summary.remainingCost.gold, language)}
+              <div className="mt-0.5 text-sm font-bold text-amber-800 dark:text-amber-200">
+                {formatResource(summary.buildingsRemainingCost.gold, language)}
               </div>
             </div>
 
-            <div className="rounded-xl border border-fuchsia-300/60 dark:border-fuchsia-500/20 bg-fuchsia-50 dark:bg-fuchsia-500/5 p-2.5">
+            <div className="rounded-xl border border-fuchsia-300/60 dark:border-fuchsia-500/20 bg-fuchsia-50 dark:bg-fuchsia-500/5 p-2">
               <div className="flex items-center gap-1 text-[11px] font-medium text-fuchsia-700 dark:text-fuchsia-300">
                 <Droplet className="h-3.5 w-3.5" />
                 {isBuilder ? t.builderElixirLabel : t.elixirLabel}
               </div>
-              <div className="mt-1 text-base font-bold text-fuchsia-800 dark:text-fuchsia-200">
-                {formatResource(summary.remainingCost.elixir, language)}
+              <div className="mt-0.5 text-sm font-bold text-fuchsia-800 dark:text-fuchsia-200">
+                {formatResource(summary.buildingsRemainingCost.elixir, language)}
               </div>
             </div>
 
             {!isBuilder && (
-              <div className="rounded-xl border border-violet-300/60 dark:border-violet-500/20 bg-violet-50 dark:bg-violet-500/5 p-2.5">
+              <div className="rounded-xl border border-violet-300/60 dark:border-violet-500/20 bg-violet-50 dark:bg-violet-500/5 p-2">
                 <div className="flex items-center gap-1 text-[11px] font-medium text-violet-700 dark:text-violet-300">
                   <Flame className="h-3.5 w-3.5" />
                   {t.darkElixirLabel}
                 </div>
-                <div className="mt-1 text-base font-bold text-violet-800 dark:text-violet-200">
-                  {formatResource(summary.remainingCost.dark_elixir, language)}
+                <div className="mt-0.5 text-sm font-bold text-violet-800 dark:text-violet-200">
+                  {formatResource(
+                    summary.buildingsRemainingCost.dark_elixir,
+                    language
+                  )}
                 </div>
               </div>
             )}
+          </div>
+
+          {/* Dedicated Walls Cost Strip */}
+          <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-sky-300/50 dark:border-sky-500/20 bg-sky-50/70 dark:bg-sky-500/5 px-3 py-1.5 text-xs">
+            <span className="inline-flex items-center gap-1.5 font-medium text-sky-700 dark:text-sky-300">
+              <BrickWall className="h-3.5 w-3.5" />
+              {t.wallsResourcesLabel}
+            </span>
+            <div className="flex items-center gap-1.5">
+              <span className="font-bold text-sky-800 dark:text-sky-200">
+                {formatResource(summary.wallsRemainingCost, language)}
+              </span>
+              {summary.wallsRemainingCost > 0 && (
+                <span className="hidden text-[10px] text-slate-500 dark:text-slate-400 xl:inline">
+                  • {t.wallsResourceHint}
+                </span>
+              )}
+            </div>
           </div>
         </div>
       </div>
 
       {/* Category Progress Mini Cards */}
       <div
-        className={`grid grid-cols-2 gap-2.5 sm:grid-cols-4 ${
-          isBuilder ? 'lg:grid-cols-7' : 'lg:grid-cols-8'
+        className={`grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-5 ${
+          isBuilder ? 'lg:grid-cols-7' : 'lg:grid-cols-9'
         }`}
       >
         {categoriesOrder.map((cat) => {

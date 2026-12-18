@@ -19,9 +19,12 @@ clash-of-clans-tracker/
 │       ├── public/assets/  # Supercell Fan Kit PNG sprites only (deployed with the site)
 │       └── src/            # UI, catalog, JSON parser, calculators, and unit tests
 ├── docs/                   # Auxiliary documentation (excluded from deploy)
+│   ├── GAME_IDS.md         # Official JSON IDs reference (English)
+│   ├── GAME_IDS.pt-BR.md   # Official JSON IDs reference (Portuguese)
 │   └── README_ASSETS.md    # Folder and filename map for Fan Kit sprites
 ├── scripts/                # Local maintenance scripts (excluded from deploy)
-│   └── syncOfficialData.mjs
+│   ├── syncOfficialData.mjs
+│   └── organizeFanKitAssets.mjs
 ├── .gitignore              # Git ignore rules
 ├── LICENSE                 # Project license
 ├── README.md               # Documentation (English)
@@ -82,7 +85,12 @@ All data is saved automatically in your browser's `localStorage`, with multi-vil
 
 ## Building Images (Supercell Fan Kit)
 
-The app works out of the box with styled fallback icons. To display the official per-level sprites downloaded from [fankit.supercell.com](https://fankit.supercell.com/), follow the folder map in `docs/README_ASSETS.md`.
+The app works out of the box with styled fallback icons. To display the official per-level sprites downloaded from [fankit.supercell.com](https://fankit.supercell.com/), follow the folder map in `docs/README_ASSETS.md` or run the automatic organizer script from the repository root:
+
+```bash
+node scripts/organizeFanKitAssets.mjs "C:\path\to\fankit" --dry-run
+node scripts/organizeFanKitAssets.mjs "C:\path\to\fankit"
+```
 
 ---
 

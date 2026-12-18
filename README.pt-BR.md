@@ -19,9 +19,12 @@ clash-of-clans-tracker/
 │       ├── public/assets/  # Apenas sprites PNG do Supercell Fan Kit (publicados no site)
 │       └── src/            # Interface, catálogo, parser JSON, cálculos e testes
 ├── docs/                   # Documentação auxiliar (não incluída no deploy)
+│   ├── GAME_IDS.md         # Referência oficial de IDs do JSON (Inglês)
+│   ├── GAME_IDS.pt-BR.md   # Referência oficial de IDs do JSON (Português)
 │   └── README_ASSETS.md    # Mapa de pastas/nomes para os sprites do Fan Kit
 ├── scripts/                # Scripts locais de manutenção (não incluídos no deploy)
-│   └── syncOfficialData.mjs
+│   ├── syncOfficialData.mjs
+│   └── organizeFanKitAssets.mjs
 ├── .gitignore              # Regras de arquivos ignorados pelo Git
 ├── LICENSE                 # Licença do projeto
 ├── README.md               # Documentação (Inglês)
@@ -82,7 +85,12 @@ Todos os dados são salvos automaticamente no `localStorage` do navegador, com s
 
 ## Imagens das Construções (Supercell Fan Kit)
 
-O aplicativo já funciona com ícones estilizados em fallback. Para exibir os sprites reais de cada nível baixados em [fankit.supercell.com](https://fankit.supercell.com/), siga o mapa de pastas em `docs/README_ASSETS.md`.
+O aplicativo já funciona com ícones estilizados em fallback. Para exibir os sprites reais de cada nível baixados em [fankit.supercell.com](https://fankit.supercell.com/), siga o mapa de pastas em `docs/README_ASSETS.md` ou use o script organizador automático na raiz do projeto:
+
+```bash
+node scripts/organizeFanKitAssets.mjs "C:\caminho\para\fankit" --dry-run
+node scripts/organizeFanKitAssets.mjs "C:\caminho\para\fankit"
+```
 
 ---
 

@@ -17,7 +17,11 @@ import { parseOfficialGameExport } from '../jsonImportParser';
 import {
   applyGoldPassDiscount,
   calculateBobProgress,
+  calculateEntityRemaining,
   calculateVillageProgress,
+  estimateEffectiveBuilderTimeSeconds,
+  estimateEffectiveLabTimeSeconds,
+  getActiveUpgrades,
   getNextUpgradeInfo,
 } from '../progressCalculator';
 import { createVillageProfile } from '../storage';
@@ -217,5 +221,90 @@ describe('progressCalculator', () => {
     expect(bob.combinedHeroLevels).toBe(45);
     expect(bob.completedTasks).toBe(4);
     expect(bob.isUnlocked).toBe(true);
+  });
+
+  it('separates Wall costs from Building costs, calculates Equipment Ores, Helpers speed, and live timers', () => {
+    const parsed = parseOfficialGameExport(SAMPLE_TH11_EXPORT);
+    const village: VillageProfile = {
+      id: 'sample-features',
+      name: 'Sample TH11',
+      townHallLevel: parsed.townHallLevel,
+      builderHallLevel: parsed.builderHallLevel,
+      homeBuilders: 5,
+      builderBaseBuilders: 2,
+      gearUpsCompleted: parsed.gearUpsCompleted,
+      goldPassDiscount: 20,
+      exportTimestamp: parsed.exportTimestamp,
+      helpers: parsed.helpers,
+      items: parsed.items,
+      builderItems: parsed.builderItems,
+      updatedAt: new Date().toISOString(),
+    };
+
+    const summary = calculateVillageProgress(village, 'home');
+
+    // Buildings cost + Walls cost = Total Gold/Elixir
+    expect(summary.wallsRemainingCost).toBeGreaterThan(0);
+    expect(summary.buildingsRemainingCost.gold + summary.wallsRemainingCost).toBe(
+      summary.remainingCost.gold
+    );
+
+    // Hero Equipment Ore costs (owned vs all) and never discounted by Gold Pass
+    expect(summary.remainingOreOwned.shiny).toBeGreaterThan(0);
+    expect(summary.remainingOreAll.shiny).toBeGreaterThanOrEqual(
+      summary.remainingOreOwned.shiny
+    );
+    const gauntlet = CATALOG_BY_ID[90000010];
+    const next0 = getNextUpgradeInfo(gauntlet, 15, 16, 0);
+    const next20 = getNextUpgradeInfo(gauntlet, 15, 16, 20);
+    expect(next0?.oreCost).toEqual(next20?.oreCost);
+
+    // Builder's Apprentice & Lab Assistant reduce effective calendar duration
+    const baseBuilder = estimateEffectiveBuilderTimeSeconds(86400 * 5, 5, 0);
+    const boostedBuilder = estimateEffectiveBuilderTimeSeconds(86400 * 5, 5, 8);
+    expect(baseBuilder).toBe(86400);
+    expect(boostedBuilder).toBeLessThan(baseBuilder);
+
+    const baseLab = estimateEffectiveLabTimeSeconds(86400, 0);
+    const boostedLab = estimateEffectiveLabTimeSeconds(86400, 12);
+    expect(baseLab).toBe(86400);
+    expect(boostedLab).toBe(57600); // 24h / (24 + 12) = 16h
+
+    // Live active upgrades subtract elapsed seconds since exportTimestamp
+    const activeAtExport = getActiveUpgrades(
+      village,
+      'home',
+      parsed.exportTimestamp
+    );
+    const activeOneHourLater = getActiveUpgrades(
+      village,
+      'home',
+      parsed.exportTimestamp + 3600
+    );
+    expect(activeAtExport.length).toBe(4); // 3 buildings + 1 hero in sample TH11
+    expect(activeOneHourLater[0].remainingSeconds).toBe(
+      activeAtExport[0].remainingSeconds - 3600
+    );
+  });
+
+  it('tracks all 44 Hero Equipment including Legendary Blizzard Axe (Lv 1-33, exact Ore totals)', () => {
+    const equipmentItems = CATALOG.filter((e) => e.category === 'equipment');
+    expect(equipmentItems).toHaveLength(44);
+
+    const blizzardAxe = CATALOG_BY_ID[90000063];
+    expect(blizzardAxe).toBeDefined();
+    expect(blizzardAxe.rarity).toBe('Legendary');
+    expect(getMaxLevelForTh(blizzardAxe, 16)).toBe(30);
+    expect(getMaxLevelForTh(blizzardAxe, 18)).toBe(33);
+
+    const fromLv1 = calculateEntityRemaining(blizzardAxe, 19, 0, {
+      entityId: 90000063,
+      levels: [1],
+    });
+    expect(fromLv1.remainingOre).toEqual({
+      shiny: 79760,
+      glowy: 5100,
+      starry: 705,
+    });
   });
 });

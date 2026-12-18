@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { FileJson, Sparkles } from 'lucide-react';
+import { ActiveUpgradesPanel } from './components/ActiveUpgradesPanel';
 import { BackupModal } from './components/BackupModal';
 import { BobProgressCard } from './components/BobProgressCard';
 import { BuildingCard } from './components/BuildingCard';
 import { CategoryTabs } from './components/CategoryTabs';
+import { EquipmentOreBanner } from './components/EquipmentOreBanner';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
+import { HelpersBar } from './components/HelpersBar';
 import { ImportJsonModal } from './components/ImportJsonModal';
 import { ProgressOverview } from './components/ProgressOverview';
 import {
@@ -19,12 +22,15 @@ import {
   getMaxCountForTh,
   getMaxLevelForTh,
 } from './data/catalog';
+import { DEFAULT_HELPERS, HelperKey } from './data/helpersCatalog';
 import { SAMPLE_TH11_EXPORT } from './data/sampleExport';
 import { TRANSLATIONS } from './lib/i18n';
 import { parseOfficialGameExport } from './lib/jsonImportParser';
 import {
   calculateBobProgress,
+  calculateEntityRemaining,
   calculateVillageProgress,
+  getNextUpgradeInfo,
   getNormalizedInstanceLevels,
 } from './lib/progressCalculator';
 import {
@@ -40,11 +46,14 @@ import {
   BuilderBaseBuilderCount,
   BuilderCategory,
   Category,
+  EntityDefinition,
+  EquipmentHeroKey,
   GoldPassDiscount,
   HomeBuilderCount,
   HomeCategory,
   Language,
   ParsedImportResult,
+  SortOption,
   ThemeMode,
   VillageMode,
   VillageProfile,
@@ -58,8 +67,13 @@ export default function App() {
   const [activeBuilderCategory, setActiveBuilderCategory] =
     useState<BuilderCategory>('bb_defenses');
   const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState<SortOption>('default');
   const [onlyPending, setOnlyPending] = useState(false);
   const [manualEditEnabled, setManualEditEnabled] = useState(false);
+  const [includeUnownedEquipment, setIncludeUnownedEquipment] = useState(false);
+  const [selectedEquipmentHero, setSelectedEquipmentHero] = useState<
+    EquipmentHeroKey | 'all'
+  >('all');
   const [isImportOpen, setIsImportOpen] = useState(false);
   const [isBackupOpen, setIsBackupOpen] = useState(false);
 
@@ -239,6 +253,17 @@ export default function App() {
     }));
   };
 
+  const handleChangeHelper = (key: HelperKey, level: number) => {
+    updateActiveVillage((v) => ({
+      ...v,
+      helpers: {
+        ...(v.helpers ?? DEFAULT_HELPERS),
+        [key]: Math.max(0, level),
+      },
+      updatedAt: new Date().toISOString(),
+    }));
+  };
+
   const handleUpdateEntityLevels = (
     entityId: number,
     newLevels: number[],
@@ -289,9 +314,11 @@ export default function App() {
     updateActiveVillage((v) => ({
       ...v,
       tag: result.tag ?? v.tag,
+      exportTimestamp: result.exportTimestamp,
       townHallLevel: result.townHallLevel,
       items: result.items,
       gearUpsCompleted: result.gearUpsCompleted,
+      helpers: result.helpers,
       builderHallLevel: result.hasBuilderBase
         ? result.builderHallLevel
         : v.builderHallLevel,
@@ -314,8 +341,10 @@ export default function App() {
     const created: VillageProfile = {
       ...base,
       tag: result.tag,
+      exportTimestamp: result.exportTimestamp,
       items: result.items,
       gearUpsCompleted: result.gearUpsCompleted,
+      helpers: result.helpers,
       builderItems: result.hasBuilderBase
         ? result.builderItems
         : base.builderItems,
@@ -328,19 +357,44 @@ export default function App() {
   };
 
   const handleQuickLoadSample = () => {
-    const parsed = parseOfficialGameExport(SAMPLE_TH11_EXPORT, language);
+    const freshSample = {
+      ...SAMPLE_TH11_EXPORT,
+      timestamp: Math.floor(Date.now() / 1000),
+    };
+    const parsed = parseOfficialGameExport(freshSample, language);
     handleApplyImportToCurrent(parsed);
   };
 
+  const availableEquipmentHeroes = useMemo(() => {
+    if (isBuilder || activeCategory !== 'equipment') return [];
+    const heroSet = new Set<EquipmentHeroKey>();
+    for (const entity of CATALOG) {
+      if (entity.category !== 'equipment' || !entity.heroOwner) continue;
+      const maxCount = getMaxCountForTh(entity, currentHallLevel);
+      const maxLevel = getMaxLevelForTh(entity, currentHallLevel);
+      if (maxCount > 0 && maxLevel > 0) {
+        heroSet.add(entity.heroOwner);
+      }
+    }
+    return Array.from(heroSet);
+  }, [isBuilder, activeCategory, currentHallLevel]);
+
   const visibleEntities = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    return currentCatalog.filter((entity) => {
+    const filtered = currentCatalog.filter((entity) => {
       if (entity.category !== activeCategory) return false;
       const maxCount = isBuilder
         ? getMaxCountForBh(entity, currentHallLevel)
         : getMaxCountForTh(entity, currentHallLevel);
       const maxLevel = getMaxLevelForTh(entity, currentHallLevel);
       if (maxCount === 0 || maxLevel === 0) {
+        return false;
+      }
+      if (
+        entity.category === 'equipment' &&
+        selectedEquipmentHero !== 'all' &&
+        entity.heroOwner !== selectedEquipmentHero
+      ) {
         return false;
       }
       if (
@@ -361,6 +415,75 @@ export default function App() {
       }
       return true;
     });
+
+    if (sortBy === 'default') return filtered;
+
+    const getSortMetrics = (entity: EntityDefinition) => {
+      const state = currentItemsMap[entity.id];
+      const levels = getNormalizedInstanceLevels(entity, currentHallLevel, state);
+      const maxLevel = getMaxLevelForTh(entity, currentHallLevel);
+      const hasTimer = Boolean(state?.timers?.some((tm) => tm && tm > 0));
+
+      let minNextTime = Number.POSITIVE_INFINITY;
+      let minNextCost = Number.POSITIVE_INFINITY;
+      for (const lvl of levels) {
+        if (lvl >= maxLevel) continue;
+        const next = getNextUpgradeInfo(
+          entity,
+          lvl,
+          currentHallLevel,
+          effectiveDiscount
+        );
+        if (!next) continue;
+        if (next.buildTimeSeconds < minNextTime) {
+          minNextTime = next.buildTimeSeconds;
+        }
+        const costMetric =
+          next.oreCost
+            ? next.oreCost.shiny +
+              next.oreCost.glowy * 10 +
+              next.oreCost.starry * 100
+            : next.resource === 'dark_elixir'
+            ? next.cost * 50
+            : next.cost;
+        if (costMetric < minNextCost) {
+          minNextCost = costMetric;
+        }
+      }
+
+      const stats = calculateEntityRemaining(
+        entity,
+        currentHallLevel,
+        effectiveDiscount,
+        state
+      );
+      const isMaxed = stats.maxedInstances === stats.totalInstances;
+
+      return { hasTimer, minNextTime, minNextCost, percent: stats.percent, isMaxed };
+    };
+
+    const metricsMap = new Map(filtered.map((e) => [e.id, getSortMetrics(e)]));
+
+    return [...filtered].sort((a, b) => {
+      const ma = metricsMap.get(a.id)!;
+      const mb = metricsMap.get(b.id)!;
+
+      if (sortBy === 'upgrading') {
+        if (ma.hasTimer !== mb.hasTimer) return ma.hasTimer ? -1 : 1;
+        return ma.minNextTime - mb.minNextTime;
+      }
+      if (sortBy === 'fastest') {
+        if (ma.isMaxed !== mb.isMaxed) return ma.isMaxed ? 1 : -1;
+        return ma.minNextTime - mb.minNextTime;
+      }
+      if (sortBy === 'cheapest') {
+        if (ma.isMaxed !== mb.isMaxed) return ma.isMaxed ? 1 : -1;
+        return ma.minNextCost - mb.minNextCost;
+      }
+      // closest_max: pending items closest to 100% first, already maxed at bottom
+      if (ma.isMaxed !== mb.isMaxed) return ma.isMaxed ? 1 : -1;
+      return mb.percent - ma.percent;
+    });
   }, [
     currentCatalog,
     activeCategory,
@@ -369,6 +492,9 @@ export default function App() {
     currentItemsMap,
     searchQuery,
     onlyPending,
+    sortBy,
+    effectiveDiscount,
+    selectedEquipmentHero,
   ]);
 
   const isEmptyBase = summary.completedLevels === 0;
@@ -437,12 +563,31 @@ export default function App() {
           villageMode={villageMode}
           hallLevel={currentHallLevel}
           builderCount={activeBuilderCount}
+          builderApprenticeLevel={activeVillage.helpers?.builderApprentice ?? 0}
           goldPassDiscount={effectiveDiscount}
           categoriesOrder={categoriesOrder}
           activeCategory={activeCategory}
           language={language}
           onSelectCategory={handleSelectCategory}
         />
+
+        <ActiveUpgradesPanel
+          village={activeVillage}
+          villageMode={villageMode}
+          builderCount={activeBuilderCount}
+          language={language}
+        />
+
+        {!isBuilder && (
+          <HelpersBar
+            townHallLevel={activeVillage.townHallLevel}
+            helpers={activeVillage.helpers}
+            labRemainingTimeSeconds={summary.labTimeSeconds}
+            manualEditEnabled={manualEditEnabled}
+            language={language}
+            onChangeHelper={handleChangeHelper}
+          />
+        )}
 
         {isBuilder && (
           <BobProgressCard
@@ -461,12 +606,29 @@ export default function App() {
           summary={summary}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
+          sortBy={sortBy}
+          onSortChange={setSortBy}
           onlyPending={onlyPending}
           onToggleOnlyPending={() => setOnlyPending((prev) => !prev)}
           manualEditEnabled={manualEditEnabled}
           onToggleManualEdit={() => setManualEditEnabled((prev) => !prev)}
           language={language}
         />
+
+        {!isBuilder && activeCategory === 'equipment' && (
+          <EquipmentOreBanner
+            remainingOreOwned={summary.remainingOreOwned}
+            remainingOreAll={summary.remainingOreAll}
+            includeUnowned={includeUnownedEquipment}
+            onToggleIncludeUnowned={() =>
+              setIncludeUnownedEquipment((prev) => !prev)
+            }
+            selectedHero={selectedEquipmentHero}
+            onSelectHero={setSelectedEquipmentHero}
+            availableHeroes={availableEquipmentHeroes}
+            language={language}
+          />
+        )}
 
         {visibleEntities.length === 0 ? (
           <div className="rounded-2xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/40 p-10 text-center">

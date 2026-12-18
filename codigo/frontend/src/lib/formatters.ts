@@ -47,6 +47,55 @@ export function formatDuration(totalSeconds: number, language: Language = 'pt-BR
 }
 
 /**
+ * Formats a live countdown with seconds precision when under 1 day (e.g. 2d 5h 12m or 4h 18m 09s).
+ */
+export function formatLiveCountdown(
+  totalSeconds: number,
+  language: Language = 'pt-BR'
+): string {
+  if (totalSeconds <= 0) {
+    return language === 'en' ? 'Done!' : 'Concluído!';
+  }
+
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor((totalSeconds % 86400) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = Math.floor(totalSeconds % 60);
+
+  if (days > 0) {
+    return `${days}d ${hours}h ${minutes}m`;
+  }
+  if (hours > 0) {
+    return `${hours}h ${String(minutes).padStart(2, '0')}m ${String(seconds).padStart(2, '0')}s`;
+  }
+  if (minutes > 0) {
+    return `${minutes}m ${String(seconds).padStart(2, '0')}s`;
+  }
+  return `${seconds}s`;
+}
+
+/**
+ * Formats a completion timestamp into a short local date/time string.
+ */
+export function formatFinishTime(
+  timestampMs: number,
+  language: Language = 'pt-BR'
+): string {
+  const locale = language === 'en' ? 'en-US' : 'pt-BR';
+  try {
+    return new Intl.DateTimeFormat(locale, {
+      weekday: 'short',
+      day: '2-digit',
+      month: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date(timestampMs));
+  } catch {
+    return new Date(timestampMs).toLocaleString(locale);
+  }
+}
+
+/**
  * Formats percentage with 1 decimal place cleanly.
  */
 export function formatPercent(value: number, language: Language = 'pt-BR'): string {

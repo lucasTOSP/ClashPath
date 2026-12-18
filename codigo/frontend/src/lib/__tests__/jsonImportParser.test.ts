@@ -41,6 +41,16 @@ describe('jsonImportParser', () => {
     // Laboratory troops & spells
     expect(result.items[4000059].levels).toEqual([2]); // Electro Dragon
     expect(result.items[26000000].levels).toEqual([8]); // Lightning Spell
+
+    // Hero Equipment & Village Helpers
+    expect(result.items[90000000].levels).toEqual([12]); // Barbarian Puppet
+    expect(result.items[90000010].levels).toEqual([15]); // Giant Gauntlet (Epic)
+    expect(result.helpers).toEqual({
+      builderApprentice: 3,
+      labAssistant: 4,
+      alchemist: 1,
+    });
+    expect(result.exportTimestamp).toBe(1764940800);
   });
 
   it('parses TH19 village export with Dragon Duke, Spiky Tower, Firecracker Tower, and Pets', () => {

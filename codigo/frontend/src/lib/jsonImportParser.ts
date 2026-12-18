@@ -14,7 +14,14 @@ import {
   getMaxLevelForTh,
 } from '../data/catalog';
 import {
+  ALCHEMIST_ID,
+  BUILDER_APPRENTICE_ID,
+  DEFAULT_HELPERS,
+  LAB_ASSISTANT_ID,
+} from '../data/helpersCatalog';
+import {
   EntityDefinition,
+  HelpersState,
   Language,
   OfficialExportEntry,
   OfficialGameExport,
@@ -167,7 +174,10 @@ export function parseOfficialGameExport(
     Array.isArray(data.units) ||
     Array.isArray(data.spells) ||
     Array.isArray(data.siege_machines) ||
-    Array.isArray(data.pets);
+    Array.isArray(data.pets) ||
+    Array.isArray(data.equipment) ||
+    Array.isArray(data.hero_equipment) ||
+    Array.isArray(data.helpers);
 
   const hasBuilderBase =
     Array.isArray(data.buildings2) ||
@@ -202,7 +212,12 @@ export function parseOfficialGameExport(
 
   const ignoredIdSet = new Set<number>();
 
-  // 2. Parse Home Village entries
+  // 2. Parse Home Village entries (including Hero Equipment)
+  const equipmentEntries: OfficialExportEntry[] = [
+    ...(Array.isArray(data.equipment) ? data.equipment : []),
+    ...(Array.isArray(data.hero_equipment) ? data.hero_equipment : []),
+  ];
+
   const homeEntries: OfficialExportEntry[] = [
     ...(Array.isArray(data.buildings) ? data.buildings : []),
     ...(Array.isArray(data.traps) ? data.traps : []),
@@ -211,6 +226,7 @@ export function parseOfficialGameExport(
     ...(Array.isArray(data.spells) ? data.spells : []),
     ...(Array.isArray(data.siege_machines) ? data.siege_machines : []),
     ...(Array.isArray(data.pets) ? data.pets : []),
+    ...equipmentEntries,
   ];
 
   const homeParsed = parseEntryGroup(
@@ -273,15 +289,43 @@ export function parseOfficialGameExport(
     Math.max(distinctNamedGearUps, rawFlagCount)
   );
 
+  // 5. Parse Village Helpers (Builder's Apprentice, Lab Assistant, Alchemist)
+  const helpers: HelpersState = { ...DEFAULT_HELPERS };
+  let helperRecognized = 0;
+  if (Array.isArray(data.helpers)) {
+    for (const h of data.helpers) {
+      if (!h || typeof h.data !== 'number' || typeof h.lvl !== 'number') continue;
+      const lvl = Math.max(0, Math.floor(h.lvl));
+      if (h.data === BUILDER_APPRENTICE_ID) {
+        helpers.builderApprentice = Math.min(8, lvl);
+        helperRecognized++;
+      } else if (h.data === LAB_ASSISTANT_ID) {
+        helpers.labAssistant = Math.min(12, lvl);
+        helperRecognized++;
+      } else if (h.data === ALCHEMIST_ID) {
+        helpers.alchemist = Math.min(7, lvl);
+        helperRecognized++;
+      }
+    }
+  }
+
+  const exportTimestamp =
+    typeof data.timestamp === 'number' && data.timestamp > 0
+      ? Math.floor(data.timestamp)
+      : Math.floor(Date.now() / 1000);
+
   return {
     tag: typeof data.tag === 'string' && data.tag.trim() ? data.tag.trim() : undefined,
+    exportTimestamp,
     townHallLevel,
     builderHallLevel,
     hasBuilderBase,
     gearUpsCompleted,
+    helpers,
     items: homeParsed.items,
     builderItems: builderParsed.items,
-    recognizedCount: homeParsed.recognizedCount + builderParsed.recognizedCount,
+    recognizedCount:
+      homeParsed.recognizedCount + builderParsed.recognizedCount + helperRecognized,
     ignoredCount: homeParsed.ignoredCount + builderParsed.ignoredCount,
     ignoredIds: Array.from(ignoredIdSet),
     activeTimersCount:

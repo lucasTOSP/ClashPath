@@ -8,6 +8,7 @@ export type HomeCategory =
   | 'heroes'
   | 'laboratory'
   | 'pets'
+  | 'equipment'
   | 'walls';
 
 export type BuilderCategory =
@@ -33,12 +34,37 @@ export type ThemeMode = 'dark' | 'light';
 
 export type Language = 'pt-BR' | 'en';
 
+export type SortOption =
+  | 'default'
+  | 'upgrading'
+  | 'fastest'
+  | 'cheapest'
+  | 'closest_max';
+
+export type EquipmentRarity = 'Common' | 'Epic' | 'Legendary';
+
+export type EquipmentHeroKey =
+  | 'barbarian_king'
+  | 'archer_queen'
+  | 'minion_prince'
+  | 'grand_warden'
+  | 'royal_champion'
+  | 'dragon_duke';
+
+export interface OreCost {
+  shiny: number;
+  glowy: number;
+  starry: number;
+}
+
 export interface UpgradeLevel {
   level: number;
   cost: number;
   resource: ResourceType;
   buildTimeSeconds: number;
   minTh: number;
+  /** Optional Ore upgrade cost for Hero Equipment */
+  oreCost?: OreCost;
 }
 
 export interface EntityDefinition {
@@ -55,7 +81,14 @@ export interface EntityDefinition {
     | 'elixir_spell'
     | 'dark_spell'
     | 'siege'
-    | 'bb_troop';
+    | 'bb_troop'
+    | 'common_equipment'
+    | 'epic_equipment'
+    | 'legendary_equipment';
+  /** Hero owner for Hero Equipment */
+  heroOwner?: EquipmentHeroKey;
+  /** Rarity for Hero Equipment */
+  rarity?: EquipmentRarity;
   /** Maximum number of instances available at each Town Hall / Builder Hall level */
   maxCountByTh: Record<number, number>;
   /** Ordered list of upgrade levels starting from level 1 */
@@ -72,6 +105,15 @@ export interface VillageItemState {
   timers?: (number | null)[];
 }
 
+export interface HelpersState {
+  /** Builder's Apprentice (ID 93000000, Lv 0..8 — saves lvl hours/day on builders) */
+  builderApprentice: number;
+  /** Lab Assistant (ID 93000001, Lv 0..12 — saves lvl hours/day on Laboratory) */
+  labAssistant: number;
+  /** Alchemist (ID 93000002, Lv 0..7 — daily resource converter) */
+  alchemist: number;
+}
+
 export interface VillageProfile {
   id: string;
   name: string;
@@ -83,9 +125,24 @@ export interface VillageProfile {
   /** Number of Home Village Gear-Ups completed (0..3) for the 6th Builder (B.O.B.) */
   gearUpsCompleted: number;
   goldPassDiscount: GoldPassDiscount;
+  /** Unix timestamp (seconds) from the last imported JSON for live timer countdowns */
+  exportTimestamp?: number;
+  /** Village Helpers levels (Builder's Apprentice, Lab Assistant, Alchemist) */
+  helpers?: HelpersState;
   items: Record<number, VillageItemState>;
   builderItems: Record<number, VillageItemState>;
   updatedAt: string;
+}
+
+export interface ActiveUpgradeEntry {
+  entity: EntityDefinition;
+  instanceIndex: number;
+  totalInstances: number;
+  fromLevel: number;
+  toLevel: number;
+  remainingSeconds: number;
+  finishTimestampMs: number;
+  queue: 'builder' | 'laboratory' | 'pet_house';
 }
 
 export interface BobProgressSummary {
@@ -115,17 +172,20 @@ export interface AppStorageState {
   preferences?: AppPreferences;
 }
 
+export interface ResourceCostMap {
+  gold: number;
+  elixir: number;
+  dark_elixir: number;
+}
+
 export interface CategoryProgress {
   category: Category;
   completedLevels: number;
   totalLevels: number;
   percent: number;
   remainingTimeSeconds: number;
-  remainingCost: {
-    gold: number;
-    elixir: number;
-    dark_elixir: number;
-  };
+  remainingCost: ResourceCostMap;
+  remainingOre: OreCost;
   maxedInstances: number;
   totalInstances: number;
 }
@@ -135,11 +195,20 @@ export interface VillageProgressSummary {
   completedLevels: number;
   totalLevels: number;
   remainingTimeSeconds: number;
-  remainingCost: {
-    gold: number;
-    elixir: number;
-    dark_elixir: number;
-  };
+  /** Remaining upgrade time excluding Laboratory & Pets (for Builder queue estimates) */
+  builderTimeSeconds: number;
+  /** Remaining upgrade time for Laboratory / Star Lab */
+  labTimeSeconds: number;
+  /** Total remaining resource cost (buildings + walls) */
+  remainingCost: ResourceCostMap;
+  /** Remaining resource cost for buildings, heroes, troops, spells, traps (excluding walls) */
+  buildingsRemainingCost: ResourceCostMap;
+  /** Remaining resource cost for Walls only (upgradeable with Gold or Elixir) */
+  wallsRemainingCost: number;
+  /** Remaining Ore cost for owned (lvl >= 1) Hero Equipment */
+  remainingOreOwned: OreCost;
+  /** Remaining Ore cost for all TH-available Hero Equipment */
+  remainingOreAll: OreCost;
   categories: Record<string, CategoryProgress>;
 }
 
@@ -162,6 +231,9 @@ export interface OfficialGameExport {
   spells?: OfficialExportEntry[];
   siege_machines?: OfficialExportEntry[];
   pets?: OfficialExportEntry[];
+  equipment?: OfficialExportEntry[];
+  hero_equipment?: OfficialExportEntry[];
+  helpers?: OfficialExportEntry[];
   // Builder Base
   buildings2?: OfficialExportEntry[];
   traps2?: OfficialExportEntry[];
@@ -171,10 +243,12 @@ export interface OfficialGameExport {
 
 export interface ParsedImportResult {
   tag?: string;
+  exportTimestamp: number;
   townHallLevel: number;
   builderHallLevel: number;
   hasBuilderBase: boolean;
   gearUpsCompleted: number;
+  helpers: HelpersState;
   items: Record<number, VillageItemState>;
   builderItems: Record<number, VillageItemState>;
   recognizedCount: number;

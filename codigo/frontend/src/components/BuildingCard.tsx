@@ -4,9 +4,12 @@ import {
   Coins,
   Droplet,
   Flame,
+  Gem,
   Hammer,
   Minus,
   Plus,
+  Sparkles,
+  Star,
   Zap,
 } from 'lucide-react';
 import { getMaxCountForBh } from '../data/builderCatalog';
@@ -22,6 +25,7 @@ import {
   EntityDefinition,
   GoldPassDiscount,
   Language,
+  OreCost,
   ResourceType,
   VillageItemState,
   VillageMode,
@@ -73,6 +77,40 @@ function ResourceBadge({
     <span className="inline-flex items-center gap-1 text-violet-700 dark:text-violet-300">
       <Flame className="h-3 w-3" />
       {formatResource(amount, language)}
+    </span>
+  );
+}
+
+function OreCostBadges({
+  oreCost,
+  language,
+}: {
+  oreCost: OreCost;
+  language: Language;
+}) {
+  if (oreCost.shiny === 0 && oreCost.glowy === 0 && oreCost.starry === 0) {
+    return null;
+  }
+  return (
+    <span className="inline-flex flex-wrap items-center gap-2">
+      {oreCost.shiny > 0 && (
+        <span className="inline-flex items-center gap-0.5 font-semibold text-sky-600 dark:text-sky-300">
+          <Gem className="h-3 w-3" />
+          {formatResource(oreCost.shiny, language)}
+        </span>
+      )}
+      {oreCost.glowy > 0 && (
+        <span className="inline-flex items-center gap-0.5 font-semibold text-fuchsia-600 dark:text-fuchsia-300">
+          <Sparkles className="h-3 w-3" />
+          {formatResource(oreCost.glowy, language)}
+        </span>
+      )}
+      {oreCost.starry > 0 && (
+        <span className="inline-flex items-center gap-0.5 font-semibold text-amber-600 dark:text-amber-300">
+          <Star className="h-3 w-3" />
+          {formatResource(oreCost.starry, language)}
+        </span>
+      )}
     </span>
   );
 }
@@ -167,8 +205,21 @@ export function BuildingCard({
                 {displayName}
               </h3>
               {entity.subGroup && (
-                <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:text-slate-300 ring-1 ring-slate-200 dark:ring-slate-700">
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ${
+                    entity.subGroup === 'legendary_equipment'
+                      ? 'bg-gradient-to-r from-amber-500/20 to-yellow-400/20 text-amber-700 dark:text-amber-300 ring-amber-500/50'
+                      : entity.subGroup === 'epic_equipment'
+                      ? 'bg-fuchsia-500/15 text-fuchsia-700 dark:text-fuchsia-300 ring-fuchsia-500/35'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 ring-slate-200 dark:ring-slate-700'
+                  }`}
+                >
                   {t.subGroups[entity.subGroup]}
+                </span>
+              )}
+              {entity.heroOwner && (
+                <span className="rounded-full bg-indigo-500/10 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:text-indigo-300 ring-1 ring-indigo-500/25">
+                  {t.heroNames[entity.heroOwner]}
                 </span>
               )}
               {isAllMaxed ? (
@@ -414,13 +465,30 @@ export function BuildingCard({
                     {/* Next Upgrade Info */}
                     {nextInfo && (
                       <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
-                        <ResourceBadge
-                          resource={nextInfo.resource}
-                          amount={nextInfo.cost}
-                          language={language}
-                        />
-                        <span>•</span>
-                        <span>{formatDuration(nextInfo.buildTimeSeconds, language)}</span>
+                        {entity.category === 'equipment' && nextInfo.oreCost ? (
+                          lvl === 0 ? (
+                            <span className="italic text-slate-400 dark:text-slate-500">
+                              {t.notUnlockedLabel}
+                            </span>
+                          ) : (
+                            <OreCostBadges
+                              oreCost={nextInfo.oreCost}
+                              language={language}
+                            />
+                          )
+                        ) : (
+                          <>
+                            <ResourceBadge
+                              resource={nextInfo.resource}
+                              amount={nextInfo.cost}
+                              language={language}
+                            />
+                            <span>•</span>
+                            <span>
+                              {formatDuration(nextInfo.buildTimeSeconds, language)}
+                            </span>
+                          </>
+                        )}
                       </div>
                     )}
                   </div>

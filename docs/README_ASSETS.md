@@ -6,9 +6,21 @@ Este aplicativo já funciona imediatamente com ícones estilizados em fallback, 
 
 Para cada item e nível, o frontend tenta carregar automaticamente:
 
-1. `/assets/<categoria>/<slug>/lvl_<nivel>.png` (ex.: `public/assets/defenses/cannon/lvl_15.png`)
-2. `/assets/<categoria>/<slug>/default.png` (ex.: `public/assets/defenses/cannon/default.png`)
+1. `/assets/<categoria>/<slug>/lvl_<nivel>.png` (ex.: `codigo/frontend/public/assets/defenses/cannon/lvl_15.png`)
+2. `/assets/<categoria>/<slug>/default.png` (ex.: `codigo/frontend/public/assets/defenses/cannon/default.png`)
 3. Fallback estilizado automático com ícone da categoria + badge do nível (nunca exibe imagem quebrada).
+
+## Organização Automática (Script)
+
+Em vez de renomear e mover dezenas de arquivos na mão, você pode extrair o ZIP do Supercell Fan Kit em qualquer pasta do seu PC e rodar o script organizador a partir da raiz do repositório:
+
+```bash
+# 1. Pré-visualizar quais arquivos serão copiados (sem alterar nada)
+node scripts/organizeFanKitAssets.mjs "C:\caminho\para\fankit" --dry-run
+
+# 2. Copiar e renomear automaticamente para codigo/frontend/public/assets/
+node scripts/organizeFanKitAssets.mjs "C:\caminho\para\fankit"
+```
 
 ---
 

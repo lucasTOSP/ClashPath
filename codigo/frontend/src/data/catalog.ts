@@ -6,6 +6,7 @@ import {
   countsByTh,
   getOfficialLevels,
 } from './catalogHelpers';
+import { EQUIPMENT_CATALOG } from './equipmentCatalog';
 import { LABORATORY_AND_PETS_CATALOG } from './laboratoryCatalog';
 
 export { MAX_TH, MIN_TH, TOWN_HALL_ID };
@@ -18,6 +19,7 @@ export const CATEGORY_META: Record<Category, { accent: string }> = {
   heroes: { accent: 'text-violet-600 dark:text-violet-400' },
   laboratory: { accent: 'text-cyan-600 dark:text-cyan-400' },
   pets: { accent: 'text-pink-600 dark:text-pink-400' },
+  equipment: { accent: 'text-indigo-600 dark:text-indigo-400' },
   walls: { accent: 'text-sky-600 dark:text-sky-400' },
   bb_defenses: { accent: 'text-amber-600 dark:text-amber-400' },
   bb_resources: { accent: 'text-emerald-600 dark:text-emerald-400' },
@@ -36,6 +38,7 @@ export const CATEGORIES_ORDER: HomeCategory[] = [
   'heroes',
   'laboratory',
   'pets',
+  'equipment',
   'walls',
 ];
 
@@ -711,6 +714,7 @@ const HOME_VILLAGE_CATALOG: EntityDefinition[] = [
 export const CATALOG: EntityDefinition[] = [
   ...HOME_VILLAGE_CATALOG,
   ...LABORATORY_AND_PETS_CATALOG,
+  ...EQUIPMENT_CATALOG,
 ];
 
 export const CATALOG_BY_ID: Record<number, EntityDefinition> = Object.fromEntries(

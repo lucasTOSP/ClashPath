@@ -10,11 +10,13 @@ import {
   MIN_TH,
   getMaxCountForTh,
 } from '../data/catalog';
+import { DEFAULT_HELPERS } from '../data/helpersCatalog';
 import {
   AppPreferences,
   AppStorageState,
   BuilderBaseBuilderCount,
   GoldPassDiscount,
+  HelpersState,
   HomeBuilderCount,
   Language,
   ThemeMode,
@@ -133,6 +135,7 @@ export function createVillageProfile(
     builderBaseBuilders: clampedBh >= 6 ? 2 : 1,
     gearUpsCompleted: 0,
     goldPassDiscount: 0,
+    helpers: { ...DEFAULT_HELPERS },
     items: createEmptyItemsForTh(clampedTh),
     builderItems: createEmptyItemsForBh(clampedBh),
     updatedAt: new Date().toISOString(),
@@ -167,6 +170,27 @@ function isValidTheme(val: unknown): val is ThemeMode {
 
 function isValidLanguage(val: unknown): val is Language {
   return val === 'pt-BR' || val === 'en';
+}
+
+function sanitizeHelpers(raw: unknown): HelpersState {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { ...DEFAULT_HELPERS };
+  }
+  const h = raw as Partial<HelpersState>;
+  return {
+    builderApprentice:
+      typeof h.builderApprentice === 'number'
+        ? Math.max(0, Math.min(8, Math.floor(h.builderApprentice)))
+        : 0,
+    labAssistant:
+      typeof h.labAssistant === 'number'
+        ? Math.max(0, Math.min(12, Math.floor(h.labAssistant)))
+        : 0,
+    alchemist:
+      typeof h.alchemist === 'number'
+        ? Math.max(0, Math.min(7, Math.floor(h.alchemist)))
+        : 0,
+  };
 }
 
 function sanitizePreferences(raw: unknown): AppPreferences {
@@ -240,6 +264,11 @@ function sanitizeAppState(raw: unknown): AppStorageState | null {
       builderBaseBuilders,
       gearUpsCompleted,
       goldPassDiscount: discount,
+      exportTimestamp:
+        typeof v.exportTimestamp === 'number' && v.exportTimestamp > 0
+          ? Math.floor(v.exportTimestamp)
+          : undefined,
+      helpers: sanitizeHelpers(v.helpers),
       items,
       builderItems,
       updatedAt:

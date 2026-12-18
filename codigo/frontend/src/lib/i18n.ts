@@ -1,4 +1,11 @@
-import { Category, EntityDefinition, Language, VillageMode } from '../types/game';
+import {
+  Category,
+  EntityDefinition,
+  EquipmentHeroKey,
+  Language,
+  SortOption,
+  VillageMode,
+} from '../types/game';
 
 export interface Translations {
   appSubtitle: string;
@@ -45,11 +52,43 @@ export interface Translations {
   bobTaskHeroes45: (total: number) => string;
   bobBotoNote: string;
   remainingResourcesTitle: string;
+  buildingsResourcesLabel: string;
+  wallsResourcesLabel: string;
+  wallsResourceHint: string;
   goldLabel: string;
   elixirLabel: string;
   darkElixirLabel: string;
   builderGoldLabel: string;
   builderElixirLabel: string;
+  // Active Upgrades Panel
+  activeUpgradesTitle: string;
+  activeBuildersBadge: (busy: number, total: number) => string;
+  activeLabBadge: (busy: number) => string;
+  activePetsBadge: (busy: number) => string;
+  finishesAt: (dateStr: string) => string;
+  upgradeDoneLabel: string;
+  showPanelLabel: string;
+  hidePanelLabel: string;
+  // Village Helpers Bar
+  helpersTitle: string;
+  helperDailyBoost: (hours: number) => string;
+  helperAlchemistDesc: string;
+  helperLockedTh: (th: number) => string;
+  apprenticeActiveBadge: (hours: number) => string;
+  labAssistantActiveBadge: (hours: number, estDuration: string) => string;
+  // Hero Equipment & Ores
+  oreSummaryTitle: string;
+  oreOwnedOnlyLabel: string;
+  oreIncludeUnownedLabel: string;
+  shinyOreLabel: string;
+  glowyOreLabel: string;
+  starryOreLabel: string;
+  allHeroesFilter: string;
+  heroNames: Record<EquipmentHeroKey, string>;
+  notUnlockedLabel: string;
+  // Sort Options
+  sortLabel: string;
+  sortOptions: Record<SortOption, string>;
   unlocksLater: string;
   maxedCount: (maxed: number, total: number) => string;
   searchPlaceholder: string;
@@ -184,11 +223,53 @@ const PT_BR: Translations = {
   bobBotoNote:
     'Dica: Na Base do Construtor você pode usar até 3 construtores — Mestre (CC 1), O.T.T.O. (CC 6) e B.O.T.O. (desbloqueável com gemas).',
   remainingResourcesTitle: 'Recursos Restantes Estimados',
+  buildingsResourcesLabel: 'Construções e Melhorias',
+  wallsResourcesLabel: 'Muros (Ouro ou Elixir)',
+  wallsResourceHint: 'Sem tempo de construtor',
   goldLabel: 'Ouro',
   elixirLabel: 'Elixir',
   darkElixirLabel: 'Negro',
   builderGoldLabel: 'Ouro Constr.',
   builderElixirLabel: 'Elixir Constr.',
+  activeUpgradesTitle: 'Em Melhoria Agora',
+  activeBuildersBadge: (busy, total) => `Construtores: ${busy}/${total}`,
+  activeLabBadge: (busy) => `Lab: ${busy}/1`,
+  activePetsBadge: (busy) => `Pets: ${busy}/1`,
+  finishesAt: (dateStr) => `Termina ${dateStr}`,
+  upgradeDoneLabel: 'Pronto!',
+  showPanelLabel: 'Expandir',
+  hidePanelLabel: 'Recolher',
+  helpersTitle: 'Ajudantes da Vila',
+  helperDailyBoost: (hours) => `+${hours}h/dia`,
+  helperAlchemistDesc: 'Conversão diária de recursos',
+  helperLockedTh: (th) => `Libera no CV ${th}`,
+  apprenticeActiveBadge: (hours) => `+${hours}h/dia Aprendiz`,
+  labAssistantActiveBadge: (hours, est) =>
+    `Lab: ${est} (+${hours}h/dia Assistente)`,
+  oreSummaryTitle: 'Minérios Restantes (Ferreiro)',
+  oreOwnedOnlyLabel: 'Apenas desbloqueados',
+  oreIncludeUnownedLabel: 'Todos do CV',
+  shinyOreLabel: 'Brilhante',
+  glowyOreLabel: 'Brilhoso',
+  starryOreLabel: 'Estelar',
+  allHeroesFilter: 'Todos os Heróis',
+  heroNames: {
+    barbarian_king: 'Rei Bárbaro',
+    archer_queen: 'Rainha Arqueira',
+    minion_prince: 'Príncipe Servo',
+    grand_warden: 'Grande Guardião',
+    royal_champion: 'Campeã Real',
+    dragon_duke: 'Duque Dragão',
+  },
+  notUnlockedLabel: 'Não desbloqueado',
+  sortLabel: 'Ordenar:',
+  sortOptions: {
+    default: 'Padrão',
+    upgrading: 'Em melhoria primeiro',
+    fastest: 'Mais rápido',
+    cheapest: 'Mais barato',
+    closest_max: 'Mais próximo do máx.',
+  },
   unlocksLater: 'Desbloqueia depois',
   maxedCount: (maxed, total) => `${maxed}/${total} no máx`,
   searchPlaceholder: 'Buscar item...',
@@ -277,6 +358,9 @@ const PT_BR: Translations = {
     dark_spell: 'Feitiço Sombrio',
     siege: 'Máquina de Cerco',
     bb_troop: 'Tropa Constr.',
+    common_equipment: 'Comum',
+    epic_equipment: 'Épico',
+    legendary_equipment: 'Lendário',
   },
   categories: {
     defenses: 'Defesas',
@@ -286,6 +370,7 @@ const PT_BR: Translations = {
     heroes: 'Heróis',
     laboratory: 'Laboratório',
     pets: 'Pets',
+    equipment: 'Equipamentos',
     walls: 'Muros',
     bb_defenses: 'Defesas',
     bb_resources: 'Recursos',
@@ -361,11 +446,53 @@ const EN: Translations = {
   bobBotoNote:
     'Tip: Builder Base supports up to 3 builders — Master Builder (BH 1), O.T.T.O (BH 6), and B.O.T.O (unlockable via gems).',
   remainingResourcesTitle: 'Estimated Remaining Resources',
+  buildingsResourcesLabel: 'Buildings & Upgrades',
+  wallsResourcesLabel: 'Walls (Gold or Elixir)',
+  wallsResourceHint: 'No builder time',
   goldLabel: 'Gold',
   elixirLabel: 'Elixir',
   darkElixirLabel: 'Dark',
   builderGoldLabel: 'Builder Gold',
   builderElixirLabel: 'Builder Elixir',
+  activeUpgradesTitle: 'Upgrading Now',
+  activeBuildersBadge: (busy, total) => `Builders: ${busy}/${total}`,
+  activeLabBadge: (busy) => `Lab: ${busy}/1`,
+  activePetsBadge: (busy) => `Pets: ${busy}/1`,
+  finishesAt: (dateStr) => `Finishes ${dateStr}`,
+  upgradeDoneLabel: 'Done!',
+  showPanelLabel: 'Expand',
+  hidePanelLabel: 'Collapse',
+  helpersTitle: 'Village Helpers',
+  helperDailyBoost: (hours) => `+${hours}h/day`,
+  helperAlchemistDesc: 'Daily resource conversion',
+  helperLockedTh: (th) => `Unlocks at TH ${th}`,
+  apprenticeActiveBadge: (hours) => `+${hours}h/day Apprentice`,
+  labAssistantActiveBadge: (hours, est) =>
+    `Lab: ${est} (+${hours}h/day Assistant)`,
+  oreSummaryTitle: 'Remaining Ores (Blacksmith)',
+  oreOwnedOnlyLabel: 'Unlocked only',
+  oreIncludeUnownedLabel: 'All for TH',
+  shinyOreLabel: 'Shiny',
+  glowyOreLabel: 'Glowy',
+  starryOreLabel: 'Starry',
+  allHeroesFilter: 'All Heroes',
+  heroNames: {
+    barbarian_king: 'Barbarian King',
+    archer_queen: 'Archer Queen',
+    minion_prince: 'Minion Prince',
+    grand_warden: 'Grand Warden',
+    royal_champion: 'Royal Champion',
+    dragon_duke: 'Dragon Duke',
+  },
+  notUnlockedLabel: 'Not unlocked',
+  sortLabel: 'Sort:',
+  sortOptions: {
+    default: 'Default',
+    upgrading: 'Upgrading first',
+    fastest: 'Fastest upgrade',
+    cheapest: 'Cheapest upgrade',
+    closest_max: 'Closest to max',
+  },
   unlocksLater: 'Unlocks later',
   maxedCount: (maxed, total) => `${maxed}/${total} maxed`,
   searchPlaceholder: 'Search item...',
@@ -454,6 +581,9 @@ const EN: Translations = {
     dark_spell: 'Dark Spell',
     siege: 'Siege Machine',
     bb_troop: 'Builder Base Troop',
+    common_equipment: 'Common',
+    epic_equipment: 'Epic',
+    legendary_equipment: 'Legendary',
   },
   categories: {
     defenses: 'Defenses',
@@ -463,6 +593,7 @@ const EN: Translations = {
     heroes: 'Heroes',
     laboratory: 'Laboratory',
     pets: 'Pets',
+    equipment: 'Equipment',
     walls: 'Walls',
     bb_defenses: 'Defenses',
     bb_resources: 'Resources',

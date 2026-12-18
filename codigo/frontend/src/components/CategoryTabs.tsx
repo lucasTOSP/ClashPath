@@ -1,10 +1,11 @@
-import { Filter, Lock, Pencil, Search } from 'lucide-react';
+import { ArrowUpDown, Filter, Lock, Pencil, Search } from 'lucide-react';
 import { CATEGORY_META } from '../data/catalog';
 import { formatPercent } from '../lib/formatters';
 import { TRANSLATIONS } from '../lib/i18n';
 import {
   Category,
   Language,
+  SortOption,
   VillageProgressSummary,
 } from '../types/game';
 
@@ -13,6 +14,8 @@ interface CategoryTabsProps {
   summary: VillageProgressSummary;
   searchQuery: string;
   onSearchChange: (q: string) => void;
+  sortBy: SortOption;
+  onSortChange: (sort: SortOption) => void;
   onlyPending: boolean;
   onToggleOnlyPending: () => void;
   manualEditEnabled: boolean;
@@ -20,16 +23,26 @@ interface CategoryTabsProps {
   language: Language;
 }
 
+const SORT_OPTIONS: SortOption[] = [
+  'default',
+  'upgrading',
+  'fastest',
+  'cheapest',
+  'closest_max',
+];
+
 /**
  * Clean toolbar for the currently selected category (selected via the top overview cards),
- * providing Search, Pending-Only filter, and Manual Edit lock/unlock toggle without
- * duplicating the category tabs.
+ * providing Search, Smart Sorting, Pending-Only filter, and Manual Edit lock/unlock toggle
+ * without duplicating the category tabs.
  */
 export function CategoryTabs({
   activeCategory,
   summary,
   searchQuery,
   onSearchChange,
+  sortBy,
+  onSortChange,
   onlyPending,
   onToggleOnlyPending,
   manualEditEnabled,
@@ -59,9 +72,9 @@ export function CategoryTabs({
         )}
       </div>
 
-      {/* Filters & Manual Edit Toggle */}
+      {/* Filters, Sort & Manual Edit Toggle */}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="relative flex-1 sm:w-56 sm:flex-none">
+        <div className="relative flex-1 sm:w-48 sm:flex-none">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
           <input
             type="text"
@@ -71,6 +84,26 @@ export function CategoryTabs({
             className="w-full rounded-lg border border-slate-300 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 py-1.5 pr-3 pl-8 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-amber-500/60 focus:outline-none"
           />
         </div>
+
+        <label className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-2.5 py-1.5 text-xs text-slate-600 dark:text-slate-400">
+          <ArrowUpDown className="h-3.5 w-3.5 shrink-0" />
+          <span className="sr-only">{t.sortLabel}</span>
+          <select
+            value={sortBy}
+            onChange={(e) => onSortChange(e.target.value as SortOption)}
+            className="bg-transparent text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer"
+          >
+            {SORT_OPTIONS.map((opt) => (
+              <option
+                key={opt}
+                value={opt}
+                className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
+              >
+                {t.sortOptions[opt]}
+              </option>
+            ))}
+          </select>
+        </label>
 
         <button
           type="button"
