@@ -1,0 +1,27 @@
+{
+  "name": "Clash Tracker — Clash of Clans Progress",
+  "short_name": "Clash Tracker",
+  "description": "Acompanhe o progresso da sua Vila Principal (CV 1–19) e Base do Construtor (CC 1–10) com importação do JSON oficial do Clash of Clans.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "64x64",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
