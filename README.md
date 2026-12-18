@@ -1,2 +1,72 @@
-# clash-of-clans-tracker
-Tracker progress with the clash of clans api
+# Clash of Clans Tracker
+
+Aplicação web **100% client-side** (sem backend e sem necessidade de chave de API) para acompanhar a progressão de vilas no **Clash of Clans** no estilo do Clash Ninja, com importação do JSON oficial exportado pelo jogo, cálculo de porcentagem de conclusão, recursos e tempo restante, além de suporte aos sprites por nível do Supercell Fan Kit.
+
+---
+
+## Estrutura do Projeto
+
+```text
+clash-of-clans-tracker/
+├── codigo/
+│   └── frontend/           # Aplicação web em React + Vite + TypeScript + Tailwind CSS
+│       ├── public/assets/  # Sprites opcionais do Supercell Fan Kit (README_ASSETS.md)
+│       └── src/            # Interface, catálogo, parser JSON, cálculos e testes
+├── .gitignore              # Regras de arquivos ignorados pelo Git
+├── LICENSE                 # Licença do projeto
+└── README.md               # Documentação principal
+```
+
+---
+
+## Como Executar Localmente
+
+Pré-requisito: **Node.js 20+** instalado.
+
+```bash
+cd codigo/frontend
+npm install
+npm run dev
+```
+
+Abra o endereço exibido no terminal (normalmente `http://localhost:5173`).
+
+### Rodar Testes e Build de Produção
+
+```bash
+cd codigo/frontend
+npm test
+npm run build
+```
+
+---
+
+## Como Importar Sua Vila pelo Jogo
+
+1. Abra o **Clash of Clans** no celular/tablet.
+2. Vá em **Configurações** (engrenagem) → **Mais Configurações**.
+3. Role até **Exportar dados** e toque em **Copiar**.
+4. No Clash Tracker, clique em **Importar JSON do Jogo** e cole o conteúdo (ou clique em **Testar com Vila CV 11** para testar imediatamente).
+
+Todos os dados são salvos automaticamente no `localStorage` do navegador, com suporte a múltiplas vilas e **Backup / Restauração em `.json`**.
+
+---
+
+## Imagens das Construções (Supercell Fan Kit)
+
+O aplicativo já funciona com ícones estilizados em fallback. Para exibir os sprites reais de cada nível baixados em [fankit.supercell.com](https://fankit.supercell.com/), siga o mapa de pastas em `codigo/frontend/public/assets/README_ASSETS.md`.
+
+---
+
+## Roadmap
+
+- [x] **MVP Client-Side:** Dashboard, múltiplas vilas no `localStorage`, parser do JSON oficial do jogo, vila de exemplo, edição manual (`-`, `+`, `Máx` e lote para Muros), Bilhete Dourado (`0%` a `20%`), backup JSON, fallback de sprites e testes unitários.
+- [ ] **Catálogo Completo (CV 1–19):** Defesas fundidas, Giga Bomba, Salão de Heróis, todos os 6 Heróis, Laboratório (Tropas, Feitiços e Máquinas de Cerco) e Pets.
+- [ ] **Sprites por Nível & Fan Kit:** Foto mudando por instância e no Centro de Vila + organizador de imagens do Fan Kit.
+- [ ] **Base do Construtor (CC 1–10) & Planejador:** Construções, Laboratório Estelar, Heróis da Base do Construtor e linha do tempo de construtores/laboratório.
+
+---
+
+## Aviso Legal (Supercell Fan Content Policy)
+
+Este material não é oficial e não é endossado pela Supercell. Para mais informações, consulte a [Política de Conteúdo de Fãs da Supercell](https://supercell.com/en/fan-content-policy/pt/).

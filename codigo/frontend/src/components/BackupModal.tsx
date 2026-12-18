@@ -1,0 +1,138 @@
+import { ChangeEvent, useState } from 'react';
+import {
+  AlertCircle,
+  CheckCircle2,
+  Download,
+  Upload,
+  X,
+} from 'lucide-react';
+import { exportBackupJson, parseBackupJson } from '../lib/storage';
+import { AppStorageState } from '../types/game';
+
+interface BackupModalProps {
+  isOpen: boolean;
+  appState: AppStorageState;
+  onClose: () => void;
+  onRestoreBackup: (newState: AppStorageState) => void;
+}
+
+export function BackupModal({
+  isOpen,
+  appState,
+  onClose,
+  onRestoreBackup,
+}: BackupModalProps) {
+  const [error, setError] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+
+  if (!isOpen) return null;
+
+  const handleDownloadBackup = () => {
+    const json = exportBackupJson(appState);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `clash-tracker-backup-${dateStamp}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setError(null);
+    setSuccessMsg('Backup baixado com sucesso!');
+  };
+
+  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const text = String(reader.result ?? '');
+        const restored = parseBackupJson(text);
+        onRestoreBackup(restored);
+        setError(null);
+        setSuccessMsg(
+          `Backup restaurado com ${restored.villages.length} vila(s)!`
+        );
+      } catch (err) {
+        setSuccessMsg(null);
+        setError(
+          err instanceof Error ? err.message : 'Erro ao restaurar backup.'
+        );
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl">
+        <div className="flex items-center justify-between border-b border-slate-800 px-5 py-4">
+          <h2 className="text-base font-bold text-white">
+            Backup e Restauração (localStorage)
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white cursor-pointer"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <div className="space-y-4 p-5">
+          <p className="text-xs leading-relaxed text-slate-400">
+            Seus dados ficam salvos localmente no navegador ({appState.villages.length}{' '}
+            vila{appState.villages.length > 1 ? 's' : ''}). Exporte um arquivo{' '}
+            <code className="rounded bg-slate-800 px-1 py-0.5 text-slate-200">
+              .json
+            </code>{' '}
+            para guardar com segurança ou transferir para outro dispositivo.
+          </p>
+
+          <div className="grid grid-cols-1 gap-3">
+            <button
+              type="button"
+              onClick={handleDownloadBackup}
+              className="flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:brightness-110 cursor-pointer"
+            >
+              <Download className="h-4 w-4" />
+              Exportar Backup (.json)
+            </button>
+
+            <label className="flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 cursor-pointer">
+              <Upload className="h-4 w-4 text-slate-400" />
+              Restaurar Backup (.json)
+              <input
+                type="file"
+                accept="application/json,.json"
+                onChange={handleFileChange}
+                className="hidden"
+              />
+            </label>
+          </div>
+
+          {error && (
+            <div className="flex items-start gap-2 rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-xs text-red-200">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          {successMsg && (
+            <div className="flex items-start gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs text-emerald-200">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+              <span>{successMsg}</span>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
