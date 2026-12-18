@@ -1,5 +1,5 @@
 import { BuilderCategory, EntityDefinition } from '../types/game';
-import { getOfficialLevels } from './catalogHelpers';
+import { countsByHall, getOfficialLevels } from './catalogHelpers';
 
 export const BUILDER_HALL_ID = 1000034;
 export const BOB_CONTROL_ID = 1000065;
@@ -17,16 +17,7 @@ export const BUILDER_CATEGORIES_ORDER: BuilderCategory[] = [
 ];
 
 function countsByBh(milestones: Array<[number, number]>): Record<number, number> {
-  const result: Record<number, number> = {};
-  let current = 0;
-  const map = new Map(milestones);
-  for (let bh = MIN_BH; bh <= MAX_BH; bh++) {
-    if (map.has(bh)) {
-      current = map.get(bh)!;
-    }
-    result[bh] = current;
-  }
-  return result;
+  return countsByHall(milestones, MIN_BH, MAX_BH);
 }
 
 /**

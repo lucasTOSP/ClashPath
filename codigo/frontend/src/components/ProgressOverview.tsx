@@ -36,7 +36,7 @@ export function ProgressOverview({
   const hallLabel = isBuilder ? t.bhShort : t.thShort;
   const effectiveApprentice = isBuilder ? 0 : builderApprenticeLevel;
   const estimatedParallel = estimateEffectiveBuilderTimeSeconds(
-    summary.remainingTimeSeconds,
+    summary.builderTimeSeconds,
     builderCount,
     effectiveApprentice
   );
@@ -116,14 +116,14 @@ export function ProgressOverview({
 
           <div className="mt-2.5 flex items-baseline gap-2">
             <span className="text-2xl font-extrabold text-slate-900 dark:text-white">
-              {summary.remainingTimeSeconds > 0
+              {summary.builderTimeSeconds > 0
                 ? formatDuration(estimatedParallel, language)
                 : t.completedLabel}
             </span>
           </div>
 
           <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-            {summary.remainingTimeSeconds > 0
+            {summary.builderTimeSeconds > 0
               ? t.basedOnBuilders(builderCount, villageMode)
               : t.allMaxedForHall(hallLabel)}
           </p>

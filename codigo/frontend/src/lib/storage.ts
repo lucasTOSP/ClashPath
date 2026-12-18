@@ -25,7 +25,7 @@ import {
 } from '../types/game';
 
 export const STORAGE_KEY = 'clash_tracker_state_v1';
-export const STORAGE_VERSION = 1;
+const STORAGE_VERSION = 1;
 
 export const DEFAULT_PREFERENCES: AppPreferences = {
   theme: 'dark',
@@ -51,7 +51,7 @@ function generateId(): string {
   return `village_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
 }
 
-export function createEmptyItemsForTh(
+function createEmptyItemsForTh(
   townHallLevel: number
 ): Record<number, VillageItemState> {
   const items: Record<number, VillageItemState> = {};
@@ -68,7 +68,7 @@ export function createEmptyItemsForTh(
   return items;
 }
 
-export function createEmptyItemsForBh(
+function createEmptyItemsForBh(
   builderHallLevel: number
 ): Record<number, VillageItemState> {
   const items: Record<number, VillageItemState> = {};

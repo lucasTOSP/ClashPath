@@ -16,21 +16,33 @@ const OFFICIAL_DATA = rawOfficialData as unknown as Record<
 >;
 
 /**
+ * Expands concise [hallLevel, count] milestones into a full Record<number, number>
+ * across [minHall..maxHall].
+ */
+export function countsByHall(
+  milestones: Array<[number, number]>,
+  minHall: number,
+  maxHall: number
+): Record<number, number> {
+  const result: Record<number, number> = {};
+  let current = 0;
+  const map = new Map(milestones);
+  for (let level = minHall; level <= maxHall; level++) {
+    if (map.has(level)) {
+      current = map.get(level)!;
+    }
+    result[level] = current;
+  }
+  return result;
+}
+
+/**
  * Expands concise [th, count] milestones into a full Record<number, number> for TH1..TH19.
  */
 export function countsByTh(
   milestones: Array<[number, number]>
 ): Record<number, number> {
-  const result: Record<number, number> = {};
-  let current = 0;
-  const map = new Map(milestones);
-  for (let th = MIN_TH; th <= MAX_TH; th++) {
-    if (map.has(th)) {
-      current = map.get(th)!;
-    }
-    result[th] = current;
-  }
-  return result;
+  return countsByHall(milestones, MIN_TH, MAX_TH);
 }
 
 /**

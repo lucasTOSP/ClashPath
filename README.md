@@ -77,7 +77,7 @@ The repository is structured for direct hosting on **Vercel**, keeping maintenan
 1. Open **Clash of Clans** on your phone or tablet.
 2. Go to **Settings** (gear icon) → **More Settings**.
 3. Scroll down to **Data Export** and tap **Copy**.
-4. In Clash Tracker, click **Importar JSON do Jogo** and paste the content (or click **Testar com Vila CV 11** to try it immediately).
+4. In Clash Tracker, click **Import Game JSON** and paste the content (or click **Try Sample (TH 11 / BH 7)** to try it immediately).
 
 All data is saved automatically in your browser's `localStorage`, with multi-village support and **`.json` Backup / Restore**.
 
@@ -96,10 +96,12 @@ node scripts/organizeFanKitAssets.mjs "C:\path\to\fankit"
 
 ## Roadmap
 
-- [x] **Client-Side MVP:** Dashboard, multi-village `localStorage`, official game JSON parser, sample village, manual editing (`-`, `+`, `Max`, and batch Wall controls), Gold Pass discount (`0%`–`20%`), JSON backup, sprite fallback, and unit tests.
-- [ ] **Full Catalog (TH 1–19):** Merged defenses, Giga Bomb, Hero Hall, all 6 Heroes, Laboratory (Troops, Spells, and Siege Machines), and Pets.
-- [ ] **Per-Level Sprites & Fan Kit:** Level-reactive image per instance and Town Hall + Fan Kit image organizer.
-- [ ] **Builder Base (BH 1–10) & Planner:** Builder Base buildings, Star Laboratory, Builder Base Heroes, and builder/lab timeline planner.
+- [x] **Client-Side MVP:** Dashboard, multi-village `localStorage`, official game JSON parser, sample village, manual edit lock toggle (`-`, `+`, `Max`, batch Wall controls), Gold Pass discount (`0%`–`20%`), JSON backup, light/dark theme, EN/PT-BR switcher, and unit tests.
+- [x] **Full Catalog (TH 1–19) & Official Costs:** Merged defenses, Giga Bomb, Hero Hall, all 6 Heroes, Laboratory (Troops, Spells, Siege Machines), 12 Pets, and official upgrade costs/times synced via `scripts/syncOfficialData.mjs`.
+- [x] **Builder Base (BH 1–10) & 6th Builder (B.O.B):** All Builder Base buildings, Star Laboratory, Heroes, 1–3 builder counts, and automatic B.O.B unlock progress tracking.
+- [x] **Hero Equipment, Live Timers, Helpers & Sorting:** All 44 Hero Equipment (Common, Epic, and Legendary Blizzard Axe) with Ore tracking, live upgrade countdowns, Village Helpers time boosts, separate Wall cost summary, and smart sorting.
+- [x] **Per-Level Sprites & Fan Kit Organizer:** Automatic per-level sprite resolution with fallback + `scripts/organizeFanKitAssets.mjs`.
+- [ ] **Future Ideas:** Installable mobile PWA (`manifest.json`), Crafted Defenses / Squad Barracks tracking, and visual Builder/Lab Gantt timeline planner.
 
 ---
 

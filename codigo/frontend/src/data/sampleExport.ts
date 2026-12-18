@@ -197,3 +197,14 @@ export const SAMPLE_TH11_EXPORT: OfficialGameExport = {
 };
 
 export const SAMPLE_TH11_EXPORT_JSON = JSON.stringify(SAMPLE_TH11_EXPORT, null, 2);
+
+/**
+ * Returns a copy of the sample TH11/BH7 export stamped with the current Unix timestamp
+ * so active upgrade timers immediately count down live.
+ */
+export function createFreshSampleExport(): OfficialGameExport {
+  return {
+    ...SAMPLE_TH11_EXPORT,
+    timestamp: Math.floor(Date.now() / 1000),
+  };
+}

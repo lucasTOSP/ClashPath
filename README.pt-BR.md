@@ -96,10 +96,12 @@ node scripts/organizeFanKitAssets.mjs "C:\caminho\para\fankit"
 
 ## Roadmap
 
-- [x] **MVP Client-Side:** Dashboard, múltiplas vilas no `localStorage`, parser do JSON oficial do jogo, vila de exemplo, edição manual (`-`, `+`, `Máx` e lote para Muros), Bilhete Dourado (`0%` a `20%`), backup JSON, fallback de sprites e testes unitários.
-- [ ] **Catálogo Completo (CV 1–19):** Defesas fundidas, Giga Bomba, Salão de Heróis, todos os 6 Heróis, Laboratório (Tropas, Feitiços e Máquinas de Cerco) e Pets.
-- [ ] **Sprites por Nível & Fan Kit:** Foto mudando por instância e no Centro de Vila + organizador de imagens do Fan Kit.
-- [ ] **Base do Construtor (CC 1–10) & Planejador:** Construções, Laboratório Estelar, Heróis da Base do Construtor e linha do tempo de construtores/laboratório.
+- [x] **MVP Client-Side:** Dashboard, múltiplas vilas no `localStorage`, parser do JSON oficial do jogo, vila de exemplo, trava de edição manual (`-`, `+`, `Máx` e lote para Muros), Bilhete Dourado (`0%` a `20%`), backup JSON, tema claro/noturno, alternador PT-BR/EN e testes unitários.
+- [x] **Catálogo Completo (CV 1–19) e Preços Oficiais:** Defesas fundidas, Giga Bomba, Salão de Heróis, todos os 6 Heróis, Laboratório (Tropas, Feitiços e Máquinas de Cerco), 12 Pets e custos/tempos oficiais sincronizados via `scripts/syncOfficialData.mjs`.
+- [x] **Base do Construtor (CC 1–10) e 6º Construtor (B.O.B.):** Todas as construções, Laboratório Estelar, Heróis da Base do Construtor, 1–3 construtores e rastreamento automático do B.O.B.
+- [x] **Equipamentos, Timers ao Vivo, Ajudantes e Ordenação:** Todos os 44 Equipamentos de Heróis (Comuns, Épicos e Lendário Machado Nevado) com cálculo de Minérios, contagem regressiva ao vivo, Ajudantes da Vila no tempo restante, custo de Muros separado e ordenação inteligente.
+- [x] **Sprites por Nível e Organizador Fan Kit:** Resolução automática de sprites por nível com fallback + `scripts/organizeFanKitAssets.mjs`.
+- [ ] **Próximas Ideias:** PWA instalável no celular (`manifest.json`), suporte a Defesas Artesanais / Quartel de Esquadrão e linha do tempo visual (Gantt) de construtores/laboratório.
 
 ---
 

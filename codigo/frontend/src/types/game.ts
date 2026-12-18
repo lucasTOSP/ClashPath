@@ -172,7 +172,7 @@ export interface AppStorageState {
   preferences?: AppPreferences;
 }
 
-export interface ResourceCostMap {
+interface ResourceCostMap {
   gold: number;
   elixir: number;
   dark_elixir: number;
@@ -185,7 +185,6 @@ export interface CategoryProgress {
   percent: number;
   remainingTimeSeconds: number;
   remainingCost: ResourceCostMap;
-  remainingOre: OreCost;
   maxedInstances: number;
   totalInstances: number;
 }

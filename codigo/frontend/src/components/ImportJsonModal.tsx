@@ -7,7 +7,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { SAMPLE_TH11_EXPORT } from '../data/sampleExport';
+import { createFreshSampleExport } from '../data/sampleExport';
 import { TRANSLATIONS } from '../lib/i18n';
 import { JsonImportError, parseOfficialGameExport } from '../lib/jsonImportParser';
 import { Language, ParsedImportResult } from '../types/game';
@@ -53,11 +53,7 @@ export function ImportJsonModal({
   if (!isOpen) return null;
 
   const handleLoadSample = () => {
-    const freshSample = {
-      ...SAMPLE_TH11_EXPORT,
-      timestamp: Math.floor(Date.now() / 1000),
-    };
-    setRawJson(JSON.stringify(freshSample, null, 2));
+    setRawJson(JSON.stringify(createFreshSampleExport(), null, 2));
     if (!newVillageName) {
       setNewVillageName(
         language === 'en' ? 'Sample TH 11 Village' : 'Vila Exemplo CV 11'

@@ -23,7 +23,7 @@ import {
   getMaxLevelForTh,
 } from './data/catalog';
 import { DEFAULT_HELPERS, HelperKey } from './data/helpersCatalog';
-import { SAMPLE_TH11_EXPORT } from './data/sampleExport';
+import { createFreshSampleExport } from './data/sampleExport';
 import { TRANSLATIONS } from './lib/i18n';
 import { parseOfficialGameExport } from './lib/jsonImportParser';
 import {
@@ -357,11 +357,7 @@ export default function App() {
   };
 
   const handleQuickLoadSample = () => {
-    const freshSample = {
-      ...SAMPLE_TH11_EXPORT,
-      timestamp: Math.floor(Date.now() / 1000),
-    };
-    const parsed = parseOfficialGameExport(freshSample, language);
+    const parsed = parseOfficialGameExport(createFreshSampleExport(), language);
     handleApplyImportToCurrent(parsed);
   };
 

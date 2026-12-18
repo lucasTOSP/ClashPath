@@ -25,7 +25,7 @@ import {
   VillageProgressSummary,
 } from '../types/game';
 
-export interface NextUpgradeInfo {
+interface NextUpgradeInfo {
   nextLevel: number;
   cost: number;
   resource: ResourceType;
@@ -197,7 +197,6 @@ function calculateProgressForSet(
       percent: 100,
       remainingTimeSeconds: 0,
       remainingCost: { gold: 0, elixir: 0, dark_elixir: 0 },
-      remainingOre: { shiny: 0, glowy: 0, starry: 0 },
       maxedInstances: 0,
       totalInstances: 0,
     };
@@ -229,9 +228,6 @@ function calculateProgressForSet(
     catStats.remainingCost.gold += stats.remainingCost.gold;
     catStats.remainingCost.elixir += stats.remainingCost.elixir;
     catStats.remainingCost.dark_elixir += stats.remainingCost.dark_elixir;
-    catStats.remainingOre.shiny += stats.remainingOre.shiny;
-    catStats.remainingOre.glowy += stats.remainingOre.glowy;
-    catStats.remainingOre.starry += stats.remainingOre.starry;
     catStats.maxedInstances += stats.maxedInstances;
     catStats.totalInstances += stats.totalInstances;
 

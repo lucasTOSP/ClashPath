@@ -7,7 +7,7 @@ import {
   VillageMode,
 } from '../types/game';
 
-export interface Translations {
+interface Translations {
   appSubtitle: string;
   homeVillageTab: string;
   builderBaseTab: string;
@@ -51,7 +51,6 @@ export interface Translations {
   bobTaskDefense9: (maxLvl: number) => string;
   bobTaskHeroes45: (total: number) => string;
   bobBotoNote: string;
-  remainingResourcesTitle: string;
   buildingsResourcesLabel: string;
   wallsResourcesLabel: string;
   wallsResourceHint: string;
@@ -118,7 +117,6 @@ export interface Translations {
   setMaxLevelTitle: (maxLvl: number) => string;
   maxShort: string;
   reduceOneWallTitle: string;
-  instantLabel: string;
   // Import Modal
   importModalTitle: string;
   importModalSubtitle: string;
@@ -222,7 +220,6 @@ const PT_BR: Translations = {
   bobTaskHeroes45: (total) => `Heróis somando 45 níveis (${total}/45)`,
   bobBotoNote:
     'Dica: Na Base do Construtor você pode usar até 3 construtores — Mestre (CC 1), O.T.T.O. (CC 6) e B.O.T.O. (desbloqueável com gemas).',
-  remainingResourcesTitle: 'Recursos Restantes Estimados',
   buildingsResourcesLabel: 'Construções e Melhorias',
   wallsResourcesLabel: 'Muros (Ouro ou Elixir)',
   wallsResourceHint: 'Sem tempo de construtor',
@@ -306,7 +303,6 @@ const PT_BR: Translations = {
   setMaxLevelTitle: (maxLvl) => `Definir para o nível máximo (${maxLvl})`,
   maxShort: 'Máx',
   reduceOneWallTitle: 'Reduzir 1 muro deste nível',
-  instantLabel: 'Instantâneo',
   importModalTitle: 'Importar JSON Oficial do Jogo',
   importModalSubtitle:
     'Atualiza Vila Principal e Base do Construtor automaticamente em segundos',
@@ -445,7 +441,6 @@ const EN: Translations = {
   bobTaskHeroes45: (total) => `Combined Hero Levels 45+ (${total}/45)`,
   bobBotoNote:
     'Tip: Builder Base supports up to 3 builders — Master Builder (BH 1), O.T.T.O (BH 6), and B.O.T.O (unlockable via gems).',
-  remainingResourcesTitle: 'Estimated Remaining Resources',
   buildingsResourcesLabel: 'Buildings & Upgrades',
   wallsResourcesLabel: 'Walls (Gold or Elixir)',
   wallsResourceHint: 'No builder time',
@@ -529,7 +524,6 @@ const EN: Translations = {
   setMaxLevelTitle: (maxLvl) => `Set to max level (${maxLvl})`,
   maxShort: 'Max',
   reduceOneWallTitle: 'Decrease 1 wall of this level',
-  instantLabel: 'Instant',
   importModalTitle: 'Import Official Game JSON',
   importModalSubtitle:
     'Updates both Home Village and Builder Base automatically in seconds',
