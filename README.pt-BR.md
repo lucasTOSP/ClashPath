@@ -46,6 +46,15 @@ npm test
 npm run build
 ```
 
+### Atualizar Preços e Tempos Oficiais do Jogo
+
+Sempre que a Supercell reduzir preços ou tempos de melhoria em uma atualização futura, execute o comando abaixo para sincronizar automaticamente todos os valores oficiais no arquivo `src/data/officialGameData.json`:
+
+```bash
+cd codigo/frontend
+npm run sync:data
+```
+
 ---
 
 ## Como Importar Sua Vila pelo Jogo

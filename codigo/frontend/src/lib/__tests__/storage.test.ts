@@ -109,13 +109,13 @@ describe('storage', () => {
   it('preserves Builder Base levels non-destructively when switching BH levels', () => {
     const village = createVillageProfile('Teste BH', 11, 10);
     village.builderItems[1000044] = { entityId: 1000044, levels: [10, 10, 9] };
-    village.builderItems[1000079] = { entityId: 1000079, levels: [5] }; // BH10 X-Bow
+    village.builderItems[1000081] = { entityId: 1000081, levels: [5] }; // BH10 X-Bow
 
     const downToBh4 = resizeVillageForBh(village, 4);
     expect(downToBh4.builderHallLevel).toBe(4);
     const backToBh10 = resizeVillageForBh(downToBh4, 10);
     expect(backToBh10.builderHallLevel).toBe(10);
     expect(backToBh10.builderItems[1000044].levels).toEqual([10, 10, 9]);
-    expect(backToBh10.builderItems[1000079].levels).toEqual([5]);
+    expect(backToBh10.builderItems[1000081].levels).toEqual([5]);
   });
 });

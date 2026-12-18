@@ -1,4 +1,5 @@
 import {
+  BOB_CONTROL_ID,
   BUILDER_CATALOG,
   BUILDER_CATEGORIES_ORDER,
   getMaxCountForBh,
@@ -275,8 +276,8 @@ export function calculateBobProgress(village: VillageProfile): BobProgressSummar
   const defenseReady = maxDefenseLevel >= 9;
   const heroesReady = combinedHeroLevels >= 45;
 
-  // Also honor B.O.B Control building explicitly maxed to level 5
-  const bobControlMaxed = (bbItems[1000080]?.levels?.[0] ?? 0) >= 5;
+  // Also honor B.O.B Control building explicitly maxed to level 5 (ID 1000065)
+  const bobControlMaxed = (bbItems[BOB_CONTROL_ID]?.levels?.[0] ?? 0) >= 5;
 
   const tasks = [gearUpsReady, troopReady, defenseReady, heroesReady];
   const completedTasks = bobControlMaxed

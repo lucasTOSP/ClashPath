@@ -242,12 +242,12 @@ export function parseOfficialGameExport(
   );
 
   // 4. Auto-detect Home Village Gear-Ups (gear_up: 1 / true on Cannon, Archer Tower, Mortar,
-  // or Multi-Gear Tower ID 1000090 which proves Cannon + Archer Tower gear-ups were completed)
+  // or Multi-Gear Tower ID 1000079 which proves Cannon + Archer Tower gear-ups were completed)
   const homeBuildings = Array.isArray(data.buildings) ? data.buildings : [];
   const isGearedUp = (entry: OfficialExportEntry | undefined) =>
     entry?.gear_up === 1 || entry?.gear_up === true;
 
-  const hasMultiGearTower = homeBuildings.some((b) => b?.data === 1000090);
+  const hasMultiGearTower = homeBuildings.some((b) => b?.data === 1000079);
   const hasCannonGearUp =
     hasMultiGearTower ||
     homeBuildings.some((b) => b?.data === 1000008 && isGearedUp(b));

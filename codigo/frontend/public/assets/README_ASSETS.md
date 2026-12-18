@@ -23,7 +23,7 @@ Para cada item e nível, o frontend tenta carregar automaticamente:
 - `public/assets/defenses/mortar/` — Morteiro (`Mortar`)
 - `public/assets/defenses/air_defense/` — Defesa Aérea (`Air Defense`)
 - `public/assets/defenses/wizard_tower/` — Torre do Mago (`Wizard Tower`)
-- `public/assets/defenses/air_sweeper/` — Dispensador Aéreo (`Air Sweeper`)
+- `public/assets/defenses/air_sweeper/` — Dispersor Aéreo (`Air Sweeper`)
 - `public/assets/defenses/hidden_tesla/` — Tesla Oculta (`Hidden Tesla`)
 - `public/assets/defenses/bomb_tower/` — Torre de Bombas (`Bomb Tower`)
 - `public/assets/defenses/x_bow/` — X-Besta (`X-Bow`)
@@ -61,7 +61,7 @@ Para cada item e nível, o frontend tenta carregar automaticamente:
 - `public/assets/army/hero_hall/` — Salão de Heróis
 - `public/assets/army/blacksmith/` — Ferreiro
 - `public/assets/army/workshop/` — Oficina
-- `public/assets/army/pet_house/` — Casa dos Pets
+- `public/assets/army/pet_house/` — Casa de Animais
 
 ### Armadilhas (`traps`)
 - `public/assets/traps/bomb/` — Bomba

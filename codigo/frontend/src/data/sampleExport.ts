@@ -125,55 +125,55 @@ export const SAMPLE_TH11_EXPORT: OfficialGameExport = {
     { data: 26000017, lvl: 3 },
     { data: 26000028, lvl: 4 },
   ],
-  // Builder Base (BH 7)
+  // Builder Base (BH 7 — official CoC data IDs)
   buildings2: [
-    { data: 1000034, lvl: 7 },
-    { data: 1000044, lvl: 7, cnt: 2 },
+    { data: 1000034, lvl: 7 }, // Builder Hall
+    { data: 1000044, lvl: 7, cnt: 2 }, // Cannon
     { data: 1000044, lvl: 6, cnt: 1 },
-    { data: 1000048, lvl: 7, cnt: 2 },
+    { data: 1000048, lvl: 7, cnt: 2 }, // Archer Tower
     { data: 1000048, lvl: 6, cnt: 1 },
-    { data: 1000041, lvl: 6, cnt: 2 },
-    { data: 1000043, lvl: 6, cnt: 3 },
-    { data: 1000051, lvl: 6, cnt: 4 },
-    { data: 1000050, lvl: 7, cnt: 1 },
-    { data: 1000050, lvl: 6, cnt: 1, timer: 64800 },
-    { data: 1000049, lvl: 6, cnt: 1 },
-    { data: 1000052, lvl: 6, cnt: 1 },
-    { data: 1000045, lvl: 7, cnt: 1 },
-    { data: 1000053, lvl: 6, cnt: 1 },
-    { data: 1000054, lvl: 5, cnt: 1 },
-    { data: 1000036, lvl: 7, cnt: 3 },
-    { data: 1000035, lvl: 7, cnt: 3 },
-    { data: 1000038, lvl: 7, cnt: 2 },
-    { data: 1000037, lvl: 7, cnt: 2 },
-    { data: 1000047, lvl: 7, cnt: 1 },
-    { data: 1000039, lvl: 6, cnt: 1 },
-    { data: 1000064, lvl: 6, cnt: 1 },
-    { data: 1000040, lvl: 9, cnt: 1 },
-    { data: 1000046, lvl: 7, cnt: 1 },
-    { data: 1000042, lvl: 1, cnt: 5 },
-    { data: 1000081, lvl: 1, cnt: 1 },
-    { data: 1000078, lvl: 2, cnt: 1 },
-    { data: 1000033, lvl: 7, cnt: 60 },
+    { data: 1000041, lvl: 6, cnt: 2 }, // Double Cannon
+    { data: 1000043, lvl: 6, cnt: 3 }, // Hidden Tesla
+    { data: 1000050, lvl: 6, cnt: 4 }, // Firecrackers
+    { data: 1000055, lvl: 7, cnt: 1 }, // Crusher
+    { data: 1000055, lvl: 6, cnt: 1, timer: 64800 },
+    { data: 1000051, lvl: 6, cnt: 1 }, // Guard Post
+    { data: 1000054, lvl: 6, cnt: 1 }, // Air Bombs
+    { data: 1000045, lvl: 7, cnt: 1 }, // Multi Mortar
+    { data: 1000056, lvl: 6, cnt: 1 }, // Roaster
+    { data: 1000057, lvl: 5, cnt: 1 }, // Giant Cannon
+    { data: 1000037, lvl: 7, cnt: 3 }, // Gold Mine
+    { data: 1000035, lvl: 7, cnt: 3 }, // Elixir Collector
+    { data: 1000038, lvl: 7, cnt: 2 }, // Gold Storage
+    { data: 1000036, lvl: 7, cnt: 2 }, // Elixir Storage
+    { data: 1000058, lvl: 7, cnt: 1 }, // Gem Mine
+    { data: 1000039, lvl: 6, cnt: 1 }, // Clock Tower
+    { data: 1000078, lvl: 6, cnt: 1 }, // O.T.T.O.'s Outpost
+    { data: 1000040, lvl: 9, cnt: 1 }, // Builder Barracks
+    { data: 1000046, lvl: 7, cnt: 1 }, // Star Laboratory
+    { data: 1000042, lvl: 1, cnt: 5 }, // Army Camp
+    { data: 1000049, lvl: 1, cnt: 1 }, // Reinforcement Camp
+    { data: 1000082, lvl: 2, cnt: 1 }, // Healing Hut
+    { data: 1000033, lvl: 7, cnt: 60 }, // Walls
     { data: 1000033, lvl: 6, cnt: 80 },
   ],
   traps2: [
-    { data: 12000010, lvl: 6, cnt: 3 },
-    { data: 12000011, lvl: 3, cnt: 5 },
-    { data: 12000012, lvl: 6, cnt: 5 },
-    { data: 12000013, lvl: 6, cnt: 3 },
+    { data: 12000010, lvl: 3, cnt: 5 }, // Spring Trap
+    { data: 12000011, lvl: 6, cnt: 3 }, // Push Trap
+    { data: 12000013, lvl: 6, cnt: 5 }, // Mine
+    { data: 12000014, lvl: 6, cnt: 3 }, // Mega Mine
   ],
   heroes2: [{ data: 28000003, lvl: 15, timer: 43200 }],
   units2: [
-    { data: 4000031, lvl: 14 },
-    { data: 4000032, lvl: 12 },
-    { data: 4000033, lvl: 14 },
-    { data: 4000034, lvl: 12 },
-    { data: 4000035, lvl: 12 },
-    { data: 4000036, lvl: 14 },
-    { data: 4000037, lvl: 14 },
-    { data: 4000038, lvl: 12 },
-    { data: 4000039, lvl: 11 },
+    { data: 4000031, lvl: 14 }, // Raged Barbarian
+    { data: 4000032, lvl: 12 }, // Sneaky Archer
+    { data: 4000034, lvl: 14 }, // Boxer Giant
+    { data: 4000033, lvl: 12 }, // Beta Minion
+    { data: 4000035, lvl: 12 }, // Bomber
+    { data: 4000041, lvl: 14 }, // Baby Dragon
+    { data: 4000037, lvl: 14 }, // Cannon Cart
+    { data: 4000042, lvl: 12 }, // Night Witch
+    { data: 4000038, lvl: 11 }, // Drop Ship
   ],
 };
 

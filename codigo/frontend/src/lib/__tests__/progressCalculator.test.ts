@@ -146,13 +146,37 @@ describe('progressCalculator', () => {
     expect(next?.nextLevel).toBe(maxTh5);
   });
 
+  it('uses exact official Supercell costs and build times (e.g. Wizard Tower Lv 13 -> 14)', () => {
+    const wizardTower = CATALOG_BY_ID[1000011];
+    const upgrade14 = getNextUpgradeInfo(wizardTower, 13, 14, 0);
+    expect(upgrade14).toEqual({
+      nextLevel: 14,
+      cost: 3_800_000,
+      resource: 'gold',
+      buildTimeSeconds: 216_000, // 2d 12h
+    });
+
+    const upgrade14Gp20 = getNextUpgradeInfo(wizardTower, 13, 14, 20);
+    expect(upgrade14Gp20).toEqual({
+      nextLevel: 14,
+      cost: 3_040_000,
+      resource: 'gold',
+      buildTimeSeconds: 172_800, // 2d
+    });
+
+    // Ensure every single entity across both villages has hydrated official levels
+    for (const entity of [...CATALOG, ...BUILDER_CATALOG]) {
+      expect(entity.levels.length).toBeGreaterThan(0);
+    }
+  });
+
   it('calculates Builder Base BH10 max progress, heroes Lv35, Star Lab Lv20, and X-Bow Lv5 accurately', () => {
     expect(MAX_BH).toBe(10);
     expect(getMaxLevelForTh(BUILDER_CATALOG_BY_ID[28000003], 10)).toBe(35); // Battle Machine
     expect(getMaxLevelForTh(BUILDER_CATALOG_BY_ID[28000005], 10)).toBe(35); // Battle Copter
     expect(getMaxCountForBh(BUILDER_CATALOG_BY_ID[28000005], 7)).toBe(0);
-    expect(getMaxLevelForTh(BUILDER_CATALOG_BY_ID[4000042], 10)).toBe(20); // Electrofire Wizard
-    expect(getMaxLevelForTh(BUILDER_CATALOG_BY_ID[1000079], 10)).toBe(5); // BB X-Bow
+    expect(getMaxLevelForTh(BUILDER_CATALOG_BY_ID[4000106], 10)).toBe(20); // Electrofire Wizard
+    expect(getMaxLevelForTh(BUILDER_CATALOG_BY_ID[1000081], 10)).toBe(5); // BB X-Bow
 
     const maxedBb: Record<number, VillageItemState> = {};
     for (const entity of BUILDER_CATALOG) {
@@ -179,7 +203,7 @@ describe('progressCalculator', () => {
 
     // Complete all 4 tasks: 3 Gear-Ups, 1 Troop Lv18, 1 Defense Lv9, Combined Heroes 45
     v.gearUpsCompleted = 3;
-    v.builderItems[4000036] = { entityId: 4000036, levels: [18] }; // Baby Dragon Lv18
+    v.builderItems[4000041] = { entityId: 4000041, levels: [18] }; // Baby Dragon Lv18
     v.builderItems[1000045] = { entityId: 1000045, levels: [9] }; // Multi Mortar Lv9
     v.builderItems[28000003] = { entityId: 28000003, levels: [23] }; // Battle Machine 23
     v.builderItems[28000005] = { entityId: 28000005, levels: [22] }; // Battle Copter 22

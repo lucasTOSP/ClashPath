@@ -48,8 +48,8 @@ describe('jsonImportParser', () => {
       tag: '#TITAN19',
       buildings: [
         { data: 1000001, lvl: 19 },
-        { data: 1000102, lvl: 2, cnt: 2 }, // Spiky Tower
-        { data: 1000103, lvl: 2, cnt: 2 }, // Firecracker Tower
+        { data: 1000107, lvl: 2, cnt: 2 }, // Spiky Tower
+        { data: 1000108, lvl: 2, cnt: 2 }, // Firecracker Tower
         { data: 1000010, lvl: 20, cnt: 150 },
         { data: 1000010, lvl: 19, cnt: 200 },
       ],
@@ -57,16 +57,16 @@ describe('jsonImportParser', () => {
         { data: 28000000, lvl: 115 },
         { data: 28000007, lvl: 30 }, // Dragon Duke
       ],
-      pets: [{ data: 73000013, lvl: 15 }], // Greedy Raven
+      pets: [{ data: 73000017, lvl: 10 }], // Greedy Raven
     };
 
     const result = parseOfficialGameExport(th19Export, 'en');
     expect(result.townHallLevel).toBe(19);
-    expect(result.items[1000102].levels).toEqual([2, 2]);
-    expect(result.items[1000103].levels).toEqual([2, 2]);
+    expect(result.items[1000107].levels).toEqual([2, 2]);
+    expect(result.items[1000108].levels).toEqual([2, 2]);
     expect(result.items[1000010].levels).toHaveLength(350);
     expect(result.items[28000007].levels).toEqual([30]);
-    expect(result.items[73000013].levels).toEqual([15]);
+    expect(result.items[73000017].levels).toEqual([10]);
   });
 
   it('pads missing instances with level 0 up to TH limit', () => {
@@ -93,13 +93,54 @@ describe('jsonImportParser', () => {
     const th19WithGearUps = {
       buildings: [
         { data: 1000001, lvl: 19 },
-        { data: 1000090, lvl: 3 }, // Multi-Gear Tower (proves Cannon + Archer Tower gear-ups)
+        { data: 1000079, lvl: 3 }, // Multi-Gear Tower (proves Cannon + Archer Tower gear-ups)
         { data: 1000013, lvl: 17, gear_up: 1 }, // Geared-Up Mortar
       ],
     };
 
     const result = parseOfficialGameExport(th19WithGearUps);
     expect(result.gearUpsCompleted).toBe(3);
+  });
+
+  it('maps real official Builder Base JSON IDs accurately (Gem Mine 1000058, B.O.B Control 1000065, etc.)', () => {
+    const realBh10 = {
+      buildings2: [
+        { data: 1000034, lvl: 10 }, // Builder Hall
+        { data: 1000047, lvl: 1 }, // Non-upgradable builder shack (must NOT overwrite Gem Mine!)
+        { data: 1000080, lvl: 1 }, // Battle Copter Altar (must NOT overwrite B.O.B Control!)
+        { data: 1000058, lvl: 10 }, // Gem Mine Lv 10
+        { data: 1000065, lvl: 5 }, // B.O.B Control Lv 5
+        { data: 1000078, lvl: 10 }, // O.T.T.O.'s Outpost Lv 10
+        { data: 1000081, lvl: 5 }, // BB X-Bow Lv 5
+        { data: 1000082, lvl: 6 }, // Healing Hut Lv 6
+        { data: 1000055, lvl: 10, cnt: 2 }, // Crusher
+        { data: 1000056, lvl: 10 }, // Roaster
+        { data: 1000057, lvl: 10 }, // Giant Cannon
+        { data: 1000052, lvl: 10 }, // Mega Tesla
+        { data: 1000063, lvl: 10 }, // Lava Launcher
+      ],
+      traps2: [
+        { data: 12000010, lvl: 5, cnt: 6 }, // Spring Trap
+        { data: 12000011, lvl: 10, cnt: 5 }, // Push Trap
+        { data: 12000013, lvl: 10, cnt: 6 }, // Mine
+        { data: 12000014, lvl: 10, cnt: 4 }, // Mega Mine
+      ],
+      units2: [
+        { data: 4000041, lvl: 20 }, // Baby Dragon
+        { data: 4000070, lvl: 20 }, // Hog Glider
+        { data: 4000106, lvl: 20 }, // Electrofire Wizard
+      ],
+    };
+
+    const result = parseOfficialGameExport(realBh10);
+    expect(result.builderHallLevel).toBe(10);
+    expect(result.builderItems[1000058].levels).toEqual([10]);
+    expect(result.builderItems[1000065].levels).toEqual([5]);
+    expect(result.builderItems[1000078].levels).toEqual([10]);
+    expect(result.builderItems[1000081].levels).toEqual([5]);
+    expect(result.builderItems[1000082].levels).toEqual([6]);
+    expect(result.builderItems[4000041].levels).toEqual([20]);
+    expect(result.builderItems[4000106].levels).toEqual([20]);
   });
 
   it('also accepts already-parsed object input', () => {

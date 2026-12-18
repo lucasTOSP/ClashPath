@@ -312,11 +312,11 @@ const EN: Translations = {
     count === 1
       ? '1 builder (Master Builder)'
       : count === 2
-      ? '2 builders (Master + O.T.T.O. at BH 6+)'
-      : '3 builders (Master + O.T.T.O. + B.O.T.O.)',
+      ? '2 builders (Master Builder + O.T.T.O at BH 6+)'
+      : '3 builders (Master Builder + O.T.T.O + B.O.T.O)',
   homeBuildersTooltip: (count) =>
     count === 6
-      ? '6 builders (5 Huts + 6th Builder B.O.B.)'
+      ? "6 builders (5 Builder's Huts + B.O.B)"
       : `${count} builders`,
   goldPassLabel: 'Gold Pass:',
   goldPassNone: 'None',
@@ -337,20 +337,20 @@ const EN: Translations = {
   completedLabel: 'Maxed!',
   basedOnBuilders: (count, mode) => {
     if (mode === 'builder') {
-      if (count === 1) return 'Based on 1 builder (Master)';
-      if (count === 2) return 'Based on 2 builders (Master + O.T.T.O.)';
-      return 'Based on 3 builders (Master + O.T.T.O. + B.O.T.O.)';
+      if (count === 1) return 'Based on 1 builder (Master Builder)';
+      if (count === 2) return 'Based on 2 builders (Master Builder + O.T.T.O)';
+      return 'Based on 3 builders (Master Builder + O.T.T.O + B.O.T.O)';
     }
     return count === 6
-      ? 'Based on 6 builders (incl. B.O.B.)'
+      ? 'Based on 6 builders (incl. B.O.B)'
       : `Based on ${count} builders`;
   },
   allMaxedForHall: (hall) =>
     `All cataloged items are maxed for this ${hall}.`,
-  bobCardTitle: '6th Builder (B.O.B.) Unlock Progress',
+  bobCardTitle: '6th Builder (B.O.B) Unlock Progress',
   bobCardSubtitle:
-    'Complete all 4 Builder Base requirements (BH 9+) to unlock the 6th builder in your Home Village',
-  bobUnlockedBadge: 'B.O.B. Unlocked!',
+    'Complete all 4 Builder Base requirements (BH 9+) to unlock B.O.B as the 6th builder in your Home Village',
+  bobUnlockedBadge: 'B.O.B Unlocked!',
   bobEnableSixthButton: 'Enable 6th builder in Home Village',
   bobSixthActiveBadge: '6th builder active',
   bobTaskBh9: (bh) => `Builder Hall Lv. 9+ (current: BH ${bh})`,
@@ -359,7 +359,7 @@ const EN: Translations = {
   bobTaskDefense9: (maxLvl) => `Any 1 Defense to Lv. 9+ (best: ${maxLvl}/9)`,
   bobTaskHeroes45: (total) => `Combined Hero Levels 45+ (${total}/45)`,
   bobBotoNote:
-    'Tip: Builder Base supports up to 3 builders — Master Builder (BH 1), O.T.T.O. (BH 6), and B.O.T.O. (unlockable via gems).',
+    'Tip: Builder Base supports up to 3 builders — Master Builder (BH 1), O.T.T.O (BH 6), and B.O.T.O (unlockable via gems).',
   remainingResourcesTitle: 'Estimated Remaining Resources',
   goldLabel: 'Gold',
   elixirLabel: 'Elixir',
@@ -449,11 +449,11 @@ const EN: Translations = {
   subGroups: {
     merged: 'Merged Defense',
     elixir_troop: 'Elixir Troop',
-    dark_troop: 'Dark Troop',
+    dark_troop: 'Dark Elixir Troop',
     elixir_spell: 'Elixir Spell',
     dark_spell: 'Dark Spell',
     siege: 'Siege Machine',
-    bb_troop: 'Builder Troop',
+    bb_troop: 'Builder Base Troop',
   },
   categories: {
     defenses: 'Defenses',

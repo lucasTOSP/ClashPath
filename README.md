@@ -46,6 +46,15 @@ npm test
 npm run build
 ```
 
+### Update Official Game Costs & Upgrade Times
+
+Whenever Supercell reduces upgrade costs or build times in a future game balance update, run the command below to automatically sync all official values into `src/data/officialGameData.json`:
+
+```bash
+cd codigo/frontend
+npm run sync:data
+```
+
 ---
 
 ## How to Import Your Village from the Game
