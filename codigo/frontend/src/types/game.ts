@@ -51,6 +51,15 @@ export type EquipmentHeroKey =
   | 'royal_champion'
   | 'dragon_duke';
 
+export type LabSubGroupFilter =
+  | 'all'
+  | 'elixir_troop'
+  | 'dark_troop'
+  | 'elixir_spell'
+  | 'dark_spell'
+  | 'siege'
+  | 'squad';
+
 export interface OreCost {
   shiny: number;
   glowy: number;
@@ -199,6 +208,8 @@ export interface VillageProgressSummary {
   builderTimeSeconds: number;
   /** Remaining upgrade time for Laboratory / Star Lab */
   labTimeSeconds: number;
+  /** Remaining upgrade time for Pet House (Home Village only) */
+  petTimeSeconds: number;
   /** Total remaining resource cost (buildings + walls) */
   remainingCost: ResourceCostMap;
   /** Remaining resource cost for buildings, heroes, troops, spells, traps (excluding walls) */

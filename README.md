@@ -6,7 +6,7 @@
 
 # Clash of Clans Tracker
 
-A **100% client-side** web application (no backend and no API key required) to track **Clash of Clans** village progression inspired by Clash Ninja, featuring official in-game JSON export import, completion percentage calculations, remaining resources and builder time estimates, and level-based Supercell Fan Kit sprites.
+A **100% client-side** installable PWA (no backend and no API key required) to track **Clash of Clans** village progression inspired by Clash Ninja, featuring official in-game JSON export import, completion percentage calculations, remaining resources and builder/lab/pet time estimates, shareable progress cards, and **1,031 integrated per-level WebP sprites**.
 
 ---
 
@@ -16,15 +16,16 @@ A **100% client-side** web application (no backend and no API key required) to t
 clash-of-clans-tracker/
 ├── codigo/
 │   └── frontend/           # Web app ready for Vercel deploy (React + Vite + TS + Tailwind)
-│       ├── public/assets/  # Supercell Fan Kit PNG sprites only (deployed with the site)
-│       └── src/            # UI, catalog, JSON parser, calculators, and unit tests
+│       ├── public/         # PWA manifest, Service Worker, favicons & 1,031 optimized WebP sprites
+│       └── src/            # UI, catalog, JSON parser, calculators, share card & unit tests
 ├── docs/                   # Auxiliary documentation (excluded from deploy)
 │   ├── GAME_IDS.md         # Official JSON IDs reference (English)
 │   ├── GAME_IDS.pt-BR.md   # Official JSON IDs reference (Portuguese)
-│   └── README_ASSETS.md    # Folder and filename map for Fan Kit sprites
+│   └── README_ASSETS.md    # Folder and slug map for sprites
 ├── scripts/                # Local maintenance scripts (excluded from deploy)
 │   ├── syncOfficialData.mjs
-│   └── organizeFanKitAssets.mjs
+│   ├── importHomeVillageAssets.py
+│   └── importBuilderBaseAssets.py
 ├── .gitignore              # Git ignore rules
 ├── LICENSE                 # Project license
 ├── README.md               # Documentation (English)
@@ -79,29 +80,17 @@ The repository is structured for direct hosting on **Vercel**, keeping maintenan
 3. Scroll down to **Data Export** and tap **Copy**.
 4. In Clash Tracker, click **Import Game JSON** and paste the content (or click **Try Sample (TH 11 / BH 7)** to try it immediately).
 
-All data is saved automatically in your browser's `localStorage`, with multi-village support and **`.json` Backup / Restore**.
+All data is saved automatically in your browser's `localStorage` with multi-account support. You can also **install the app to your phone's home screen** (PWA with offline sprite caching) and export a **Shareable Progress Card (`.png` or text summary)** for your clan.
 
 ---
 
-## Building Images (Supercell Fan Kit)
+## Implemented Features
 
-The app works out of the box with styled fallback icons. To display the official per-level sprites downloaded from [fankit.supercell.com](https://fankit.supercell.com/), follow the folder map in `docs/README_ASSETS.md` or run the automatic organizer script from the repository root:
-
-```bash
-node scripts/organizeFanKitAssets.mjs "C:\path\to\fankit" --dry-run
-node scripts/organizeFanKitAssets.mjs "C:\path\to\fankit"
-```
-
----
-
-## Roadmap
-
-- [x] **Client-Side MVP:** Dashboard, multi-village `localStorage`, official game JSON parser, sample village, manual edit lock toggle (`-`, `+`, `Max`, batch Wall controls), Gold Pass discount (`0%`–`20%`), JSON backup, light/dark theme, EN/PT-BR switcher, and unit tests.
-- [x] **Full Catalog (TH 1–19) & Official Costs:** Merged defenses, Giga Bomb, Hero Hall, all 6 Heroes, Laboratory (Troops, Spells, Siege Machines), 12 Pets, and official upgrade costs/times synced via `scripts/syncOfficialData.mjs`.
-- [x] **Builder Base (BH 1–10) & 6th Builder (B.O.B):** All Builder Base buildings, Star Laboratory, Heroes, 1–3 builder counts, and automatic B.O.B unlock progress tracking.
-- [x] **Hero Equipment, Live Timers, Helpers & Sorting:** All 44 Hero Equipment (Common, Epic, and Legendary Blizzard Axe) with Ore tracking, live upgrade countdowns, Village Helpers time boosts, separate Wall cost summary, and smart sorting.
-- [x] **Per-Level Sprites & Fan Kit Organizer:** Automatic per-level sprite resolution with fallback + `scripts/organizeFanKitAssets.mjs`.
-- [ ] **Future Ideas:** Installable mobile PWA (`manifest.json`), Crafted Defenses / Squad Barracks tracking, and visual Builder/Lab Gantt timeline planner.
+- [x] **Client-Side MVP & PWA:** Dashboard, multi-account `localStorage`, official game JSON parser, sample village, manual edit lock toggle (`-`, `+`, `Max`, batch Wall controls), Gold Pass discount (`0%`–`20%`), light/dark theme, EN/PT-BR switcher, installable mobile PWA (`manifest.webmanifest` + Service Worker cache), and unit tests.
+- [x] **Full Home Village Catalog (TH 1–19):** Merged defenses, Giga Bomb, Hero Hall, Blacksmith (up to Lv. 11), Squad Barracks + 12 Squads, all 6 Heroes, Laboratory (Troops, Spells, Siege Machines, Squads with quick subfilters), 12 Pets, and official upgrade costs/times synced via `scripts/syncOfficialData.mjs`.
+- [x] **Builder Base (BH 1–10) & 6th Builder (B.O.B):** All Builder Base buildings (including broken Level 0 Gem Mine & Clock Tower sprites), Star Laboratory, Heroes, 1–3 builder counts, and automatic B.O.B unlock progress tracking.
+- [x] **Hero Equipment, Live Timers, Helpers & Sorting:** All 44 Hero Equipment (Common, Epic, and Legendary Blizzard Axe) with Ore tracking, live upgrade countdowns with **Next Free Builder** indicator and **1-click Apply Level** on finished timers, Builder/Lab/Pets remaining time estimates, 3 Village Helpers with avatars, separate Wall cost summary, and smart sorting.
+- [x] **1,031 Integrated Per-Level WebP Sprites & Shareable Progress Card:** Dynamic level-accurate sprites across Home Village, Builder Base, and Helpers (~9.15 MB total), plus one-click formatted clan summary copy and PNG card download.
 
 ---
 

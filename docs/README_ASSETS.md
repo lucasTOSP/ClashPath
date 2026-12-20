@@ -14,21 +14,11 @@ Para itens com visual único entre níveis (**Heróis, Laboratório, Pets e Equi
 
 ## Organização e Otimização Automática (Scripts)
 
-Para otimizar, redimensionar (máx. 256×256 WebP leve para a Vercel), recortar margens transparentes e organizar todas as imagens das pastas `vila_principal/` e `base_do_construtor/`:
+Todos os **1.031 sprites `.webp`** (Vila Principal, Base do Construtor e Ajudantes da Vila) já estão otimizados em `codigo/frontend/public/assets/`. Caso precise reprocessar novas imagens futuramente a partir de `vila_principal/` ou `base_do_construtor/`:
 
 ```bash
 python scripts/importHomeVillageAssets.py
 python scripts/importBuilderBaseAssets.py
-```
-
-Alternativamente, para organizar arquivos soltos do Supercell Fan Kit sem conversão:
-
-```bash
-# 1. Pré-visualizar quais arquivos serão copiados (sem alterar nada)
-node scripts/organizeFanKitAssets.mjs "C:\caminho\para\fankit" --dry-run
-
-# 2. Copiar e renomear automaticamente para codigo/frontend/public/assets/
-node scripts/organizeFanKitAssets.mjs "C:\caminho\para\fankit"
 ```
 
 ---

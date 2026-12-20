@@ -249,6 +249,21 @@ describe('progressCalculator', () => {
       summary.remainingCost.gold
     );
 
+    // Equipment progress is tracked in its own category and excluded from overall completion
+    const eqCategory = summary.categories.equipment;
+    expect(eqCategory.totalLevels).toBeGreaterThan(0);
+    const villageWithoutEq = {
+      ...village,
+      items: Object.fromEntries(
+        Object.entries(village.items).filter(([id]) => Number(id) < 90000000)
+      ),
+    };
+    const summaryWithoutEq = calculateVillageProgress(villageWithoutEq, 'home');
+    expect(summary.overallPercent).toBe(summaryWithoutEq.overallPercent);
+    expect(summary.completedLevels).toBe(summaryWithoutEq.completedLevels);
+    expect(summary.totalLevels).toBe(summaryWithoutEq.totalLevels);
+    expect(summaryWithoutEq.categories.equipment.percent).toBe(0);
+
     // Hero Equipment Ore costs (owned vs all) and never discounted by Gold Pass
     expect(summary.remainingOreOwned.shiny).toBeGreaterThan(0);
     expect(summary.remainingOreAll.shiny).toBeGreaterThanOrEqual(

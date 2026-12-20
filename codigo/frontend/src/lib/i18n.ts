@@ -2,6 +2,7 @@ import {
   Category,
   EntityDefinition,
   EquipmentHeroKey,
+  LabSubGroupFilter,
   Language,
   SortOption,
   VillageMode,
@@ -37,6 +38,21 @@ interface Translations {
   completedLabel: string;
   basedOnBuilders: (count: number, mode: VillageMode) => string;
   allMaxedForHall: (hallLabel: string) => string;
+  labQueueLabel: string;
+  starLabQueueLabel: string;
+  petsQueueLabel: string;
+  // Share Progress Modal
+  shareProgressButton: string;
+  shareModalTitle: string;
+  shareModalSubtitle: string;
+  copySummaryButton: string;
+  copiedSummaryButton: string;
+  downloadCardButton: string;
+  shareHeroesLabel: string;
+  shareBuildersLabel: string;
+  shareCategoriesLabel: string;
+  // Lab Subfilters
+  labFilters: Record<LabSubGroupFilter, string>;
   // B.O.B. 6th Builder Card
   bobCardTitle: string;
   bobCardSubtitle: string;
@@ -62,6 +78,9 @@ interface Translations {
   activeBuildersBadge: (busy: number, total: number) => string;
   activeLabBadge: (busy: number) => string;
   activePetsBadge: (busy: number) => string;
+  nextFreeBuilderBadge: (countdown: string) => string;
+  freeBuildersBadge: (free: number) => string;
+  applyCompletedUpgradeButton: (toLevel: number) => string;
   finishesAt: (dateStr: string) => string;
   upgradeDoneLabel: string;
   showPanelLabel: string;
@@ -195,6 +214,27 @@ const PT_BR: Translations = {
   },
   allMaxedForHall: (hall) =>
     `Todos os itens catalogados estão no máximo deste ${hall}.`,
+  labQueueLabel: 'Lab',
+  starLabQueueLabel: 'Lab. Estelar',
+  petsQueueLabel: 'Pets',
+  shareProgressButton: 'Compartilhar',
+  shareModalTitle: 'Compartilhar Progresso',
+  shareModalSubtitle: 'Copie o resumo para o clã ou baixe o card visual em PNG',
+  copySummaryButton: 'Copiar Resumo',
+  copiedSummaryButton: 'Copiado!',
+  downloadCardButton: 'Baixar Card (.png)',
+  shareHeroesLabel: 'Heróis',
+  shareBuildersLabel: 'Construtores',
+  shareCategoriesLabel: 'Categorias',
+  labFilters: {
+    all: 'Todos',
+    elixir_troop: 'Tropas Elixir',
+    dark_troop: 'Tropas Negras',
+    elixir_spell: 'Feitiços Elixir',
+    dark_spell: 'Feitiços Sombrios',
+    siege: 'Cerco',
+    squad: 'Equipes',
+  },
   bobCardTitle: 'Progresso do 6º Construtor (B.O.B.)',
   bobCardSubtitle:
     'Complete os 4 requisitos na Base do Construtor (CC 9+) para liberar o 6º construtor na Vila Principal',
@@ -220,6 +260,10 @@ const PT_BR: Translations = {
   activeBuildersBadge: (busy, total) => `Construtores: ${busy}/${total}`,
   activeLabBadge: (busy) => `Lab: ${busy}/1`,
   activePetsBadge: (busy) => `Pets: ${busy}/1`,
+  nextFreeBuilderBadge: (countdown) => `Próximo livre em ${countdown}`,
+  freeBuildersBadge: (free) =>
+    free === 1 ? '1 construtor livre' : `${free} construtores livres`,
+  applyCompletedUpgradeButton: (toLevel) => `Aplicar Nv. ${toLevel}`,
   finishesAt: (dateStr) => `Termina ${dateStr}`,
   upgradeDoneLabel: 'Pronto!',
   showPanelLabel: 'Expandir',
@@ -323,7 +367,7 @@ const PT_BR: Translations = {
   fanContentLinkText: 'Política de Conteúdo de Fãs da Supercell',
   fanContentUrl: 'https://supercell.com/en/fan-content-policy/pt/',
   footerMeta:
-    '100% Client-Side • CV 1–19 & CC 1–10 • Dados salvos no navegador • Sprites opcionais em public/assets/',
+    '100% Client-Side • CV 1–19 & CC 1–10 • Dados salvos no navegador • PWA Instalável',
   subGroups: {
     merged: 'Defesa Fundida',
     elixir_troop: 'Tropa de Elixir',
@@ -405,6 +449,27 @@ const EN: Translations = {
   },
   allMaxedForHall: (hall) =>
     `All cataloged items are maxed for this ${hall}.`,
+  labQueueLabel: 'Lab',
+  starLabQueueLabel: 'Star Lab',
+  petsQueueLabel: 'Pets',
+  shareProgressButton: 'Share',
+  shareModalTitle: 'Share Progress',
+  shareModalSubtitle: 'Copy a formatted summary for your clan or download a PNG card',
+  copySummaryButton: 'Copy Summary',
+  copiedSummaryButton: 'Copied!',
+  downloadCardButton: 'Download Card (.png)',
+  shareHeroesLabel: 'Heroes',
+  shareBuildersLabel: 'Builders',
+  shareCategoriesLabel: 'Categories',
+  labFilters: {
+    all: 'All',
+    elixir_troop: 'Elixir Troops',
+    dark_troop: 'Dark Troops',
+    elixir_spell: 'Elixir Spells',
+    dark_spell: 'Dark Spells',
+    siege: 'Siege',
+    squad: 'Squads',
+  },
   bobCardTitle: '6th Builder (B.O.B) Unlock Progress',
   bobCardSubtitle:
     'Complete all 4 Builder Base requirements (BH 9+) to unlock B.O.B as the 6th builder in your Home Village',
@@ -430,6 +495,10 @@ const EN: Translations = {
   activeBuildersBadge: (busy, total) => `Builders: ${busy}/${total}`,
   activeLabBadge: (busy) => `Lab: ${busy}/1`,
   activePetsBadge: (busy) => `Pets: ${busy}/1`,
+  nextFreeBuilderBadge: (countdown) => `Next free in ${countdown}`,
+  freeBuildersBadge: (free) =>
+    free === 1 ? '1 free builder' : `${free} free builders`,
+  applyCompletedUpgradeButton: (toLevel) => `Apply Lv. ${toLevel}`,
   finishesAt: (dateStr) => `Finishes ${dateStr}`,
   upgradeDoneLabel: 'Done!',
   showPanelLabel: 'Expand',
@@ -533,7 +602,7 @@ const EN: Translations = {
   fanContentLinkText: "Supercell's Fan Content Policy",
   fanContentUrl: 'https://supercell.com/en/fan-content-policy/',
   footerMeta:
-    '100% Client-Side • TH 1–19 & BH 1–10 • Saved in your browser • Optional sprites in public/assets/',
+    '100% Client-Side • TH 1–19 & BH 1–10 • Saved in your browser • Installable PWA',
   subGroups: {
     merged: 'Merged Defense',
     elixir_troop: 'Elixir Troop',

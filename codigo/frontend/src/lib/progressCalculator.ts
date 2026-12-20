@@ -207,6 +207,7 @@ function calculateProgressForSet(
   let overallTime = 0;
   let builderTimeSeconds = 0;
   let labTimeSeconds = 0;
+  let petTimeSeconds = 0;
   const overallCost = { gold: 0, elixir: 0, dark_elixir: 0 };
   const buildingsRemainingCost = { gold: 0, elixir: 0, dark_elixir: 0 };
   let wallsRemainingCost = 0;
@@ -231,13 +232,17 @@ function calculateProgressForSet(
     catStats.maxedInstances += stats.maxedInstances;
     catStats.totalInstances += stats.totalInstances;
 
-    overallCompleted += stats.completedLevels;
-    overallTotal += stats.totalLevels;
+    if (entity.category !== 'equipment') {
+      overallCompleted += stats.completedLevels;
+      overallTotal += stats.totalLevels;
+    }
     overallTime += stats.remainingTimeSeconds;
 
     if (entity.category === 'laboratory' || entity.category === 'bb_laboratory') {
       labTimeSeconds += stats.remainingTimeSeconds;
-    } else if (entity.category !== 'pets' && entity.category !== 'equipment') {
+    } else if (entity.category === 'pets') {
+      petTimeSeconds += stats.remainingTimeSeconds;
+    } else if (entity.category !== 'equipment') {
       builderTimeSeconds += stats.remainingTimeSeconds;
     }
 
@@ -280,6 +285,7 @@ function calculateProgressForSet(
     remainingTimeSeconds: overallTime,
     builderTimeSeconds,
     labTimeSeconds,
+    petTimeSeconds,
     remainingCost: overallCost,
     buildingsRemainingCost,
     wallsRemainingCost,

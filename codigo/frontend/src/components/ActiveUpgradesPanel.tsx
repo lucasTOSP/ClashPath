@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  CheckCircle2,
   ChevronDown,
   ChevronUp,
   Clock,
   FlaskConical,
   Hammer,
   PawPrint,
+  Timer,
 } from 'lucide-react';
 import { formatFinishTime, formatLiveCountdown } from '../lib/formatters';
 import { getEntityName, TRANSLATIONS } from '../lib/i18n';
@@ -18,6 +20,11 @@ interface ActiveUpgradesPanelProps {
   villageMode: VillageMode;
   builderCount: number;
   language: Language;
+  onCompleteUpgrade: (
+    entityId: number,
+    instanceIndex: number,
+    toLevel: number
+  ) => void;
 }
 
 export function ActiveUpgradesPanel({
@@ -25,6 +32,7 @@ export function ActiveUpgradesPanel({
   villageMode,
   builderCount,
   language,
+  onCompleteUpgrade,
 }: ActiveUpgradesPanelProps) {
   const t = TRANSLATIONS[language];
   const [collapsed, setCollapsed] = useState(false);
@@ -50,9 +58,16 @@ export function ActiveUpgradesPanel({
   if (upgrades.length === 0) return null;
 
   const isBuilder = villageMode === 'builder';
-  const busyBuilders = upgrades.filter(
+  const runningBuilderUpgrades = upgrades.filter(
     (u) => u.queue === 'builder' && u.remainingSeconds > 0
-  ).length;
+  );
+  const busyBuilders = runningBuilderUpgrades.length;
+  const freeBuilders = Math.max(0, builderCount - busyBuilders);
+  const nextFreeBuilderSeconds =
+    runningBuilderUpgrades.length > 0
+      ? Math.min(...runningBuilderUpgrades.map((u) => u.remainingSeconds))
+      : 0;
+
   const busyLab = upgrades.filter(
     (u) => u.queue === 'laboratory' && u.remainingSeconds > 0
   ).length;
@@ -72,6 +87,22 @@ export function ActiveUpgradesPanel({
           <span className="rounded-full bg-sky-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-sky-700 dark:text-sky-300">
             {t.activeBuildersBadge(busyBuilders, builderCount)}
           </span>
+
+          {freeBuilders > 0 ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+              <CheckCircle2 className="h-3 w-3" />
+              {t.freeBuildersBadge(freeBuilders)}
+            </span>
+          ) : (
+            nextFreeBuilderSeconds > 0 && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+                <Timer className="h-3 w-3" />
+                {t.nextFreeBuilderBadge(
+                  formatLiveCountdown(nextFreeBuilderSeconds, language)
+                )}
+              </span>
+            )
+          )}
 
           {busyLab > 0 && (
             <span className="inline-flex items-center gap-1 rounded-full bg-cyan-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-cyan-700 dark:text-cyan-300">
@@ -116,13 +147,17 @@ export function ActiveUpgradesPanel({
             return (
               <div
                 key={`${entry.entity.id}-${entry.instanceIndex}`}
-                className="flex items-center gap-3 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950/60 px-3 py-2.5"
+                className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 ${
+                  isDone
+                    ? 'border-emerald-400/60 dark:border-emerald-500/40 bg-emerald-50/70 dark:bg-emerald-500/10'
+                    : 'border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950/60'
+                }`}
               >
                 <BuildingSprite
                   category={entry.entity.category}
                   slug={entry.entity.slug}
                   name={name}
-                  level={entry.fromLevel}
+                  level={isDone ? entry.toLevel : entry.fromLevel}
                   language={language}
                   size="sm"
                 />
@@ -138,7 +173,7 @@ export function ActiveUpgradesPanel({
                     </span>
                   </div>
 
-                  <div className="mt-1 flex flex-wrap items-center justify-between gap-1 text-[11px]">
+                  <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
                     <span
                       className={`inline-flex items-center gap-1 font-bold ${
                         isDone
@@ -152,7 +187,22 @@ export function ActiveUpgradesPanel({
                         : formatLiveCountdown(entry.remainingSeconds, language)}
                     </span>
 
-                    {!isDone && (
+                    {isDone ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onCompleteUpgrade(
+                            entry.entity.id,
+                            entry.instanceIndex,
+                            entry.toLevel
+                          )
+                        }
+                        className="inline-flex items-center gap-1 rounded-md bg-emerald-500 px-2 py-0.5 text-[11px] font-bold text-slate-950 shadow-sm transition hover:brightness-110 cursor-pointer"
+                      >
+                        <CheckCircle2 className="h-3 w-3" />
+                        {t.applyCompletedUpgradeButton(entry.toLevel)}
+                      </button>
+                    ) : (
                       <span className="truncate text-slate-500 dark:text-slate-400">
                         {t.finishesAt(formatFinishTime(entry.finishTimestampMs, language))}
                       </span>

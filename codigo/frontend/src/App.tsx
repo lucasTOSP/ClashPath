@@ -9,7 +9,9 @@ import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HelpersBar } from './components/HelpersBar';
 import { ImportJsonModal } from './components/ImportJsonModal';
+import { LabFilterBar } from './components/LabFilterBar';
 import { ProgressOverview } from './components/ProgressOverview';
+import { ShareProgressModal } from './components/ShareProgressModal';
 import {
   BUILDER_CATALOG,
   BUILDER_CATEGORIES_ORDER,
@@ -50,6 +52,7 @@ import {
   GoldPassDiscount,
   HomeBuilderCount,
   HomeCategory,
+  LabSubGroupFilter,
   Language,
   ParsedImportResult,
   SortOption,
@@ -73,7 +76,10 @@ export default function App() {
   const [selectedEquipmentHero, setSelectedEquipmentHero] = useState<
     EquipmentHeroKey | 'all'
   >('all');
+  const [selectedLabFilter, setSelectedLabFilter] =
+    useState<LabSubGroupFilter>('all');
   const [isImportOpen, setIsImportOpen] = useState(false);
+  const [isShareOpen, setIsShareOpen] = useState(false);
 
   const theme: ThemeMode = appState.preferences?.theme ?? DEFAULT_PREFERENCES.theme;
   const language: Language =
@@ -308,6 +314,36 @@ export default function App() {
     });
   };
 
+  const handleCompleteUpgrade = (
+    entityId: number,
+    instanceIndex: number,
+    toLevel: number
+  ) => {
+    const entity = currentCatalog.find((e) => e.id === entityId);
+    if (!entity) return;
+
+    const currentItem = currentItemsMap[entityId];
+    const levels = getNormalizedInstanceLevels(
+      entity,
+      currentHallLevel,
+      currentItem
+    );
+    const maxLevel = getMaxLevelForTh(entity, currentHallLevel);
+    if (instanceIndex < 0 || instanceIndex >= levels.length) return;
+
+    const nextLevels = [...levels];
+    nextLevels[instanceIndex] = Math.max(
+      nextLevels[instanceIndex],
+      Math.min(maxLevel, toLevel)
+    );
+    const nextTimers = levels.map(
+      (_, idx) => currentItem?.timers?.[idx] ?? null
+    );
+    nextTimers[instanceIndex] = null;
+
+    handleUpdateEntityLevels(entityId, nextLevels, nextTimers);
+  };
+
   const handleApplyImportToCurrent = (result: ParsedImportResult) => {
     updateActiveVillage((v) => ({
       ...v,
@@ -373,6 +409,23 @@ export default function App() {
     return Array.from(heroSet);
   }, [isBuilder, activeCategory, currentHallLevel]);
 
+  const labSubGroupCounts = useMemo(() => {
+    if (isBuilder || activeCategory !== 'laboratory') return {};
+    const counts: Partial<Record<LabSubGroupFilter, number>> = { all: 0 };
+    for (const entity of CATALOG) {
+      if (entity.category !== 'laboratory') continue;
+      const maxCount = getMaxCountForTh(entity, currentHallLevel);
+      const maxLevel = getMaxLevelForTh(entity, currentHallLevel);
+      if (maxCount === 0 || maxLevel === 0) continue;
+      counts.all = (counts.all ?? 0) + 1;
+      const group = entity.subGroup as LabSubGroupFilter | undefined;
+      if (group) {
+        counts[group] = (counts[group] ?? 0) + 1;
+      }
+    }
+    return counts;
+  }, [isBuilder, activeCategory, currentHallLevel]);
+
   const visibleEntities = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     const filtered = currentCatalog.filter((entity) => {
@@ -388,6 +441,13 @@ export default function App() {
         entity.category === 'equipment' &&
         selectedEquipmentHero !== 'all' &&
         entity.heroOwner !== selectedEquipmentHero
+      ) {
+        return false;
+      }
+      if (
+        entity.category === 'laboratory' &&
+        selectedLabFilter !== 'all' &&
+        entity.subGroup !== selectedLabFilter
       ) {
         return false;
       }
@@ -489,6 +549,7 @@ export default function App() {
     sortBy,
     effectiveDiscount,
     selectedEquipmentHero,
+    selectedLabFilter,
   ]);
 
   const isEmptyBase = summary.completedLevels === 0;
@@ -557,11 +618,13 @@ export default function App() {
           hallLevel={currentHallLevel}
           builderCount={activeBuilderCount}
           builderApprenticeLevel={activeVillage.helpers?.builderApprentice ?? 0}
+          labAssistantLevel={activeVillage.helpers?.labAssistant ?? 0}
           goldPassDiscount={effectiveDiscount}
           categoriesOrder={categoriesOrder}
           activeCategory={activeCategory}
           language={language}
           onSelectCategory={handleSelectCategory}
+          onOpenShareModal={() => setIsShareOpen(true)}
         />
 
         <ActiveUpgradesPanel
@@ -569,6 +632,7 @@ export default function App() {
           villageMode={villageMode}
           builderCount={activeBuilderCount}
           language={language}
+          onCompleteUpgrade={handleCompleteUpgrade}
         />
 
         {!isBuilder && (
@@ -607,6 +671,15 @@ export default function App() {
           onToggleManualEdit={() => setManualEditEnabled((prev) => !prev)}
           language={language}
         />
+
+        {!isBuilder && activeCategory === 'laboratory' && (
+          <LabFilterBar
+            selected={selectedLabFilter}
+            counts={labSubGroupCounts}
+            language={language}
+            onSelect={setSelectedLabFilter}
+          />
+        )}
 
         {!isBuilder && activeCategory === 'equipment' && (
           <EquipmentOreBanner
@@ -688,6 +761,17 @@ export default function App() {
         onClose={() => setIsImportOpen(false)}
         onApplyToCurrent={handleApplyImportToCurrent}
         onCreateNewFromImport={handleCreateNewFromImport}
+      />
+
+      <ShareProgressModal
+        isOpen={isShareOpen}
+        village={activeVillage}
+        villageMode={villageMode}
+        summary={summary}
+        categoriesOrder={categoriesOrder}
+        builderCount={activeBuilderCount}
+        language={language}
+        onClose={() => setIsShareOpen(false)}
       />
     </div>
   );

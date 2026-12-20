@@ -6,7 +6,10 @@ import {
   Coins,
   Droplet,
   Flame,
+  FlaskConical,
   Hammer,
+  PawPrint,
+  Share2,
   TrendingUp,
 } from 'lucide-react';
 import { CATEGORY_META } from '../data/catalog';
@@ -16,7 +19,10 @@ import {
 } from '../lib/assetResolver';
 import { formatDuration, formatPercent, formatResource } from '../lib/formatters';
 import { TRANSLATIONS } from '../lib/i18n';
-import { estimateEffectiveBuilderTimeSeconds } from '../lib/progressCalculator';
+import {
+  estimateEffectiveBuilderTimeSeconds,
+  estimateEffectiveLabTimeSeconds,
+} from '../lib/progressCalculator';
 import { Category, Language, VillageMode, VillageProgressSummary } from '../types/game';
 
 interface ProgressOverviewProps {
@@ -25,11 +31,13 @@ interface ProgressOverviewProps {
   hallLevel: number;
   builderCount: number;
   builderApprenticeLevel?: number;
+  labAssistantLevel?: number;
   goldPassDiscount: number;
   categoriesOrder: Category[];
   activeCategory: Category;
   language: Language;
   onSelectCategory: (cat: Category) => void;
+  onOpenShareModal: () => void;
 }
 
 export function ProgressOverview({
@@ -38,22 +46,37 @@ export function ProgressOverview({
   hallLevel,
   builderCount,
   builderApprenticeLevel = 0,
+  labAssistantLevel = 0,
   goldPassDiscount,
   categoriesOrder,
   activeCategory,
   language,
   onSelectCategory,
+  onOpenShareModal,
 }: ProgressOverviewProps) {
   const t = TRANSLATIONS[language];
   const locale = language === 'en' ? 'en-US' : 'pt-BR';
   const isBuilder = villageMode === 'builder';
   const hallLabel = isBuilder ? t.bhShort : t.thShort;
   const effectiveApprentice = isBuilder ? 0 : builderApprenticeLevel;
+  const effectiveLabAssistant = isBuilder ? 0 : labAssistantLevel;
   const estimatedParallel = estimateEffectiveBuilderTimeSeconds(
     summary.builderTimeSeconds,
     builderCount,
     effectiveApprentice
   );
+  const estimatedLabSeconds =
+    summary.labTimeSeconds > 0
+      ? estimateEffectiveLabTimeSeconds(
+          summary.labTimeSeconds,
+          effectiveLabAssistant
+        )
+      : 0;
+  const hasLabCategory =
+    (summary.categories[isBuilder ? 'bb_laboratory' : 'laboratory']
+      ?.totalInstances ?? 0) > 0;
+  const hasPetsCategory =
+    !isBuilder && (summary.categories.pets?.totalInstances ?? 0) > 0;
 
   const hallCandidates = useMemo(
     () =>
@@ -143,18 +166,29 @@ export function ProgressOverview({
               />
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-1 text-xs text-slate-500 dark:text-slate-400">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-1.5 text-xs text-slate-500 dark:text-slate-400">
               <span>
                 {t.levelsCompleted(
                   summary.completedLevels.toLocaleString(locale),
                   summary.totalLevels.toLocaleString(locale)
                 )}
               </span>
-              {goldPassDiscount > 0 && (
-                <span className="rounded bg-amber-500/15 px-1.5 py-0.5 font-semibold text-amber-700 dark:text-amber-300">
-                  {t.discountActive(goldPassDiscount)}
-                </span>
-              )}
+              <div className="flex items-center gap-1.5">
+                {goldPassDiscount > 0 && (
+                  <span className="rounded bg-amber-500/15 px-1.5 py-0.5 font-semibold text-amber-700 dark:text-amber-300">
+                    {t.discountActive(goldPassDiscount)}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={onOpenShareModal}
+                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-900 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300 transition hover:border-amber-500/50 hover:text-amber-700 dark:hover:text-amber-300 cursor-pointer"
+                  title={t.shareModalTitle}
+                >
+                  <Share2 className="h-3 w-3" />
+                  {t.shareProgressButton}
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -186,11 +220,41 @@ export function ProgressOverview({
             </span>
           </div>
 
-          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
             {summary.builderTimeSeconds > 0
               ? t.basedOnBuilders(builderCount, villageMode)
               : t.allMaxedForHall(hallLabel)}
           </p>
+
+          {(hasLabCategory || hasPetsCategory) && (
+            <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-200/80 dark:border-slate-800/80 pt-2.5 text-[11px]">
+              {hasLabCategory && (
+                <span className="inline-flex items-center gap-1 rounded-lg border border-cyan-300/50 dark:border-cyan-500/25 bg-cyan-50/70 dark:bg-cyan-500/10 px-2 py-1 font-semibold text-cyan-800 dark:text-cyan-300">
+                  <FlaskConical className="h-3 w-3 shrink-0" />
+                  <span>
+                    {isBuilder ? t.starLabQueueLabel : t.labQueueLabel}:
+                  </span>
+                  <span>
+                    {estimatedLabSeconds > 0
+                      ? formatDuration(estimatedLabSeconds, language)
+                      : t.completedLabel}
+                  </span>
+                </span>
+              )}
+
+              {hasPetsCategory && (
+                <span className="inline-flex items-center gap-1 rounded-lg border border-pink-300/50 dark:border-pink-500/25 bg-pink-50/70 dark:bg-pink-500/10 px-2 py-1 font-semibold text-pink-800 dark:text-pink-300">
+                  <PawPrint className="h-3 w-3 shrink-0" />
+                  <span>{t.petsQueueLabel}:</span>
+                  <span>
+                    {summary.petTimeSeconds > 0
+                      ? formatDuration(summary.petTimeSeconds, language)
+                      : t.completedLabel}
+                  </span>
+                </span>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Remaining Resources (Buildings separated from Walls) */}
