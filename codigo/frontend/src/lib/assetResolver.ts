@@ -71,3 +71,15 @@ export function getBuilderHallSpriteCandidates(bhLevel: number): string[] {
     `/assets/builder_base/builder_hall/default.png`,
   ];
 }
+
+/**
+ * Returns the sprite path candidates for Village Helpers.
+ */
+export function getHelperSpriteCandidates(
+  helperSlug: 'builder_apprentice' | 'lab_assistant' | 'alchemist'
+): string[] {
+  return [
+    `/assets/helpers/${helperSlug}/default.webp`,
+    `/assets/helpers/${helperSlug}/default.png`,
+  ];
+}

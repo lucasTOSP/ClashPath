@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   getBuilderHallSpriteCandidates,
+  getHelperSpriteCandidates,
   getSpriteCandidates,
   getTownHallSpriteCandidates,
 } from '../assetResolver';
@@ -46,6 +47,18 @@ describe('assetResolver', () => {
   it('resolves Builder Base leveled buildings under builder_base/', () => {
     expect(getSpriteCandidates('bb_defenses', 'roaster', 10)[0]).toBe(
       '/assets/builder_base/defenses/roaster/lvl_10.webp'
+    );
+  });
+
+  it('resolves Village Helper sprites', () => {
+    expect(getHelperSpriteCandidates('builder_apprentice')[0]).toBe(
+      '/assets/helpers/builder_apprentice/default.webp'
+    );
+    expect(getHelperSpriteCandidates('lab_assistant')[0]).toBe(
+      '/assets/helpers/lab_assistant/default.webp'
+    );
+    expect(getHelperSpriteCandidates('alchemist')[0]).toBe(
+      '/assets/helpers/alchemist/default.webp'
     );
   });
 });
