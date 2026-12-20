@@ -54,7 +54,7 @@ export const HELPERS_CATALOG: HelperDefinition[] = [
   buildHelper(
     LAB_ASSISTANT_ID,
     'labAssistant',
-    'Assistente de Laboratório',
+    'Assistente de laboratório',
     'Lab Assistant'
   ),
   buildHelper(ALCHEMIST_ID, 'alchemist', 'Alquimista', 'Alchemist'),

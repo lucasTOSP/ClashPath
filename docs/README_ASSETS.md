@@ -4,15 +4,23 @@ Este aplicativo já funciona imediatamente com ícones estilizados em fallback, 
 
 ## Ordem de Carregamento Automático
 
-Para cada item e nível, o frontend tenta carregar automaticamente:
+Para construções, defesas, armadilhas, recursos e muros (que mudam de visual por nível), o frontend tenta carregar automaticamente:
 
-1. `/assets/<categoria>/<slug>/lvl_<nivel>.png` (ex.: `codigo/frontend/public/assets/defenses/cannon/lvl_15.png`)
-2. `/assets/<categoria>/<slug>/default.png` (ex.: `codigo/frontend/public/assets/defenses/cannon/default.png`)
+1. `/assets/<categoria>/<slug>/lvl_<nivel>.webp` (e `.png` como fallback — ex.: `codigo/frontend/public/assets/defenses/cannon/lvl_13.webp`)
+2. `/assets/<categoria>/<slug>/default.webp` (e `.png` como fallback)
 3. Fallback estilizado automático com ícone da categoria + badge do nível (nunca exibe imagem quebrada).
 
-## Organização Automática (Script)
+Para itens com visual único entre níveis (**Heróis, Laboratório, Pets e Equipamentos**), o frontend carrega diretamente `default.webp` (ou `default.png`).
 
-Em vez de renomear e mover dezenas de arquivos na mão, você pode extrair o ZIP do Supercell Fan Kit em qualquer pasta do seu PC e rodar o script organizador a partir da raiz do repositório:
+## Organização e Otimização Automática (Scripts)
+
+Para otimizar, redimensionar (máx. 256×256 WebP leve para a Vercel), recortar margens transparentes e organizar todas as imagens da pasta `vila_principal/`:
+
+```bash
+python scripts/importHomeVillageAssets.py
+```
+
+Alternativamente, para organizar arquivos soltos do Supercell Fan Kit sem conversão:
 
 ```bash
 # 1. Pré-visualizar quais arquivos serão copiados (sem alterar nada)
@@ -43,16 +51,16 @@ node scripts/organizeFanKitAssets.mjs "C:\caminho\para\fankit"
 - `public/assets/defenses/eagle_artillery/` — Artilharia Águia (`Eagle Artillery`)
 - `public/assets/defenses/scattershot/` — Disseminador (`Scattershot`)
 - `public/assets/defenses/builders_hut/` — Cabana do Construtor Armada (`Builder's Hut`)
-- `public/assets/defenses/spell_tower/` — Torre de Feitiços (`Spell Tower`)
+- `public/assets/defenses/spell_tower/` — Torre de Feitiço (`Spell Tower`)
 - `public/assets/defenses/monolith/` — Monólito (`Monolith`)
-- `public/assets/defenses/firespitter/` — Cuspidor de Fogo (`Firespitter`)
-- `public/assets/defenses/revenge_tower/` — Torre da Vingança (`Revenge Tower`)
+- `public/assets/defenses/firespitter/` — Cospe-fogo (`Firespitter`)
+- `public/assets/defenses/revenge_tower/` — Torre vingativa (`Revenge Tower`)
 - `public/assets/defenses/spiky_tower/` — Torre Espinhosa (`Spiky Tower`)
 - `public/assets/defenses/ricochet_cannon/` — Canhão Ricochete (`Ricochet Cannon`)
-- `public/assets/defenses/multi_archer_tower/` — Torre Multi-Arqueira (`Multi-Archer Tower`)
-- `public/assets/defenses/multi_gear_tower/` — Torre Multi-Engrenagem (`Multi-Gear Tower`)
-- `public/assets/defenses/super_wizard_tower/` — Torre do Super Mago (`Super Wizard Tower`)
-- `public/assets/defenses/firecracker_tower/` — Torre de Fogos (`Firecracker Tower`)
+- `public/assets/defenses/multi_archer_tower/` — Torre Multiarqueira (`Multi-Archer Tower`)
+- `public/assets/defenses/multi_gear_tower/` — Torre Multifunção (`Multi-Gear Tower`)
+- `public/assets/defenses/super_wizard_tower/` — Torre do Supermago (`Super Wizard Tower`)
+- `public/assets/defenses/firecracker_tower/` — Torre Pirotécnica (`Firecracker Tower`)
 
 ### Recursos (`resources`)
 - `public/assets/resources/gold_mine/` — Mina de Ouro
@@ -70,10 +78,11 @@ node scripts/organizeFanKitAssets.mjs "C:\caminho\para\fankit"
 - `public/assets/army/spell_factory/` — Fábrica de Feitiços
 - `public/assets/army/dark_spell_factory/` — Fábrica de Feitiços Sombrios
 - `public/assets/army/clan_castle/` — Castelo do Clã
-- `public/assets/army/hero_hall/` — Salão de Heróis
+- `public/assets/army/hero_hall/` — Salão dos heróis
 - `public/assets/army/blacksmith/` — Ferreiro
 - `public/assets/army/workshop/` — Oficina
-- `public/assets/army/pet_house/` — Casa de Animais
+- `public/assets/army/pet_house/` — Casa de animais
+- `public/assets/army/squad_barracks/` — Quartel das equipes
 
 ### Armadilhas (`traps`)
 - `public/assets/traps/bomb/` — Bomba
@@ -81,9 +90,9 @@ node scripts/organizeFanKitAssets.mjs "C:\caminho\para\fankit"
 - `public/assets/traps/giant_bomb/` — Bomba Gigante
 - `public/assets/traps/air_bomb/` — Bomba Aérea
 - `public/assets/traps/seeking_air_mine/` — Mina Aérea Guiada
-- `public/assets/traps/skeleton_trap/` — Armadilha de Esqueleto
-- `public/assets/traps/tornado_trap/` — Armadilha de Tornado
-- `public/assets/traps/giga_bomb/` — Giga Bomba
+- `public/assets/traps/skeleton_trap/` — Armadilha do Esqueleto
+- `public/assets/traps/tornado_trap/` — Tornado Arapuca
+- `public/assets/traps/giga_bomb/` — Gigabomba
 
 ### Heróis (`heroes`)
 - `public/assets/heroes/barbarian_king/` — Rei Bárbaro
@@ -91,7 +100,7 @@ node scripts/organizeFanKitAssets.mjs "C:\caminho\para\fankit"
 - `public/assets/heroes/minion_prince/` — Príncipe Servo
 - `public/assets/heroes/grand_warden/` — Grande Guardião
 - `public/assets/heroes/royal_champion/` — Campeã Real
-- `public/assets/heroes/dragon_duke/` — Duque Dragão
+- `public/assets/heroes/dragon_duke/` — Duque Dracônico
 
 ### Laboratório (`laboratory`)
 - **Tropas de Elixir:** `barbarian`, `archer`, `giant`, `goblin`, `wall_breaker`, `balloon`, `wizard`, `healer`, `dragon`, `pekka`, `baby_dragon`, `miner`, `electro_dragon`, `yeti`, `dragon_rider`, `electro_titan`, `root_rider`, `thrower`, `meteor_golem`
@@ -99,6 +108,7 @@ node scripts/organizeFanKitAssets.mjs "C:\caminho\para\fankit"
 - **Feitiços de Elixir:** `lightning_spell`, `healing_spell`, `rage_spell`, `jump_spell`, `freeze_spell`, `clone_spell`, `invisibility_spell`, `recall_spell`, `revive_spell`, `totem_spell`, `heroic_spell`
 - **Feitiços Sombrios:** `poison_spell`, `earthquake_spell`, `haste_spell`, `skeleton_spell`, `bat_spell`, `overgrowth_spell`, `ice_block_spell`
 - **Máquinas de Cerco:** `wall_wrecker`, `battle_blimp`, `stone_slammer`, `siege_barracks`, `log_launcher`, `flame_flinger`, `battle_drill`, `troop_launcher`, `sky_wagon`
+- **Equipes (Squads):** `barch_squad`, `giant_wizard_squad`, `wall_breaker_squad`, `minion_squad`, `balloon_squad`, `golem_witch_squad`, `hog_rider_squad`, `miner_squad`, `healer_squad`, `pekka_titan_squad`, `dragons_squad`, `baby_dragon_squad`
 
 ### Pets (`pets`)
 - `lassi`, `mighty_yak`, `electro_owl`, `unicorn`, `frosty`, `diggy`, `poison_lizard`, `phoenix`, `spirit_fox`, `angry_jelly`, `sneezy`, `greedy_raven`
@@ -127,7 +137,7 @@ node scripts/organizeFanKitAssets.mjs "C:\caminho\para\fankit"
 - `push_trap`, `spring_trap`, `mine`, `mega_mine`
 
 ### Heróis (`builder_base/heroes`)
-- `battle_machine` (Máquina de Batalha), `battle_copter` (Helicóptero de Batalha)
+- `battle_machine` (Máquina de batalha), `battle_copter` (Helicóptero de Combate)
 
 ### Laboratório Estelar (`builder_base/laboratory`)
 - `raged_barbarian`, `sneaky_archer`, `boxer_giant`, `beta_minion`, `bomber`, `baby_dragon`, `cannon_cart`, `night_witch`, `drop_ship`, `power_pekka`, `hog_glider`, `electrofire_wizard`

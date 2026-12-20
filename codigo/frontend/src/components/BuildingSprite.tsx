@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   BrickWall,
   Coins,
@@ -118,18 +118,22 @@ export function BuildingSprite({
     () => getSpriteCandidates(category, slug, level),
     [category, slug, level]
   );
-  const [candidateIdx, setCandidateIdx] = useState(0);
 
-  useEffect(() => {
-    setCandidateIdx(0);
-  }, [category, slug, level]);
+  // Track candidate index scoped to the current (category, slug, level) key
+  // so changing level immediately displays the matching level sprite on the same render.
+  const spriteKey = `${category}:${slug}:${level}`;
+  const [fallbackState, setFallbackState] = useState<{
+    key: string;
+    idx: number;
+  }>({ key: spriteKey, idx: 0 });
 
+  const candidateIdx = fallbackState.key === spriteKey ? fallbackState.idx : 0;
   const currentSrc = candidates[candidateIdx];
   const baseCat = toBaseCategory(category);
   const style = BASE_STYLES[baseCat];
 
   const boxSize =
-    size === 'sm' ? 'h-10 w-10' : size === 'lg' ? 'h-16 w-16' : 'h-13 w-13';
+    size === 'sm' ? 'h-11 w-11' : size === 'lg' ? 'h-16 w-16' : 'h-14 w-14';
   const iconSize =
     size === 'sm' ? 'h-4 w-4' : size === 'lg' ? 'h-7 w-7' : 'h-5 w-5';
   const lvlWord = language === 'en' ? 'Level' : 'Nível';
@@ -142,13 +146,26 @@ export function BuildingSprite({
     >
       {currentSrc ? (
         <img
+          key={currentSrc}
           src={currentSrc}
           alt={`${name} ${lvlAbbr} ${level}`}
-          className="h-full w-full object-contain p-1"
-          onError={() => setCandidateIdx((prev) => prev + 1)}
+          loading="lazy"
+          decoding="async"
+          className={`h-full w-full object-contain p-0.5 transition-opacity ${
+            level === 0 ? 'opacity-45 grayscale-[45%]' : ''
+          }`}
+          onError={() =>
+            setFallbackState((prev) => ({
+              key: spriteKey,
+              idx: prev.key === spriteKey ? prev.idx + 1 : 1,
+            }))
+          }
         />
       ) : (
-        <CategoryIcon category={baseCat} className={`${iconSize} ${style.iconColor}`} />
+        <CategoryIcon
+          category={baseCat}
+          className={`${iconSize} ${style.iconColor}`}
+        />
       )}
 
       <span className="absolute right-0.5 bottom-0.5 rounded bg-slate-900/90 dark:bg-slate-950/90 px-1 py-0.5 text-[10px] font-bold leading-none text-amber-300 ring-1 ring-slate-700/80">

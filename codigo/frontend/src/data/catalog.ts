@@ -226,7 +226,7 @@ const HOME_VILLAGE_CATALOG: EntityDefinition[] = [
   {
     id: 1000072,
     slug: 'spell_tower',
-    name: 'Torre de Feitiços',
+    name: 'Torre de Feitiço',
     nameEn: 'Spell Tower',
     category: 'defenses',
     maxCountByTh: countsByTh([[15, 2]]),
@@ -244,7 +244,7 @@ const HOME_VILLAGE_CATALOG: EntityDefinition[] = [
   {
     id: 1000089,
     slug: 'firespitter',
-    name: 'Cuspidor de Fogo',
+    name: 'Cospe-fogo',
     nameEn: 'Firespitter',
     category: 'defenses',
     maxCountByTh: countsByTh([[17, 2]]),
@@ -253,7 +253,7 @@ const HOME_VILLAGE_CATALOG: EntityDefinition[] = [
   {
     id: 1000086,
     slug: 'revenge_tower',
-    name: 'Torre da Vingança',
+    name: 'Torre vingativa',
     nameEn: 'Revenge Tower',
     category: 'defenses',
     maxCountByTh: countsByTh([[18, 1]]),
@@ -273,7 +273,7 @@ const HOME_VILLAGE_CATALOG: EntityDefinition[] = [
   {
     id: 1000084,
     slug: 'multi_archer_tower',
-    name: 'Torre Multi-Arqueira',
+    name: 'Torre Multiarqueira',
     nameEn: 'Multi-Archer Tower',
     category: 'defenses',
     subGroup: 'merged',
@@ -293,7 +293,7 @@ const HOME_VILLAGE_CATALOG: EntityDefinition[] = [
   {
     id: 1000079,
     slug: 'multi_gear_tower',
-    name: 'Torre Multi-Engrenagem',
+    name: 'Torre Multifunção',
     nameEn: 'Multi-Gear Tower',
     category: 'defenses',
     subGroup: 'merged',
@@ -303,7 +303,7 @@ const HOME_VILLAGE_CATALOG: EntityDefinition[] = [
   {
     id: 1000102,
     slug: 'super_wizard_tower',
-    name: 'Torre do Super Mago',
+    name: 'Torre do Supermago',
     nameEn: 'Super Wizard Tower',
     category: 'defenses',
     subGroup: 'merged',
@@ -313,7 +313,7 @@ const HOME_VILLAGE_CATALOG: EntityDefinition[] = [
   {
     id: 1000108,
     slug: 'firecracker_tower',
-    name: 'Torre de Fogos',
+    name: 'Torre Pirotécnica',
     nameEn: 'Firecracker Tower',
     category: 'defenses',
     subGroup: 'merged',
@@ -479,7 +479,7 @@ const HOME_VILLAGE_CATALOG: EntityDefinition[] = [
   {
     id: 1000071,
     slug: 'hero_hall',
-    name: 'Salão de Heróis',
+    name: 'Salão dos heróis',
     nameEn: 'Hero Hall',
     category: 'army',
     maxCountByTh: countsByTh([[7, 1]]),
@@ -506,11 +506,20 @@ const HOME_VILLAGE_CATALOG: EntityDefinition[] = [
   {
     id: 1000068,
     slug: 'pet_house',
-    name: 'Casa de Animais',
+    name: 'Casa de animais',
     nameEn: 'Pet House',
     category: 'army',
     maxCountByTh: countsByTh([[14, 1]]),
     levels: getOfficialLevels(1000068),
+  },
+  {
+    id: 1000106,
+    slug: 'squad_barracks',
+    name: 'Quartel das equipes',
+    nameEn: 'Squad Barracks',
+    category: 'army',
+    maxCountByTh: countsByTh([[8, 1]]),
+    levels: getOfficialLevels(1000106),
   },
 
   // ============================ TRAPS ============================
@@ -599,7 +608,7 @@ const HOME_VILLAGE_CATALOG: EntityDefinition[] = [
   {
     id: 12000008,
     slug: 'skeleton_trap',
-    name: 'Armadilha de Esqueleto',
+    name: 'Armadilha do Esqueleto',
     nameEn: 'Skeleton Trap',
     category: 'traps',
     maxCountByTh: countsByTh([
@@ -612,7 +621,7 @@ const HOME_VILLAGE_CATALOG: EntityDefinition[] = [
   {
     id: 12000016,
     slug: 'tornado_trap',
-    name: 'Armadilha de Tornado',
+    name: 'Tornado Arapuca',
     nameEn: 'Tornado Trap',
     category: 'traps',
     maxCountByTh: countsByTh([[11, 1]]),
@@ -621,7 +630,7 @@ const HOME_VILLAGE_CATALOG: EntityDefinition[] = [
   {
     id: 12000020,
     slug: 'giga_bomb',
-    name: 'Giga Bomba',
+    name: 'Gigabomba',
     nameEn: 'Giga Bomb',
     category: 'traps',
     maxCountByTh: countsByTh([[17, 1]]),
@@ -677,7 +686,7 @@ const HOME_VILLAGE_CATALOG: EntityDefinition[] = [
   {
     id: 28000007,
     slug: 'dragon_duke',
-    name: 'Duque Dragão',
+    name: 'Duque Dracônico',
     nameEn: 'Dragon Duke',
     category: 'heroes',
     maxCountByTh: countsByTh([[15, 1]]),
@@ -688,8 +697,8 @@ const HOME_VILLAGE_CATALOG: EntityDefinition[] = [
   {
     id: 1000010,
     slug: 'wall',
-    name: 'Muros',
-    nameEn: 'Walls',
+    name: 'Muro',
+    nameEn: 'Wall',
     category: 'walls',
     isGrouped: true,
     maxCountByTh: countsByTh([

@@ -83,7 +83,7 @@ export const BUILDER_CATALOG: EntityDefinition[] = [
   {
     id: 1000051,
     slug: 'guard_post',
-    name: 'Posto da Guarda',
+    name: 'Posto de Guarda',
     nameEn: 'Guard Post',
     category: 'bb_defenses',
     maxCountByTh: countsByBh([[4, 1]]),
@@ -101,7 +101,7 @@ export const BUILDER_CATALOG: EntityDefinition[] = [
   {
     id: 1000045,
     slug: 'multi_mortar',
-    name: 'Morteiro Múltiplo',
+    name: 'Multimorteiro',
     nameEn: 'Multi Mortar',
     category: 'bb_defenses',
     maxCountByTh: countsByBh([[5, 1]]),
@@ -128,7 +128,7 @@ export const BUILDER_CATALOG: EntityDefinition[] = [
   {
     id: 1000052,
     slug: 'mega_tesla',
-    name: 'Mega Tesla',
+    name: 'Megatesla',
     nameEn: 'Mega Tesla',
     category: 'bb_defenses',
     maxCountByTh: countsByBh([[8, 1]]),
@@ -137,7 +137,7 @@ export const BUILDER_CATALOG: EntityDefinition[] = [
   {
     id: 1000063,
     slug: 'lava_launcher',
-    name: 'Lançador de Lava',
+    name: 'Lança-lava',
     nameEn: 'Lava Launcher',
     category: 'bb_defenses',
     maxCountByTh: countsByBh([[9, 1]]),
@@ -193,7 +193,7 @@ export const BUILDER_CATALOG: EntityDefinition[] = [
   {
     id: 1000058,
     slug: 'gem_mine',
-    name: 'Mina de Gemas',
+    name: 'Mina de gemas',
     nameEn: 'Gem Mine',
     category: 'bb_resources',
     maxCountByTh: countsByBh([[3, 1]]),
@@ -202,7 +202,7 @@ export const BUILDER_CATALOG: EntityDefinition[] = [
   {
     id: 1000039,
     slug: 'clock_tower',
-    name: 'Torre do Relógio',
+    name: 'Torre de Relógios',
     nameEn: 'Clock Tower',
     category: 'bb_resources',
     maxCountByTh: countsByBh([[4, 1]]),
@@ -211,7 +211,7 @@ export const BUILDER_CATALOG: EntityDefinition[] = [
   {
     id: 1000078,
     slug: 'otto_outpost',
-    name: 'Posto Avançado do O.T.T.O',
+    name: 'Posto do O.T.T.O',
     nameEn: "O.T.T.O's Outpost",
     category: 'bb_resources',
     maxCountByTh: countsByBh([[6, 1]]),
@@ -220,7 +220,7 @@ export const BUILDER_CATALOG: EntityDefinition[] = [
   {
     id: BOB_CONTROL_ID,
     slug: 'bob_control',
-    name: 'Controle do B.O.B.',
+    name: 'Controle do B.O.B',
     nameEn: 'B.O.B Control',
     category: 'bb_resources',
     maxCountByTh: countsByBh([[9, 1]]),
@@ -249,7 +249,7 @@ export const BUILDER_CATALOG: EntityDefinition[] = [
   {
     id: 1000042,
     slug: 'army_camp',
-    name: 'Acampamento do Exército',
+    name: 'Acampamento',
     nameEn: 'Army Camp',
     category: 'bb_army',
     maxCountByTh: countsByBh([[1, 1], [2, 2], [3, 3], [4, 4], [7, 5], [8, 6]]),
@@ -258,7 +258,7 @@ export const BUILDER_CATALOG: EntityDefinition[] = [
   {
     id: 1000049,
     slug: 'reinforcement_camp',
-    name: 'Acampamento de Reforço',
+    name: 'Campo de Reforços',
     nameEn: 'Reinforcement Camp',
     category: 'bb_army',
     maxCountByTh: countsByBh([[6, 1], [9, 2]]),
@@ -287,7 +287,7 @@ export const BUILDER_CATALOG: EntityDefinition[] = [
   {
     id: 12000011,
     slug: 'push_trap',
-    name: 'Armadilha de Empurrão',
+    name: 'Empurrão',
     nameEn: 'Push Trap',
     category: 'bb_traps',
     maxCountByTh: countsByBh([[2, 1], [4, 2], [6, 3], [8, 4], [9, 5]]),
@@ -305,7 +305,7 @@ export const BUILDER_CATALOG: EntityDefinition[] = [
   {
     id: 12000014,
     slug: 'mega_mine',
-    name: 'Mega Mina',
+    name: 'Megamina',
     nameEn: 'Mega Mine',
     category: 'bb_traps',
     maxCountByTh: countsByBh([[4, 1], [5, 2], [7, 3], [8, 4]]),
@@ -316,7 +316,7 @@ export const BUILDER_CATALOG: EntityDefinition[] = [
   {
     id: 28000003,
     slug: 'battle_machine',
-    name: 'Máquina de Batalha',
+    name: 'Máquina de batalha',
     nameEn: 'Battle Machine',
     category: 'bb_heroes',
     maxCountByTh: countsByBh([[5, 1]]),
@@ -325,7 +325,7 @@ export const BUILDER_CATALOG: EntityDefinition[] = [
   {
     id: 28000005,
     slug: 'battle_copter',
-    name: 'Helicóptero de Batalha',
+    name: 'Helicóptero de Combate',
     nameEn: 'Battle Copter',
     category: 'bb_heroes',
     maxCountByTh: countsByBh([[8, 1]]),
@@ -458,8 +458,8 @@ export const BUILDER_CATALOG: EntityDefinition[] = [
   {
     id: 1000033,
     slug: 'wall',
-    name: 'Muros',
-    nameEn: 'Walls',
+    name: 'Muro',
+    nameEn: 'Wall',
     category: 'bb_walls',
     isGrouped: true,
     maxCountByTh: countsByBh([

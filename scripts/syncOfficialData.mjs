@@ -32,7 +32,7 @@ const TRACKED_IDS = new Set([
   1000004, 1000002, 1000023, 1000005, 1000003, 1000024,
   // Home Village Army
   1000000, 1000006, 1000026, 1000007, 1000020, 1000029, 1000014, 1000071,
-  1000070, 1000059, 1000068,
+  1000070, 1000059, 1000068, 1000106,
   // Home Village Walls
   1000010,
   // Home Village Traps
@@ -53,6 +53,9 @@ const TRACKED_IDS = new Set([
   26000009, 26000010, 26000011, 26000017, 26000028, 26000070, 26000109,
   // Siege Machines (9)
   4000051, 4000052, 4000062, 4000075, 4000087, 4000091, 4000092, 4000135, 4000188,
+  // Squads (12 — Lv 1 unlocked TH8..19, Lab upgrades Lv 2-3 at TH19)
+  4000195, 4000196, 4000197, 4000198, 4000199, 4000200, 4000201, 4000202,
+  4000203, 4000204, 4000205, 4000206,
   // Pets (12)
   73000000, 73000001, 73000002, 73000003, 73000004, 73000007, 73000008,
   73000009, 73000010, 73000011, 73000016, 73000017,
@@ -330,6 +333,14 @@ async function main() {
     });
 
     helpersOutput[helper._id] = { levels };
+  }
+
+  // Fallback for Blacksmith Level 11 (TH18, 31M Elixir, 15d 12h — unlocks Legendary Equipment Lv 31-33)
+  if (
+    output[1000070] &&
+    !output[1000070].levels.some((lvl) => lvl[0] === 11)
+  ) {
+    output[1000070].levels.push([11, 18, 31000000, 1339200]);
   }
 
   const missing = [...TRACKED_IDS].filter((id) => !output[id]);

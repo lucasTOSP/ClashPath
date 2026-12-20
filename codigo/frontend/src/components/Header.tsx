@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Castle,
   Check,
@@ -94,12 +94,13 @@ export function Header({
         : getTownHallSpriteCandidates(activeVillage.townHallLevel),
     [isBuilder, activeVillage.builderHallLevel, activeVillage.townHallLevel]
   );
-  const [hallSpriteIdx, setHallSpriteIdx] = useState(0);
+  const hallSpriteKey = `${isBuilder ? 'bh' : 'th'}:${currentHallLevel}`;
+  const [hallFallback, setHallFallback] = useState<{ key: string; idx: number }>(
+    { key: hallSpriteKey, idx: 0 }
+  );
 
-  useEffect(() => {
-    setHallSpriteIdx(0);
-  }, [isBuilder, currentHallLevel]);
-
+  const hallSpriteIdx =
+    hallFallback.key === hallSpriteKey ? hallFallback.idx : 0;
   const hallSpriteSrc = hallCandidates[hallSpriteIdx];
 
   const startRename = () => {
@@ -130,10 +131,16 @@ export function Header({
             >
               {hallSpriteSrc ? (
                 <img
+                  key={hallSpriteSrc}
                   src={hallSpriteSrc}
                   alt={`${isBuilder ? t.bhShort : t.thShort} ${currentHallLevel}`}
                   className="h-full w-full object-contain p-0.5"
-                  onError={() => setHallSpriteIdx((prev) => prev + 1)}
+                  onError={() =>
+                    setHallFallback((prev) => ({
+                      key: hallSpriteKey,
+                      idx: prev.key === hallSpriteKey ? prev.idx + 1 : 1,
+                    }))
+                  }
                 />
               ) : isBuilder ? (
                 <Hammer className="h-5 w-5" />

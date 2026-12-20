@@ -307,4 +307,25 @@ describe('progressCalculator', () => {
       starry: 705,
     });
   });
+
+  it('tracks Squad Barracks (TH8-19) and all 12 Squads with Lab upgrades (Lv 2-3) unlocked only at TH19', () => {
+    const squadBarracks = CATALOG_BY_ID[1000106];
+    expect(squadBarracks).toBeDefined();
+    expect(getMaxCountForTh(squadBarracks, 7)).toBe(0);
+    expect(getMaxLevelForTh(squadBarracks, 8)).toBe(1);
+    expect(getMaxLevelForTh(squadBarracks, 19)).toBe(12);
+
+    const squads = CATALOG.filter((e) => e.subGroup === 'squad');
+    expect(squads).toHaveLength(12);
+
+    // Before TH19, unlocked squads cap at Lv 1 (no Lab upgrade yet); at TH19 they cap at Lv 3
+    const barchSquad = CATALOG_BY_ID[4000195];
+    expect(getMaxLevelForTh(barchSquad, 14)).toBe(1);
+    expect(getMaxLevelForTh(barchSquad, 18)).toBe(1);
+    expect(getMaxLevelForTh(barchSquad, 19)).toBe(3);
+
+    for (const squad of squads) {
+      expect(getMaxLevelForTh(squad, 19)).toBe(3);
+    }
+  });
 });

@@ -57,6 +57,9 @@ temp/
 .parcel-cache/
 .eslintcache
 .stylelintcache
+__pycache__/
+*.py[cod]
+*$py.class
 
 # ==============================================================================
 # Sistema Operacional (Windows / macOS / Linux)
@@ -93,3 +96,9 @@ $RECYCLE.BIN/
 *.sw?
 *.swo
 *.swp
+
+# ==============================================================================
+# Assets brutos locais (Supercell Fan Kit — otimizados ficam em public/assets)
+# ==============================================================================
+vila_principal/
+base_do_construtor/

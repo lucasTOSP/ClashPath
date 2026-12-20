@@ -81,6 +81,7 @@ export interface EntityDefinition {
     | 'elixir_spell'
     | 'dark_spell'
     | 'siege'
+    | 'squad'
     | 'bb_troop'
     | 'common_equipment'
     | 'epic_equipment'

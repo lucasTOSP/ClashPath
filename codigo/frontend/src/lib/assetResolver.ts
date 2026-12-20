@@ -1,9 +1,22 @@
 import { Category } from '../types/game';
 
 /**
+ * Categories whose visual icon is shared across all levels (heroes, troops, spells,
+ * siege machines, squads, pets, and hero equipment).
+ */
+const SINGLE_SPRITE_CATEGORIES = new Set<Category>([
+  'heroes',
+  'laboratory',
+  'pets',
+  'equipment',
+  'bb_heroes',
+  'bb_laboratory',
+]);
+
+/**
  * Returns the ordered list of sprite URL candidates for a given entity and level.
- * Home Village: /assets/<category>/<slug>/lvl_<level>.png
- * Builder Base: /assets/builder_base/<category>/<slug>/lvl_<level>.png
+ * Home Village: /assets/<category>/<slug>/lvl_<level>.webp (or default.webp)
+ * Builder Base: /assets/builder_base/<category>/<slug>/lvl_<level>.webp
  */
 export function getSpriteCandidates(
   category: Category,
@@ -18,30 +31,43 @@ export function getSpriteCandidates(
     ? `/assets/builder_base/${category.replace(/^bb_/, '')}/${slug}`
     : `/assets/${category}/${slug}`;
 
-  if (safeLevel > 0) {
-    candidates.push(`${folderPath}/lvl_${safeLevel}.png`);
+  if (SINGLE_SPRITE_CATEGORIES.has(category)) {
+    candidates.push(`${folderPath}/default.webp`);
+    candidates.push(`${folderPath}/default.png`);
+    return candidates;
   }
+
+  const targetLevel = safeLevel > 0 ? safeLevel : 1;
+  candidates.push(`${folderPath}/lvl_${targetLevel}.webp`);
+  candidates.push(`${folderPath}/lvl_${targetLevel}.png`);
+  candidates.push(`${folderPath}/default.webp`);
   candidates.push(`${folderPath}/default.png`);
 
   return candidates;
 }
 
 /**
- * Returns the sprite path for Town Hall emblems (optional Fan Kit asset).
+ * Returns the sprite path candidates for Town Hall emblems (TH 1-19).
  */
 export function getTownHallSpriteCandidates(thLevel: number): string[] {
+  const safeLevel = Math.max(1, Math.floor(thLevel));
   return [
-    `/assets/town_hall/lvl_${thLevel}.png`,
+    `/assets/town_hall/lvl_${safeLevel}.webp`,
+    `/assets/town_hall/lvl_${safeLevel}.png`,
+    `/assets/town_hall/default.webp`,
     `/assets/town_hall/default.png`,
   ];
 }
 
 /**
- * Returns the sprite path for Builder Hall emblems (optional Fan Kit asset).
+ * Returns the sprite path candidates for Builder Hall emblems (BH 1-10).
  */
 export function getBuilderHallSpriteCandidates(bhLevel: number): string[] {
+  const safeLevel = Math.max(1, Math.floor(bhLevel));
   return [
-    `/assets/builder_base/builder_hall/lvl_${bhLevel}.png`,
+    `/assets/builder_base/builder_hall/lvl_${safeLevel}.webp`,
+    `/assets/builder_base/builder_hall/lvl_${safeLevel}.png`,
+    `/assets/builder_base/builder_hall/default.webp`,
     `/assets/builder_base/builder_hall/default.png`,
   ];
 }

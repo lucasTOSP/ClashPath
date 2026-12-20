@@ -59,6 +59,7 @@ export const SAMPLE_TH11_EXPORT: OfficialGameExport = {
     { data: 1000014, lvl: 7, cnt: 1 },
     { data: 1000071, lvl: 5, cnt: 1 },
     { data: 1000070, lvl: 4, cnt: 1 },
+    { data: 1000106, lvl: 4, cnt: 1 },
 
     // Walls (300 total at TH11)
     { data: 1000010, lvl: 12, cnt: 140 },
@@ -110,6 +111,10 @@ export const SAMPLE_TH11_EXPORT: OfficialGameExport = {
     { data: 4000017, lvl: 4 },
     { data: 4000022, lvl: 3 },
     { data: 4000058, lvl: 2 },
+    { data: 4000195, lvl: 1 },
+    { data: 4000196, lvl: 1 },
+    { data: 4000197, lvl: 1 },
+    { data: 4000198, lvl: 1 },
   ],
   spells: [
     { data: 26000000, lvl: 8 },
