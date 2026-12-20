@@ -6,7 +6,7 @@
 
 # Clash of Clans — Referência Oficial de IDs do JSON Exportado
 
-Referência completa de todos os **IDs descobertos e mapeados** do JSON oficial exportado pelo Clash of Clans usados no **Clash Tracker** (CV 1–19 e CC 1–10), além dos **IDs identificados fora do rastreamento** e dos **IDs ainda não descobertos / pendentes de confirmação** observados em exportações reais do jogo.
+Referência completa de todos os **IDs descobertos e mapeados** do JSON oficial exportado pelo Clash of Clans usados no **ClashPath** (CV 1–19 e CC 1–10), além dos **IDs identificados fora do rastreamento** e dos **IDs ainda não descobertos / pendentes de confirmação** observados em exportações reais do jogo.
 
 > **Total de IDs mapeados e rastreados:** **234** (2 Centros/Casas + 56 Vila Principal + 83 Laboratório e Pets + 44 Equipamentos de Heróis + 3 Ajudantes + 46 Base do Construtor).
 

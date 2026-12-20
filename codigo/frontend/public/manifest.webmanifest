@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Clash Tracker — Clash of Clans Progress",
-  "short_name": "Clash Tracker",
+  "name": "ClashPath — Clash of Clans Progress",
+  "short_name": "ClashPath",
   "description": "Acompanhe o progresso da sua Vila Principal (CV 1–19) e Base do Construtor (CC 1–10) com importação do JSON oficial do Clash of Clans.",
   "start_url": "/",
   "scope": "/",

@@ -113,7 +113,7 @@ export function ShareProgressModal({
         .replace(/^-|-$/g, '');
       const a = document.createElement('a');
       a.href = url;
-      a.download = `clash-tracker-${safeName || 'village'}-${hallLabel.toLowerCase()}${hallLevel}.png`;
+      a.download = `clashpath-${safeName || 'village'}-${hallLabel.toLowerCase()}${hallLevel}.png`;
       a.click();
       URL.revokeObjectURL(url);
     } finally {

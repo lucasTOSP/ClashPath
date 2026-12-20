@@ -391,7 +391,7 @@ export async function renderProgressCardPng(params: {
   }
 
   // Brand mark bottom-right
-  const brandText = 'Clash Tracker';
+  const brandText = 'ClashPath';
   ctx.fillStyle = '#f8fafc';
   ctx.font = '800 20px system-ui, -apple-system, Segoe UI, sans-serif';
   const brandW = ctx.measureText(brandText).width;

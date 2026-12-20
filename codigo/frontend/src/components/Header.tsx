@@ -98,12 +98,12 @@ export function Header({
           <div className="flex items-center gap-3">
             <img
               src="/favicon.png"
-              alt="Clash Tracker"
+              alt="ClashPath"
               className="h-10 w-10 shrink-0 rounded-xl shadow-md"
             />
             <div className="flex items-center gap-2">
               <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
-                Clash Tracker
+                ClashPath
               </h1>
               <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/30">
                 {t.thShort} 1–{MAX_TH} • {t.bhShort} 1–{MAX_BH}

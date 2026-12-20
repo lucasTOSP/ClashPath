@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img src="./docs/images/banner.png" alt="Clash Tracker — Clash of Clans Progress Planner" width="100%" />
+  <img src="./docs/images/banner.png" alt="ClashPath — Clash of Clans Progress Planner" width="100%" />
 </p>
 
 <h1 align="center">Know exactly how close your village is to max — in 10 seconds.</h1>
@@ -25,7 +25,7 @@ If you play Clash of Clans seriously, you've probably asked yourself:
 - *"How many Shiny, Glowy, and Starry Ores do I still need for my Hero Equipment?"*
 - *"How close am I to unlocking the 6th Builder (B.O.B)?"*
 
-Existing trackers often force you to create accounts, manually update dozens of buildings one by one, or deal with cluttered screens. **Clash Tracker** was built to remove every bit of friction: open the page, paste your game's official export, and immediately get the full picture of your village — privately, right inside your browser.
+Existing trackers often force you to create accounts, manually update dozens of buildings one by one, or deal with cluttered screens. **ClashPath** was built to remove every bit of friction: open the page, paste your game's official export, and immediately get the full picture of your village — privately, right inside your browser.
 
 ---
 
@@ -83,38 +83,19 @@ Every building, defense, trap, wall, Town Hall, and Builder Hall automatically u
 ## How It Works (3 Steps)
 
 1. In **Clash of Clans**, open **Settings → More Settings → Data Export → Copy**.
-2. Open **Clash Tracker**, click **Import Game JSON**, and paste (or try the built-in **Sample Village** in 1 click).
+2. Open **ClashPath**, click **Import Game JSON**, and paste (or try the built-in **Sample Village** in 1 click).
 3. Plan your next upgrades, track active timers, filter by what's pending, and share your progress card with your clan.
 
 ---
 
 ## How It Was Built
 
-Clash Tracker was designed from day one around two principles: **instant speed** and **zero server dependency**.
+ClashPath was designed from day one around two principles: **instant speed** and **zero server dependency**.
 
 - **100% Client-Side Web App:** Built with **React, TypeScript, Vite, and Tailwind CSS**. Everything runs locally in your browser using `localStorage` — no backend servers, no external databases, and no user tracking.
 - **Official Game Data Pipeline:** Upgrade costs, build times, and Town Hall / Builder Hall caps are synced from official datamined Clash of Clans data via a maintenance script, keeping numbers accurate across balance updates.
 - **Ultra-Light Sprite Optimization:** Over **1.8 GB** of raw high-resolution Supercell Fan Kit artwork (4K/10K PNGs) was processed through custom Python/Pillow pipelines — trimming empty margins, cleaning opaque backgrounds, and converting everything into **1,031 crisp WebP sprites totaling just ~9 MB**.
 - **Installable PWA:** Equipped with a Web App Manifest and a custom Service Worker that caches sprites locally for instant repeat loads and offline browsing.
-
-<details>
-<summary><strong>For developers: running locally & deploying on Vercel</strong></summary>
-
-```bash
-# Run locally (Node.js 20+)
-cd codigo/frontend
-npm install
-npm run dev
-
-# Run unit tests & production build
-npm test
-npm run build
-```
-
-- **Vercel Deploy:** Set **Root Directory** to `codigo/frontend` (Framework: `Vite`, Build: `npm run build`, Output: `dist`). Maintenance scripts (`scripts/`) and documentation (`docs/`) stay cleanly outside the deployed frontend.
-- **Refresh official game costs/times:** `node scripts/syncOfficialData.mjs`
-
-</details>
 
 ---
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'clash-tracker-v1';
+const CACHE_NAME = 'clashpath-v1';
 const APP_SHELL = [
   '/',
   '/index.html',

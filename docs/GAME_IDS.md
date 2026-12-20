@@ -6,7 +6,7 @@
 
 # Clash of Clans — Official Export JSON IDs Reference
 
-Complete reference of all **discovered and mapped** Clash of Clans official JSON export IDs used by **Clash Tracker** (TH 1–19 & BH 1–10), as well as **identified non-tracked IDs** and **undiscovered / unconfirmed IDs** observed in live game exports.
+Complete reference of all **discovered and mapped** Clash of Clans official JSON export IDs used by **ClashPath** (TH 1–19 & BH 1–10), as well as **identified non-tracked IDs** and **undiscovered / unconfirmed IDs** observed in live game exports.
 
 > **Total mapped & tracked IDs:** **234** (2 Halls + 56 Home Village + 83 Lab & Pets + 44 Hero Equipment + 3 Helpers + 46 Builder Base).
 

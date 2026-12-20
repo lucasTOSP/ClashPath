@@ -24,7 +24,8 @@ import {
   VillageProfile,
 } from '../types/game';
 
-export const STORAGE_KEY = 'clash_tracker_state_v1';
+export const STORAGE_KEY = 'clashpath_state_v1';
+const LEGACY_STORAGE_KEY = 'clash_tracker_state_v1';
 const STORAGE_VERSION = 1;
 
 export const DEFAULT_PREFERENCES: AppPreferences = {
@@ -298,7 +299,8 @@ export function loadAppState(
   if (!storage) return createDefaultAppState();
 
   try {
-    const serialized = storage.getItem(STORAGE_KEY);
+    const serialized =
+      storage.getItem(STORAGE_KEY) ?? storage.getItem(LEGACY_STORAGE_KEY);
     if (!serialized) return createDefaultAppState();
     const parsed = JSON.parse(serialized);
     return sanitizeAppState(parsed) ?? createDefaultAppState();

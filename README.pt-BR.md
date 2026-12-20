@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img src="./docs/images/banner.png" alt="Clash Tracker — Acompanhe sua Vila no Clash of Clans" width="100%" />
+  <img src="./docs/images/banner.png" alt="ClashPath — Acompanhe sua Vila no Clash of Clans" width="100%" />
 </p>
 
 <h1 align="center">Descubra exatamente quanto falta para maximizar sua vila — em 10 segundos.</h1>
@@ -17,7 +17,7 @@
 
 ---
 
-## Por que o Clash Tracker existe?
+## Por que o ClashPath existe?
 
 Quem joga Clash of Clans sabe o quanto é difícil ter clareza real sobre a evolução da vila:
 - *"Quantos dias faltam para os meus construtores fecharem esse Centro da Vila?"*
@@ -25,7 +25,7 @@ Quem joga Clash of Clans sabe o quanto é difícil ter clareza real sobre a evol
 - *"Quantos Minérios (azul, brilhante e estelar) ainda faltam para os Equipamentos dos meus Heróis?"*
 - *"Quanto falta para liberar o 6º Construtor (B.O.B.)?"*
 
-A maioria das ferramentas exige criar conta, configurar tokens ou atualizar dezenas de construções na mão. O **Clash Tracker** nasceu para eliminar toda essa fricção: você abre o site, cola o JSON oficial do jogo e tem imediatamente o raio-X completo da sua conta — com total privacidade, rodando 100% no seu navegador.
+A maioria das ferramentas exige criar conta, configurar tokens ou atualizar dezenas de construções na mão. O **ClashPath** nasceu para eliminar toda essa fricção: você abre o site, cola o JSON oficial do jogo e tem imediatamente o raio-X completo da sua conta — com total privacidade, rodando 100% no seu navegador.
 
 ---
 
@@ -66,7 +66,7 @@ Cada construção, defesa, armadilha, muro, Centro da Vila e Casa do Construtor 
 
 ---
 
-## O que torna o Clash Tracker diferente
+## O que torna o ClashPath diferente
 
 | Recurso | O que resolve na prática |
 | :--- | :--- |
@@ -83,38 +83,19 @@ Cada construção, defesa, armadilha, muro, Centro da Vila e Casa do Construtor 
 ## Como usar (em 3 passos)
 
 1. No **Clash of Clans**, vá em **Configurações → Mais Configurações → Exportar dados → Copiar**.
-2. Abra o **Clash Tracker**, clique em **Importar JSON do Jogo** e cole (ou teste na hora com a **vila de exemplo** em 1 clique).
+2. Abra o **ClashPath**, clique em **Importar JSON do Jogo** e cole (ou teste na hora com a **vila de exemplo** em 1 clique).
 3. Acompanhe o progresso, veja seus timers ao vivo, filtre o que falta e compartilhe o card da sua vila no clã.
 
 ---
 
 ## Como o projeto foi construído
 
-O Clash Tracker foi pensado desde o início em torno de dois pilares: **velocidade instantânea** e **zero dependência de servidor**.
+O ClashPath foi pensado desde o início em torno de dois pilares: **velocidade instantânea** e **zero dependência de servidor**.
 
 - **100% Client-Side no Navegador:** Desenvolvido com **React, TypeScript, Vite e Tailwind CSS**. Tudo roda direto no dispositivo do jogador salvando no `localStorage` — sem backend, sem banco de dados e sem rastreamento.
 - **Dados Oficiais Sincronizados:** Custos, tempos de melhoria e limites de cada Centro da Vila e Casa do Construtor são sincronizados diretamente dos dados oficiais do Clash of Clans por script, facilitando futuras atualizações de balanceamento.
 - **Otimização Pesada de Imagens:** Mais de **1,8 GB** de artes originais do Supercell Fan Kit (PNGs em 4K/10K) passaram por um pipeline próprio em Python/Pillow que recortou margens vazias, removeu fundos brancos e converteu tudo para **1.031 sprites `.webp` nítidos pesando apenas ~9 MB no total**.
 - **PWA Instalável:** Conta com manifesto web e Service Worker próprio que faz cache local dos sprites para abrir quase instantaneamente, inclusive offline.
-
-<details>
-<summary><strong>Para desenvolvedores: rodar localmente e publicar na Vercel</strong></summary>
-
-```bash
-# Rodar localmente (Node.js 20+)
-cd codigo/frontend
-npm install
-npm run dev
-
-# Rodar testes unitários e build de produção
-npm test
-npm run build
-```
-
-- **Deploy na Vercel:** Configure o **Root Directory** como `codigo/frontend` (Framework: `Vite`, Build: `npm run build`, Output: `dist`). Scripts auxiliares (`scripts/`) e documentação (`docs/`) ficam isolados fora do frontend publicado.
-- **Atualizar preços e tempos oficiais:** `node scripts/syncOfficialData.mjs`
-
-</details>
 
 ---
 
