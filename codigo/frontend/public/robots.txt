@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://clashpath.vercel.app/sitemap.xml

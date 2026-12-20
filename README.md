@@ -15,6 +15,12 @@
   Paste the official JSON exported straight from Clash of Clans and watch your entire <strong>Home Village (TH 1–19)</strong> and <strong>Builder Base (BH 1–10)</strong> come to life.
 </p>
 
+<p align="center">
+  <a href="https://clashpath.vercel.app">
+    <img src="https://img.shields.io/badge/🚀_Open_ClashPath-clashpath.vercel.app-f59e0b?style=for-the-badge&labelColor=0f172a" alt="Open ClashPath — clashpath.vercel.app" />
+  </a>
+</p>
+
 ---
 
 ## The Problem
@@ -83,7 +89,7 @@ Every building, defense, trap, wall, Town Hall, and Builder Hall automatically u
 ## How It Works (3 Steps)
 
 1. In **Clash of Clans**, open **Settings → More Settings → Data Export → Copy**.
-2. Open **ClashPath**, click **Import Game JSON**, and paste (or try the built-in **Sample Village** in 1 click).
+2. Open **[ClashPath](https://clashpath.vercel.app)**, click **Import Game JSON**, and paste (or try the built-in **Sample Village** in 1 click).
 3. Plan your next upgrades, track active timers, filter by what's pending, and share your progress card with your clan.
 
 ---

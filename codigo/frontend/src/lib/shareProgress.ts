@@ -141,6 +141,7 @@ export function buildShareSummaryText(params: {
     );
   }
   lines.push(`⏱️ ${timeParts.join(' · ')}`);
+  lines.push('🔗 https://clashpath.vercel.app');
 
   return lines.join('\n');
 }
@@ -392,12 +393,23 @@ export async function renderProgressCardPng(params: {
 
   // Brand mark bottom-right
   const brandText = 'ClashPath';
+  const brandUrl = 'clashpath.vercel.app';
   ctx.fillStyle = '#f8fafc';
   ctx.font = '800 20px system-ui, -apple-system, Segoe UI, sans-serif';
   const brandW = ctx.measureText(brandText).width;
-  ctx.fillText(brandText, width - 64 - brandW, footerY + 34);
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '600 13px system-ui, -apple-system, Segoe UI, sans-serif';
+  const urlW = ctx.measureText(brandUrl).width;
+  const blockW = Math.max(brandW, urlW);
+
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = '800 20px system-ui, -apple-system, Segoe UI, sans-serif';
+  ctx.fillText(brandText, width - 64 - brandW, footerY + 24);
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '600 13px system-ui, -apple-system, Segoe UI, sans-serif';
+  ctx.fillText(brandUrl, width - 64 - urlW, footerY + 44);
   if (logoImg) {
-    ctx.drawImage(logoImg, width - 64 - brandW - 38, footerY + 10, 30, 30);
+    ctx.drawImage(logoImg, width - 64 - blockW - 42, footerY + 10, 34, 34);
   }
 
   return new Promise((resolve, reject) => {

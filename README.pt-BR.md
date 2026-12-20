@@ -15,6 +15,12 @@
   Cole o JSON oficial exportado direto do Clash of Clans e veja toda a sua <strong>Vila Principal (CV 1–19)</strong> e <strong>Base do Construtor (CC 1–10)</strong> ganharem vida instantaneamente.
 </p>
 
+<p align="center">
+  <a href="https://clashpath.vercel.app">
+    <img src="https://img.shields.io/badge/🚀_Acessar_ClashPath-clashpath.vercel.app-f59e0b?style=for-the-badge&labelColor=0f172a" alt="Acessar ClashPath — clashpath.vercel.app" />
+  </a>
+</p>
+
 ---
 
 ## Por que o ClashPath existe?
@@ -83,7 +89,7 @@ Cada construção, defesa, armadilha, muro, Centro da Vila e Casa do Construtor 
 ## Como usar (em 3 passos)
 
 1. No **Clash of Clans**, vá em **Configurações → Mais Configurações → Exportar dados → Copiar**.
-2. Abra o **ClashPath**, clique em **Importar JSON do Jogo** e cole (ou teste na hora com a **vila de exemplo** em 1 clique).
+2. Abra o **[ClashPath](https://clashpath.vercel.app)**, clique em **Importar JSON do Jogo** e cole (ou teste na hora com a **vila de exemplo** em 1 clique).
 3. Acompanhe o progresso, veja seus timers ao vivo, filtre o que falta e compartilhe o card da sua vila no clã.
 
 ---
