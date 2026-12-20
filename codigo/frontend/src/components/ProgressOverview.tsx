@@ -1,5 +1,19 @@
-import { BrickWall, Clock, Coins, Droplet, Flame, TrendingUp } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import {
+  BrickWall,
+  Castle,
+  Clock,
+  Coins,
+  Droplet,
+  Flame,
+  Hammer,
+  TrendingUp,
+} from 'lucide-react';
 import { CATEGORY_META } from '../data/catalog';
+import {
+  getBuilderHallSpriteCandidates,
+  getTownHallSpriteCandidates,
+} from '../lib/assetResolver';
 import { formatDuration, formatPercent, formatResource } from '../lib/formatters';
 import { TRANSLATIONS } from '../lib/i18n';
 import { estimateEffectiveBuilderTimeSeconds } from '../lib/progressCalculator';
@@ -41,57 +55,107 @@ export function ProgressOverview({
     effectiveApprentice
   );
 
+  const hallCandidates = useMemo(
+    () =>
+      isBuilder
+        ? getBuilderHallSpriteCandidates(hallLevel)
+        : getTownHallSpriteCandidates(hallLevel),
+    [isBuilder, hallLevel]
+  );
+  const hallSpriteKey = `${isBuilder ? 'bh' : 'th'}:${hallLevel}`;
+  const [hallFallback, setHallFallback] = useState<{ key: string; idx: number }>(
+    { key: hallSpriteKey, idx: 0 }
+  );
+  const hallSpriteIdx =
+    hallFallback.key === hallSpriteKey ? hallFallback.idx : 0;
+  const hallSpriteSrc = hallCandidates[hallSpriteIdx];
+
   return (
     <section className="space-y-4">
       {/* Top 3 Hero Metric Cards */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {/* Overall Progress */}
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-950 p-5 shadow-sm dark:shadow-lg">
-          <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              <TrendingUp
-                className={`h-4 w-4 ${
-                  isBuilder
-                    ? 'text-sky-500 dark:text-sky-400'
-                    : 'text-amber-500 dark:text-amber-400'
-                }`}
+        <div className="flex items-center gap-4 rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-950 p-5 shadow-sm dark:shadow-lg">
+          <div
+            className={`relative flex h-18 w-18 shrink-0 items-center justify-center overflow-hidden rounded-2xl border bg-gradient-to-br shadow-inner ${
+              isBuilder
+                ? 'from-sky-500/20 to-indigo-200/60 dark:from-sky-500/20 dark:to-indigo-950/60 border-sky-400/50 dark:border-sky-500/35'
+                : 'from-amber-500/20 to-orange-200/60 dark:from-amber-500/20 dark:to-orange-950/60 border-amber-400/50 dark:border-amber-500/35'
+            }`}
+            title={`${hallLabel} ${hallLevel}`}
+          >
+            {hallSpriteSrc ? (
+              <img
+                key={hallSpriteSrc}
+                src={hallSpriteSrc}
+                alt={`${hallLabel} ${hallLevel}`}
+                className="h-full w-full object-contain p-1"
+                onError={() =>
+                  setHallFallback((prev) => ({
+                    key: hallSpriteKey,
+                    idx: prev.key === hallSpriteKey ? prev.idx + 1 : 1,
+                  }))
+                }
               />
-              {t.overallProgress(hallLabel, hallLevel)}
-            </span>
-            <span
-              className={`text-2xl font-extrabold ${
-                isBuilder
-                  ? 'text-sky-600 dark:text-sky-400'
-                  : 'text-amber-600 dark:text-amber-400'
-              }`}
-            >
-              {formatPercent(summary.overallPercent, language)}
-            </span>
-          </div>
-
-          <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-            <div
-              className={`h-full rounded-full transition-all duration-500 ${
-                isBuilder
-                  ? 'bg-gradient-to-r from-sky-500 via-cyan-400 to-emerald-400'
-                  : 'bg-gradient-to-r from-amber-500 via-yellow-400 to-emerald-500'
-              }`}
-              style={{ width: `${Math.min(100, summary.overallPercent)}%` }}
-            />
-          </div>
-
-          <div className="mt-3 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span>
-              {t.levelsCompleted(
-                summary.completedLevels.toLocaleString(locale),
-                summary.totalLevels.toLocaleString(locale)
-              )}
-            </span>
-            {goldPassDiscount > 0 && (
-              <span className="rounded bg-amber-500/15 px-1.5 py-0.5 font-semibold text-amber-700 dark:text-amber-300">
-                {t.discountActive(goldPassDiscount)}
-              </span>
+            ) : isBuilder ? (
+              <Hammer className="h-7 w-7 text-sky-600 dark:text-sky-400" />
+            ) : (
+              <Castle className="h-7 w-7 text-amber-600 dark:text-amber-400" />
             )}
+            <span className="absolute right-1 bottom-1 rounded bg-slate-900/90 dark:bg-slate-950/90 px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-amber-300 ring-1 ring-slate-700/80">
+              {hallLabel} {hallLevel}
+            </span>
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 truncate text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <TrendingUp
+                  className={`h-4 w-4 shrink-0 ${
+                    isBuilder
+                      ? 'text-sky-500 dark:text-sky-400'
+                      : 'text-amber-500 dark:text-amber-400'
+                  }`}
+                />
+                <span className="truncate">
+                  {t.overallProgress(hallLabel, hallLevel)}
+                </span>
+              </span>
+              <span
+                className={`shrink-0 text-2xl font-extrabold ${
+                  isBuilder
+                    ? 'text-sky-600 dark:text-sky-400'
+                    : 'text-amber-600 dark:text-amber-400'
+                }`}
+              >
+                {formatPercent(summary.overallPercent, language)}
+              </span>
+            </div>
+
+            <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+              <div
+                className={`h-full rounded-full transition-all duration-500 ${
+                  isBuilder
+                    ? 'bg-gradient-to-r from-sky-500 via-cyan-400 to-emerald-400'
+                    : 'bg-gradient-to-r from-amber-500 via-yellow-400 to-emerald-500'
+                }`}
+                style={{ width: `${Math.min(100, summary.overallPercent)}%` }}
+              />
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-1 text-xs text-slate-500 dark:text-slate-400">
+              <span>
+                {t.levelsCompleted(
+                  summary.completedLevels.toLocaleString(locale),
+                  summary.totalLevels.toLocaleString(locale)
+                )}
+              </span>
+              {goldPassDiscount > 0 && (
+                <span className="rounded bg-amber-500/15 px-1.5 py-0.5 font-semibold text-amber-700 dark:text-amber-300">
+                  {t.discountActive(goldPassDiscount)}
+                </span>
+              )}
+            </div>
           </div>
         </div>
 

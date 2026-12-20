@@ -10,7 +10,10 @@ import {
   Shield,
   Swords,
 } from 'lucide-react';
-import { getSpriteCandidates } from '../lib/assetResolver';
+import {
+  getSpriteCandidates,
+  hasBrokenLevelZeroSprite,
+} from '../lib/assetResolver';
 import { Category, HomeCategory, Language } from '../types/game';
 
 interface BuildingSpriteProps {
@@ -152,7 +155,9 @@ export function BuildingSprite({
           loading="lazy"
           decoding="async"
           className={`h-full w-full object-contain p-0.5 transition-opacity ${
-            level === 0 ? 'opacity-45 grayscale-[45%]' : ''
+            level === 0 && !hasBrokenLevelZeroSprite(category, slug)
+              ? 'opacity-45 grayscale-[45%]'
+              : ''
           }`}
           onError={() =>
             setFallbackState((prev) => ({

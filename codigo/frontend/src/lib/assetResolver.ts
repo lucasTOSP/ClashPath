@@ -14,6 +14,22 @@ const SINGLE_SPRITE_CATEGORIES = new Set<Category>([
 ]);
 
 /**
+ * Entities that have a dedicated "broken / ruined" sprite at level 0
+ * before being rebuilt in-game (Builder Base Gem Mine and Clock Tower).
+ */
+const BROKEN_LEVEL_ZERO_ENTITIES = new Set<string>([
+  'bb_resources:gem_mine',
+  'bb_resources:clock_tower',
+]);
+
+export function hasBrokenLevelZeroSprite(
+  category: Category,
+  slug: string
+): boolean {
+  return BROKEN_LEVEL_ZERO_ENTITIES.has(`${category}:${slug}`);
+}
+
+/**
  * Returns the ordered list of sprite URL candidates for a given entity and level.
  * Home Village: /assets/<category>/<slug>/lvl_<level>.webp (or default.webp)
  * Builder Base: /assets/builder_base/<category>/<slug>/lvl_<level>.webp
@@ -35,6 +51,11 @@ export function getSpriteCandidates(
     candidates.push(`${folderPath}/default.webp`);
     candidates.push(`${folderPath}/default.png`);
     return candidates;
+  }
+
+  if (safeLevel === 0 && hasBrokenLevelZeroSprite(category, slug)) {
+    candidates.push(`${folderPath}/lvl_0.webp`);
+    candidates.push(`${folderPath}/lvl_0.png`);
   }
 
   const targetLevel = safeLevel > 0 ? safeLevel : 1;

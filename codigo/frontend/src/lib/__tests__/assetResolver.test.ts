@@ -50,6 +50,21 @@ describe('assetResolver', () => {
     );
   });
 
+  it('resolves broken (lvl_0) sprites for unbuilt Gem Mine and Clock Tower', () => {
+    expect(getSpriteCandidates('bb_resources', 'gem_mine', 0)[0]).toBe(
+      '/assets/builder_base/resources/gem_mine/lvl_0.webp'
+    );
+    expect(getSpriteCandidates('bb_resources', 'gem_mine', 1)[0]).toBe(
+      '/assets/builder_base/resources/gem_mine/lvl_1.webp'
+    );
+    expect(getSpriteCandidates('bb_resources', 'clock_tower', 0)[0]).toBe(
+      '/assets/builder_base/resources/clock_tower/lvl_0.webp'
+    );
+    expect(getSpriteCandidates('bb_resources', 'clock_tower', 1)[0]).toBe(
+      '/assets/builder_base/resources/clock_tower/lvl_1.webp'
+    );
+  });
+
   it('resolves Village Helper sprites', () => {
     expect(getHelperSpriteCandidates('builder_apprentice')[0]).toBe(
       '/assets/helpers/builder_apprentice/default.webp'

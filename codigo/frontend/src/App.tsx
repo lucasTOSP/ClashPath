@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { FileJson, Sparkles } from 'lucide-react';
 import { ActiveUpgradesPanel } from './components/ActiveUpgradesPanel';
-import { BackupModal } from './components/BackupModal';
 import { BobProgressCard } from './components/BobProgressCard';
 import { BuildingCard } from './components/BuildingCard';
 import { CategoryTabs } from './components/CategoryTabs';
@@ -75,7 +74,6 @@ export default function App() {
     EquipmentHeroKey | 'all'
   >('all');
   const [isImportOpen, setIsImportOpen] = useState(false);
-  const [isBackupOpen, setIsBackupOpen] = useState(false);
 
   const theme: ThemeMode = appState.preferences?.theme ?? DEFAULT_PREFERENCES.theme;
   const language: Language =
@@ -519,7 +517,6 @@ export default function App() {
         onChangeBuilderBaseBuilders={handleChangeBuilderBaseBuilders}
         onChangeDiscount={handleChangeDiscount}
         onOpenImportModal={() => setIsImportOpen(true)}
-        onOpenBackupModal={() => setIsBackupOpen(true)}
       />
 
       <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 sm:px-6">
@@ -691,14 +688,6 @@ export default function App() {
         onClose={() => setIsImportOpen(false)}
         onApplyToCurrent={handleApplyImportToCurrent}
         onCreateNewFromImport={handleCreateNewFromImport}
-      />
-
-      <BackupModal
-        isOpen={isBackupOpen}
-        appState={appState}
-        language={language}
-        onClose={() => setIsBackupOpen(false)}
-        onRestoreBackup={(restored) => setAppState(restored)}
       />
     </div>
   );

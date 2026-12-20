@@ -4,9 +4,7 @@ import {
   StorageLike,
   createDefaultAppState,
   createVillageProfile,
-  exportBackupJson,
   loadAppState,
-  parseBackupJson,
   resizeVillageForBh,
   resizeVillageForTh,
   saveAppState,
@@ -58,25 +56,6 @@ describe('storage', () => {
     expect(loaded.villages[1].builderBaseBuilders).toBe(3);
     expect(loaded.villages[1].gearUpsCompleted).toBe(3);
     expect(loaded.preferences).toEqual({ theme: 'light', language: 'en' });
-  });
-
-  it('exports and restores backup JSON cleanly including preferences', () => {
-    const state = createDefaultAppState();
-    state.villages[0].name = 'Vila Backup Teste';
-    state.villages[0].goldPassDiscount = 15;
-    state.preferences = { theme: 'light', language: 'en' };
-
-    const backupStr = exportBackupJson(state);
-    const restored = parseBackupJson(backupStr, 'en');
-
-    expect(restored.villages[0].name).toBe('Vila Backup Teste');
-    expect(restored.villages[0].goldPassDiscount).toBe(15);
-    expect(restored.preferences).toEqual({ theme: 'light', language: 'en' });
-
-    expect(() => parseBackupJson('not json', 'en')).toThrow(
-      'Invalid backup file: not a valid JSON file.'
-    );
-    expect(() => parseBackupJson('{"villages":[]}')).toThrow();
   });
 
   it('preserves all levels and merged buildings non-destructively when switching TH down or up', () => {

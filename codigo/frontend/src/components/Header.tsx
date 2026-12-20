@@ -1,8 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import {
   Castle,
   Check,
-  Download,
   Edit3,
   FileJson,
   Hammer,
@@ -16,10 +15,6 @@ import {
 } from 'lucide-react';
 import { MAX_BH, MIN_BH } from '../data/builderCatalog';
 import { MAX_TH, MIN_TH } from '../data/catalog';
-import {
-  getBuilderHallSpriteCandidates,
-  getTownHallSpriteCandidates,
-} from '../lib/assetResolver';
 import { TRANSLATIONS } from '../lib/i18n';
 import {
   BuilderBaseBuilderCount,
@@ -50,7 +45,6 @@ interface HeaderProps {
   onChangeBuilderBaseBuilders: (count: BuilderBaseBuilderCount) => void;
   onChangeDiscount: (discount: GoldPassDiscount) => void;
   onOpenImportModal: () => void;
-  onOpenBackupModal: () => void;
 }
 
 const DISCOUNTS: GoldPassDiscount[] = [0, 10, 15, 20];
@@ -76,32 +70,12 @@ export function Header({
   onChangeBuilderBaseBuilders,
   onChangeDiscount,
   onOpenImportModal,
-  onOpenBackupModal,
 }: HeaderProps) {
   const t = TRANSLATIONS[language];
   const [isEditingName, setIsEditingName] = useState(false);
   const [draftName, setDraftName] = useState(activeVillage.name);
 
   const isBuilder = villageMode === 'builder';
-  const currentHallLevel = isBuilder
-    ? activeVillage.builderHallLevel
-    : activeVillage.townHallLevel;
-
-  const hallCandidates = useMemo(
-    () =>
-      isBuilder
-        ? getBuilderHallSpriteCandidates(activeVillage.builderHallLevel)
-        : getTownHallSpriteCandidates(activeVillage.townHallLevel),
-    [isBuilder, activeVillage.builderHallLevel, activeVillage.townHallLevel]
-  );
-  const hallSpriteKey = `${isBuilder ? 'bh' : 'th'}:${currentHallLevel}`;
-  const [hallFallback, setHallFallback] = useState<{ key: string; idx: number }>(
-    { key: hallSpriteKey, idx: 0 }
-  );
-
-  const hallSpriteIdx =
-    hallFallback.key === hallSpriteKey ? hallFallback.idx : 0;
-  const hallSpriteSrc = hallCandidates[hallSpriteIdx];
 
   const startRename = () => {
     setDraftName(activeVillage.name);
@@ -122,47 +96,18 @@ export function Header({
         {/* Top Row: Brand + Mode Switcher + Preferences + Actions */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div
-              className={`relative flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl text-slate-950 shadow-lg ${
-                isBuilder
-                  ? 'bg-gradient-to-br from-sky-400 via-indigo-500 to-blue-700 shadow-sky-500/20 text-white'
-                  : 'bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600 shadow-amber-500/20'
-              }`}
-            >
-              {hallSpriteSrc ? (
-                <img
-                  key={hallSpriteSrc}
-                  src={hallSpriteSrc}
-                  alt={`${isBuilder ? t.bhShort : t.thShort} ${currentHallLevel}`}
-                  className="h-full w-full object-contain p-0.5"
-                  onError={() =>
-                    setHallFallback((prev) => ({
-                      key: hallSpriteKey,
-                      idx: prev.key === hallSpriteKey ? prev.idx + 1 : 1,
-                    }))
-                  }
-                />
-              ) : isBuilder ? (
-                <Hammer className="h-5 w-5" />
-              ) : (
-                <Castle className="h-5 w-5" />
-              )}
-              <span className="absolute right-0.5 bottom-0.5 rounded bg-slate-950/90 px-1 py-0.5 text-[9px] font-extrabold leading-none text-amber-300">
-                {currentHallLevel}
+            <img
+              src="/favicon.png"
+              alt="Clash Tracker"
+              className="h-10 w-10 shrink-0 rounded-xl shadow-md"
+            />
+            <div className="flex items-center gap-2">
+              <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+                Clash Tracker
+              </h1>
+              <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/30">
+                {t.thShort} 1–{MAX_TH} • {t.bhShort} 1–{MAX_BH}
               </span>
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
-                  Clash Tracker
-                </h1>
-                <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/30">
-                  {t.thShort} 1–{MAX_TH} • {t.bhShort} 1–{MAX_BH}
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                {t.appSubtitle}
-              </p>
             </div>
           </div>
 
@@ -200,14 +145,6 @@ export function Header({
             >
               <FileJson className="h-4 w-4" />
               {t.importJsonButton}
-            </button>
-            <button
-              type="button"
-              onClick={onOpenBackupModal}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 transition hover:border-slate-400 dark:hover:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-            >
-              <Download className="h-4 w-4 text-slate-500 dark:text-slate-400" />
-              {t.backupButton}
             </button>
           </div>
         </div>

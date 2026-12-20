@@ -8,7 +8,6 @@ import {
 } from '../types/game';
 
 interface Translations {
-  appSubtitle: string;
   homeVillageTab: string;
   builderBaseTab: string;
   thShort: string;
@@ -23,7 +22,6 @@ interface Translations {
   goldPassLabel: string;
   goldPassNone: string;
   importJsonButton: string;
-  backupButton: string;
   renameVillageTitle: string;
   addVillageTitle: string;
   deleteVillageTitle: string;
@@ -138,14 +136,6 @@ interface Translations {
   cancelButton: string;
   applyImportButton: string;
   genericJsonError: string;
-  // Backup Modal
-  backupModalTitle: string;
-  backupDesc: (count: number) => string;
-  exportBackupButton: string;
-  restoreBackupButton: string;
-  backupDownloadedMsg: string;
-  backupRestoredMsg: (count: number) => string;
-  backupGenericError: string;
   // Footer
   fanContentPrefix: string;
   fanContentLinkText: string;
@@ -158,7 +148,6 @@ interface Translations {
 }
 
 const PT_BR: Translations = {
-  appSubtitle: 'Vila Principal (CV 1–19) & Base do Construtor (CC 1–10)',
   homeVillageTab: 'Vila Principal',
   builderBaseTab: 'Base do Construtor',
   thShort: 'CV',
@@ -181,7 +170,6 @@ const PT_BR: Translations = {
   goldPassLabel: 'Bilhete Dourado:',
   goldPassNone: 'Sem',
   importJsonButton: 'Importar JSON do Jogo',
-  backupButton: 'Backup',
   renameVillageTitle: 'Renomear conta',
   addVillageTitle: 'Adicionar nova conta',
   deleteVillageTitle: 'Excluir conta atual',
@@ -330,16 +318,6 @@ const PT_BR: Translations = {
   cancelButton: 'Cancelar',
   applyImportButton: 'Aplicar Importação',
   genericJsonError: 'Erro ao interpretar o JSON fornecido.',
-  backupModalTitle: 'Backup e Restauração (localStorage)',
-  backupDesc: (count) =>
-    `Seus dados (Vila Principal e Base do Construtor) ficam salvos localmente no navegador (${count} ${
-      count > 1 ? 'contas' : 'conta'
-    }). Exporte um arquivo .json para guardar com segurança.`,
-  exportBackupButton: 'Exportar Backup (.json)',
-  restoreBackupButton: 'Restaurar Backup (.json)',
-  backupDownloadedMsg: 'Backup baixado com sucesso!',
-  backupRestoredMsg: (count) => `Backup restaurado com ${count} conta(s)!`,
-  backupGenericError: 'Erro ao restaurar backup.',
   fanContentPrefix:
     'Este material não é oficial e não é endossado pela Supercell. Para mais informações, consulte a',
   fanContentLinkText: 'Política de Conteúdo de Fãs da Supercell',
@@ -380,7 +358,6 @@ const PT_BR: Translations = {
 };
 
 const EN: Translations = {
-  appSubtitle: 'Home Village (TH 1–19) & Builder Base (BH 1–10)',
   homeVillageTab: 'Home Village',
   builderBaseTab: 'Builder Base',
   thShort: 'TH',
@@ -403,7 +380,6 @@ const EN: Translations = {
   goldPassLabel: 'Gold Pass:',
   goldPassNone: 'None',
   importJsonButton: 'Import Game JSON',
-  backupButton: 'Backup',
   renameVillageTitle: 'Rename account',
   addVillageTitle: 'Add new account',
   deleteVillageTitle: 'Delete current account',
@@ -552,16 +528,6 @@ const EN: Translations = {
   cancelButton: 'Cancel',
   applyImportButton: 'Apply Import',
   genericJsonError: 'Failed to parse the provided JSON.',
-  backupModalTitle: 'Backup & Restore (localStorage)',
-  backupDesc: (count) =>
-    `Your data (Home Village & Builder Base) is stored locally in your browser (${count} ${
-      count > 1 ? 'accounts' : 'account'
-    }). Export a .json file to keep a safe copy.`,
-  exportBackupButton: 'Export Backup (.json)',
-  restoreBackupButton: 'Restore Backup (.json)',
-  backupDownloadedMsg: 'Backup downloaded successfully!',
-  backupRestoredMsg: (count) => `Backup restored with ${count} account(s)!`,
-  backupGenericError: 'Failed to restore backup.',
   fanContentPrefix:
     'This material is unofficial and is not endorsed by Supercell. For more information see',
   fanContentLinkText: "Supercell's Fan Content Policy",
