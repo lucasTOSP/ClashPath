@@ -77,6 +77,7 @@ export function Header({
   const [isHeaderHidden, setIsHeaderHidden] = useState(false);
   const headerRef = useRef<HTMLElement | null>(null);
   const lastScrollYRef = useRef(0);
+  const upScrollAccumRef = useRef(0);
 
   const isBuilder = villageMode === 'builder';
 
@@ -89,10 +90,11 @@ export function Header({
       const currentY = Math.max(0, window.scrollY);
       const prevY = lastScrollYRef.current;
       const delta = currentY - prevY;
+      lastScrollYRef.current = currentY;
 
       if (currentY <= 48) {
+        upScrollAccumRef.current = 0;
         setIsHeaderHidden(false);
-        lastScrollYRef.current = currentY;
         return;
       }
 
@@ -100,7 +102,6 @@ export function Header({
       const maxScroll =
         document.documentElement.scrollHeight - window.innerHeight;
       if (maxScroll > 0 && currentY >= maxScroll - 8) {
-        lastScrollYRef.current = currentY;
         return;
       }
 
@@ -111,17 +112,24 @@ export function Header({
         (activeEl?.tagName === 'INPUT' || activeEl?.tagName === 'SELECT');
 
       if (isInteractingWithField) {
+        upScrollAccumRef.current = 0;
         setIsHeaderHidden(false);
-        lastScrollYRef.current = currentY;
         return;
       }
 
-      if (delta > 8 && currentY > 96) {
-        setIsHeaderHidden(true);
-        lastScrollYRef.current = currentY;
-      } else if (delta < -6) {
-        setIsHeaderHidden(false);
-        lastScrollYRef.current = currentY;
+      if (delta > 0) {
+        // Scrolling down: reset upward accumulator and hide once past threshold
+        upScrollAccumRef.current = 0;
+        if (delta > 4 && currentY > 110) {
+          setIsHeaderHidden(true);
+        }
+      } else if (delta < 0) {
+        // Scrolling up: require intentional upward scroll (~120px) before showing again
+        upScrollAccumRef.current += -delta;
+        if (upScrollAccumRef.current >= 120) {
+          setIsHeaderHidden(false);
+          upScrollAccumRef.current = 0;
+        }
       }
     };
 
@@ -154,7 +162,7 @@ export function Header({
   return (
     <header
       ref={headerRef}
-      className={`sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800/90 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md transition-[transform,translate,opacity,background-color,border-color] duration-300 ease-in-out will-change-transform ${
+      className={`sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800/90 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md transition-[transform,translate,opacity,background-color,border-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
         hideHeader
           ? '-translate-y-full opacity-0 pointer-events-none'
           : 'translate-y-0 opacity-100'
