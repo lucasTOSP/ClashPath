@@ -124,9 +124,9 @@ export function Header({
           setIsHeaderHidden(true);
         }
       } else if (delta < 0) {
-        // Scrolling up: require intentional upward scroll (~120px) before showing again
+        // Scrolling up: require intentional upward scroll (~300px) before showing again
         upScrollAccumRef.current += -delta;
-        if (upScrollAccumRef.current >= 120) {
+        if (upScrollAccumRef.current >= 300) {
           setIsHeaderHidden(false);
           upScrollAccumRef.current = 0;
         }
@@ -162,11 +162,10 @@ export function Header({
   return (
     <header
       ref={headerRef}
-      className={`sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800/90 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md transition-[transform,translate,opacity,background-color,border-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
-        hideHeader
+      className={`sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800/90 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md transition-[transform,translate,opacity,background-color,border-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${hideHeader
           ? '-translate-y-full opacity-0 pointer-events-none'
           : 'translate-y-0 opacity-100'
-      }`}
+        }`}
     >
       <div className="mx-auto flex max-w-7xl flex-col gap-2.5 px-3.5 py-2.5 sm:gap-3 sm:px-6 sm:py-3.5">
         {/* Top Row: Brand + Mode Switcher + Preferences + Actions */}
@@ -233,11 +232,10 @@ export function Header({
               <button
                 type="button"
                 onClick={() => onChangeMode('home')}
-                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
-                  !isBuilder
+                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${!isBuilder
                     ? 'bg-amber-500 text-slate-950 shadow-sm'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
+                  }`}
               >
                 <Castle className="h-3.5 w-3.5" />
                 {t.homeVillageTab}
@@ -245,11 +243,10 @@ export function Header({
               <button
                 type="button"
                 onClick={() => onChangeMode('builder')}
-                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
-                  isBuilder
+                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${isBuilder
                     ? 'bg-sky-500 text-white shadow-sm'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
+                  }`}
               >
                 <Hammer className="h-3.5 w-3.5" />
                 {t.builderBaseTab}
@@ -391,43 +388,41 @@ export function Header({
               <div className="inline-flex rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 p-0.5">
                 {isBuilder
                   ? BB_BUILDERS.map((count) => {
-                      const active = activeVillage.builderBaseBuilders === count;
-                      return (
-                        <button
-                          key={count}
-                          type="button"
-                          onClick={() => onChangeBuilderBaseBuilders(count)}
-                          title={t.builderBaseBuildersTooltip(count)}
-                          className={`rounded-md px-2 py-1 text-xs font-semibold transition cursor-pointer ${
-                            active
-                              ? 'bg-sky-500 text-white shadow-sm'
-                              : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    const active = activeVillage.builderBaseBuilders === count;
+                    return (
+                      <button
+                        key={count}
+                        type="button"
+                        onClick={() => onChangeBuilderBaseBuilders(count)}
+                        title={t.builderBaseBuildersTooltip(count)}
+                        className={`rounded-md px-2 py-1 text-xs font-semibold transition cursor-pointer ${active
+                            ? 'bg-sky-500 text-white shadow-sm'
+                            : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                           }`}
-                        >
-                          {count}
-                        </button>
-                      );
-                    })
+                      >
+                        {count}
+                      </button>
+                    );
+                  })
                   : HOME_BUILDERS.map((count) => {
-                      const active = activeVillage.homeBuilders === count;
-                      return (
-                        <button
-                          key={count}
-                          type="button"
-                          onClick={() => onChangeHomeBuilders(count)}
-                          title={t.homeBuildersTooltip(count)}
-                          className={`rounded-md px-2 py-1 text-xs font-semibold transition cursor-pointer ${
-                            active
-                              ? count === 6
-                                ? 'bg-emerald-500 text-slate-950 shadow-sm'
-                                : 'bg-amber-500 text-slate-950 shadow-sm'
-                              : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    const active = activeVillage.homeBuilders === count;
+                    return (
+                      <button
+                        key={count}
+                        type="button"
+                        onClick={() => onChangeHomeBuilders(count)}
+                        title={t.homeBuildersTooltip(count)}
+                        className={`rounded-md px-2 py-1 text-xs font-semibold transition cursor-pointer ${active
+                            ? count === 6
+                              ? 'bg-emerald-500 text-slate-950 shadow-sm'
+                              : 'bg-amber-500 text-slate-950 shadow-sm'
+                            : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                           }`}
-                        >
-                          {count === 6 ? '6 ★' : count}
-                        </button>
-                      );
-                    })}
+                      >
+                        {count === 6 ? '6 ★' : count}
+                      </button>
+                    );
+                  })}
               </div>
             </div>
 
@@ -445,11 +440,10 @@ export function Header({
                         key={d}
                         type="button"
                         onClick={() => onChangeDiscount(d)}
-                        className={`rounded-md px-2 py-1 text-xs font-semibold transition cursor-pointer ${
-                          active
+                        className={`rounded-md px-2 py-1 text-xs font-semibold transition cursor-pointer ${active
                             ? 'bg-amber-500 text-slate-950 shadow-sm'
                             : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                        }`}
+                          }`}
                       >
                         {d === 0 ? t.goldPassNone : `-${d}%`}
                       </button>
