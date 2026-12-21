@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Castle,
   Check,
@@ -74,8 +74,69 @@ export function Header({
   const t = TRANSLATIONS[language];
   const [isEditingName, setIsEditingName] = useState(false);
   const [draftName, setDraftName] = useState(activeVillage.name);
+  const [isHeaderHidden, setIsHeaderHidden] = useState(false);
+  const headerRef = useRef<HTMLElement | null>(null);
+  const lastScrollYRef = useRef(0);
 
   const isBuilder = villageMode === 'builder';
+
+  useEffect(() => {
+    lastScrollYRef.current = Math.max(0, window.scrollY);
+    let ticking = false;
+
+    const updateVisibility = () => {
+      ticking = false;
+      const currentY = Math.max(0, window.scrollY);
+      const prevY = lastScrollYRef.current;
+      const delta = currentY - prevY;
+
+      if (currentY <= 48) {
+        setIsHeaderHidden(false);
+        lastScrollYRef.current = currentY;
+        return;
+      }
+
+      // Ignore iOS/Android bottom rubber-band bounce
+      const maxScroll =
+        document.documentElement.scrollHeight - window.innerHeight;
+      if (maxScroll > 0 && currentY >= maxScroll - 8) {
+        lastScrollYRef.current = currentY;
+        return;
+      }
+
+      // Keep header open while actively typing or using a dropdown inside it
+      const activeEl = document.activeElement;
+      const isInteractingWithField =
+        Boolean(activeEl && headerRef.current?.contains(activeEl)) &&
+        (activeEl?.tagName === 'INPUT' || activeEl?.tagName === 'SELECT');
+
+      if (isInteractingWithField) {
+        setIsHeaderHidden(false);
+        lastScrollYRef.current = currentY;
+        return;
+      }
+
+      if (delta > 8 && currentY > 96) {
+        setIsHeaderHidden(true);
+        lastScrollYRef.current = currentY;
+      } else if (delta < -6) {
+        setIsHeaderHidden(false);
+        lastScrollYRef.current = currentY;
+      }
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(updateVisibility);
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const hideHeader = isHeaderHidden && !isEditingName;
 
   const startRename = () => {
     setDraftName(activeVillage.name);
@@ -91,21 +152,26 @@ export function Header({
   };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800/90 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md transition-colors">
-      <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3.5 sm:px-6">
+    <header
+      ref={headerRef}
+      className={`sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800/90 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md transition-[transform,background-color,border-color] duration-300 ease-out will-change-transform ${
+        hideHeader ? '-translate-y-full pointer-events-none' : 'translate-y-0'
+      }`}
+    >
+      <div className="mx-auto flex max-w-7xl flex-col gap-2.5 px-3.5 py-2.5 sm:gap-3 sm:px-6 sm:py-3.5">
         {/* Top Row: Brand + Mode Switcher + Preferences + Actions */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3">
             <img
               src="/favicon.png"
               alt="ClashPath"
-              className="h-10 w-10 shrink-0 rounded-xl shadow-md"
+              className="h-9 w-9 shrink-0 rounded-xl shadow-md sm:h-10 sm:w-10"
             />
             <div className="flex items-center gap-2">
-              <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+              <h1 className="text-base font-bold tracking-tight text-slate-900 dark:text-white sm:text-lg">
                 ClashPath
               </h1>
-              <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/30">
+              <span className="hidden rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/30 sm:inline-flex">
                 {t.thShort} 1–{MAX_TH} • {t.bhShort} 1–{MAX_BH}
               </span>
             </div>
