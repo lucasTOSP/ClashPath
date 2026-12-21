@@ -154,8 +154,10 @@ export function Header({
   return (
     <header
       ref={headerRef}
-      className={`sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800/90 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md transition-[transform,background-color,border-color] duration-300 ease-out will-change-transform ${
-        hideHeader ? '-translate-y-full pointer-events-none' : 'translate-y-0'
+      className={`sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800/90 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md transition-[transform,translate,opacity,background-color,border-color] duration-300 ease-in-out will-change-transform ${
+        hideHeader
+          ? '-translate-y-full opacity-0 pointer-events-none'
+          : 'translate-y-0 opacity-100'
       }`}
     >
       <div className="mx-auto flex max-w-7xl flex-col gap-2.5 px-3.5 py-2.5 sm:gap-3 sm:px-6 sm:py-3.5">
