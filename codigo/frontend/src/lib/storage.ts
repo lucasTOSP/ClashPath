@@ -21,6 +21,7 @@ import {
   Language,
   PlannedUpgradeItem,
   PlannerLane,
+  ProgressMetricMode,
   ProgressSnapshot,
   ThemeMode,
   VillageItemState,
@@ -35,6 +36,7 @@ const STORAGE_VERSION = 1;
 export const DEFAULT_PREFERENCES: AppPreferences = {
   theme: 'dark',
   language: 'pt-BR',
+  progressMetric: 'time',
 };
 
 export interface StorageLike {
@@ -177,6 +179,10 @@ function isValidLanguage(val: unknown): val is Language {
   return val === 'pt-BR' || val === 'en';
 }
 
+function isValidProgressMetric(val: unknown): val is ProgressMetricMode {
+  return val === 'time' || val === 'levels';
+}
+
 function sanitizeHelpers(raw: unknown): HelpersState {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return { ...DEFAULT_HELPERS };
@@ -299,6 +305,9 @@ function sanitizePreferences(raw: unknown): AppPreferences {
     language: isValidLanguage(prefs.language)
       ? prefs.language
       : DEFAULT_PREFERENCES.language,
+    progressMetric: isValidProgressMetric(prefs.progressMetric)
+      ? prefs.progressMetric
+      : DEFAULT_PREFERENCES.progressMetric,
   };
 }
 
@@ -431,10 +440,21 @@ function toDateKey(nowMs: number): string {
  */
 export function createProgressSnapshot(
   village: VillageProfile,
-  nowMs = Date.now()
+  nowMs = Date.now(),
+  metricMode: ProgressMetricMode = 'time'
 ): ProgressSnapshot {
-  const homeSummary = calculateVillageProgress(village, 'home');
-  const builderSummary = calculateVillageProgress(village, 'builder');
+  const homeSummary = calculateVillageProgress(
+    village,
+    'home',
+    undefined,
+    metricMode
+  );
+  const builderSummary = calculateVillageProgress(
+    village,
+    'builder',
+    undefined,
+    metricMode
+  );
   const categories: Record<string, number> = {};
 
   for (const [cat, stats] of Object.entries(homeSummary.categories)) {
@@ -463,9 +483,10 @@ export function createProgressSnapshot(
  */
 export function recordProgressSnapshot(
   village: VillageProfile,
-  nowMs = Date.now()
+  nowMs = Date.now(),
+  metricMode: ProgressMetricMode = 'time'
 ): ProgressSnapshot[] {
-  const snapshot = createProgressSnapshot(village, nowMs);
+  const snapshot = createProgressSnapshot(village, nowMs, metricMode);
   const existing = village.history ?? [];
 
   if (snapshot.homeCompletedLevels === 0 && snapshot.builderPercent === 0) {

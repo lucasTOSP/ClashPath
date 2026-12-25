@@ -27,6 +27,7 @@ import {
   GoldPassDiscount,
   Language,
   OreCost,
+  ProgressMetricMode,
   ResourceType,
   VillageItemState,
   VillageMode,
@@ -38,6 +39,8 @@ interface BuildingCardProps {
   villageMode: VillageMode;
   hallLevel: number;
   goldPassDiscount: GoldPassDiscount;
+  progressMetric: ProgressMetricMode;
+  bobUnlocked?: boolean;
   itemState?: VillageItemState;
   onlyPending: boolean;
   manualEditEnabled: boolean;
@@ -121,6 +124,8 @@ export function BuildingCard({
   villageMode,
   hallLevel,
   goldPassDiscount,
+  progressMetric,
+  bobUnlocked = false,
   itemState,
   onlyPending,
   manualEditEnabled,
@@ -144,14 +149,15 @@ export function BuildingCard({
     entity,
     hallLevel,
     goldPassDiscount,
-    itemState
+    itemState,
+    progressMetric
   );
   const isAllMaxed = stats.maxedInstances === stats.totalInstances;
 
   if (onlyPending && isAllMaxed) return null;
 
   const representativeLevel = Math.max(...levels, 0);
-  const priorityTier = getEntityPriorityTier(entity);
+  const priorityTier = getEntityPriorityTier(entity, { bobUnlocked });
   const priorityBadgeStyle =
     priorityTier === 1
       ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-emerald-500/30'

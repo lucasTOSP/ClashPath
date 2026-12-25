@@ -22,6 +22,7 @@ import {
   EntityDefinition,
   GoldPassDiscount,
   OreCost,
+  ProgressMetricMode,
   ResourceType,
   VillageItemState,
   VillageMode,
@@ -127,14 +128,21 @@ export function getNextUpgradeInfo(
   };
 }
 
+function getOreWeight(ore?: OreCost): number {
+  if (!ore) return 0;
+  return ore.shiny + ore.glowy * 10 + ore.starry * 100;
+}
+
 /**
- * Calculates remaining costs, ores, and time for one entity across all its instances.
+ * Calculates remaining costs, ores, time, and completion metrics for one entity across all its instances.
+ * Base (undiscounted) time/cost values are used for % weighting so Gold Pass never distorts completion %.
  */
 export function calculateEntityRemaining(
   entity: EntityDefinition,
   hallLevel: number,
   discount: GoldPassDiscount,
-  itemState?: VillageItemState
+  itemState?: VillageItemState,
+  metricMode: ProgressMetricMode = 'time'
 ) {
   const maxCount = getEntityMaxCount(entity, hallLevel);
   const maxLevel = getMaxLevelForTh(entity, hallLevel);
@@ -142,6 +150,12 @@ export function calculateEntityRemaining(
 
   let completedLevels = 0;
   const totalLevels = maxCount * maxLevel;
+  let completedTimeSeconds = 0;
+  let totalTimeSeconds = 0;
+  let completedCost = 0;
+  let totalCost = 0;
+  let completedOreWeight = 0;
+  let totalOreWeight = 0;
   let remainingTimeSeconds = 0;
   const remainingCost = { gold: 0, elixir: 0, dark_elixir: 0 };
   const remainingOre: OreCost = { shiny: 0, glowy: 0, starry: 0 };
@@ -149,8 +163,31 @@ export function calculateEntityRemaining(
 
   const levelMap = new Map(entity.levels.map((l) => [l.level, l]));
 
+  let perInstanceTotalTime = 0;
+  let perInstanceTotalCost = 0;
+  let perInstanceTotalOreWeight = 0;
+  for (let l = 1; l <= maxLevel; l++) {
+    const spec = levelMap.get(l);
+    if (!spec) continue;
+    perInstanceTotalTime += spec.buildTimeSeconds;
+    perInstanceTotalCost += spec.cost;
+    perInstanceTotalOreWeight += getOreWeight(spec.oreCost);
+  }
+  totalTimeSeconds = maxCount * perInstanceTotalTime;
+  totalCost = maxCount * perInstanceTotalCost;
+  totalOreWeight = maxCount * perInstanceTotalOreWeight;
+
   for (const lvl of levels) {
     completedLevels += lvl;
+
+    for (let done = 1; done <= lvl; done++) {
+      const spec = levelMap.get(done);
+      if (!spec) continue;
+      completedTimeSeconds += spec.buildTimeSeconds;
+      completedCost += spec.cost;
+      completedOreWeight += getOreWeight(spec.oreCost);
+    }
+
     if (lvl >= maxLevel && maxLevel > 0) {
       maxedInstances++;
       continue;
@@ -172,10 +209,29 @@ export function calculateEntityRemaining(
     }
   }
 
+  const percentByLevels =
+    totalLevels > 0 ? (completedLevels / totalLevels) * 100 : 100;
+  const percentByTime =
+    totalTimeSeconds > 0
+      ? (completedTimeSeconds / totalTimeSeconds) * 100
+      : totalCost > 0
+      ? (completedCost / totalCost) * 100
+      : totalOreWeight > 0
+      ? (completedOreWeight / totalOreWeight) * 100
+      : percentByLevels;
+
   return {
     completedLevels,
     totalLevels,
-    percent: totalLevels > 0 ? (completedLevels / totalLevels) * 100 : 100,
+    completedTimeSeconds,
+    totalTimeSeconds,
+    completedCost,
+    totalCost,
+    completedOreWeight,
+    totalOreWeight,
+    percentByLevels,
+    percentByTime,
+    percent: metricMode === 'levels' ? percentByLevels : percentByTime,
     remainingTimeSeconds,
     remainingCost,
     remainingOre,
@@ -189,25 +245,47 @@ function calculateProgressForSet(
   categoriesOrder: Category[],
   hallLevel: number,
   discount: GoldPassDiscount,
-  itemsMap: Record<number, VillageItemState>
+  itemsMap: Record<number, VillageItemState>,
+  metricMode: ProgressMetricMode
 ): VillageProgressSummary {
   const categories: Record<string, CategoryProgress> = {};
+  const categoryWeightAccum: Record<
+    string,
+    {
+      completedCost: number;
+      totalCost: number;
+      completedOreWeight: number;
+      totalOreWeight: number;
+    }
+  > = {};
 
   for (const cat of categoriesOrder) {
     categories[cat] = {
       category: cat,
       completedLevels: 0,
       totalLevels: 0,
+      completedTimeSeconds: 0,
+      totalTimeSeconds: 0,
+      percentByLevels: 100,
+      percentByTime: 100,
       percent: 100,
       remainingTimeSeconds: 0,
       remainingCost: { gold: 0, elixir: 0, dark_elixir: 0 },
       maxedInstances: 0,
       totalInstances: 0,
     };
+    categoryWeightAccum[cat] = {
+      completedCost: 0,
+      totalCost: 0,
+      completedOreWeight: 0,
+      totalOreWeight: 0,
+    };
   }
 
   let overallCompleted = 0;
   let overallTotal = 0;
+  let overallCompletedTime = 0;
+  let overallTotalTime = 0;
   let overallTime = 0;
   let builderTimeSeconds = 0;
   let labTimeSeconds = 0;
@@ -224,11 +302,19 @@ function calculateProgressForSet(
     if (maxCount === 0 || maxLevel === 0) continue;
 
     const itemState = itemsMap[entity.id];
-    const stats = calculateEntityRemaining(entity, hallLevel, discount, itemState);
+    const stats = calculateEntityRemaining(
+      entity,
+      hallLevel,
+      discount,
+      itemState,
+      metricMode
+    );
 
     const catStats = categories[entity.category];
     catStats.completedLevels += stats.completedLevels;
     catStats.totalLevels += stats.totalLevels;
+    catStats.completedTimeSeconds += stats.completedTimeSeconds;
+    catStats.totalTimeSeconds += stats.totalTimeSeconds;
     catStats.remainingTimeSeconds += stats.remainingTimeSeconds;
     catStats.remainingCost.gold += stats.remainingCost.gold;
     catStats.remainingCost.elixir += stats.remainingCost.elixir;
@@ -236,9 +322,17 @@ function calculateProgressForSet(
     catStats.maxedInstances += stats.maxedInstances;
     catStats.totalInstances += stats.totalInstances;
 
+    const catAcc = categoryWeightAccum[entity.category];
+    catAcc.completedCost += stats.completedCost;
+    catAcc.totalCost += stats.totalCost;
+    catAcc.completedOreWeight += stats.completedOreWeight;
+    catAcc.totalOreWeight += stats.totalOreWeight;
+
     if (entity.category !== 'equipment') {
       overallCompleted += stats.completedLevels;
       overallTotal += stats.totalLevels;
+      overallCompletedTime += stats.completedTimeSeconds;
+      overallTotalTime += stats.totalTimeSeconds;
     }
     overallTime += stats.remainingTimeSeconds;
 
@@ -278,14 +372,37 @@ function calculateProgressForSet(
 
   for (const cat of categoriesOrder) {
     const c = categories[cat];
-    c.percent = c.totalLevels > 0 ? (c.completedLevels / c.totalLevels) * 100 : 100;
+    const acc = categoryWeightAccum[cat];
+    c.percentByLevels =
+      c.totalLevels > 0 ? (c.completedLevels / c.totalLevels) * 100 : 100;
+    c.percentByTime =
+      c.totalTimeSeconds > 0
+        ? (c.completedTimeSeconds / c.totalTimeSeconds) * 100
+        : acc.totalCost > 0
+        ? (acc.completedCost / acc.totalCost) * 100
+        : acc.totalOreWeight > 0
+        ? (acc.completedOreWeight / acc.totalOreWeight) * 100
+        : c.percentByLevels;
+    c.percent = metricMode === 'levels' ? c.percentByLevels : c.percentByTime;
   }
 
+  const overallPercentByLevels =
+    overallTotal > 0 ? (overallCompleted / overallTotal) * 100 : 100;
+  const overallPercentByTime =
+    overallTotalTime > 0
+      ? (overallCompletedTime / overallTotalTime) * 100
+      : overallPercentByLevels;
+
   return {
+    metricMode,
     overallPercent:
-      overallTotal > 0 ? (overallCompleted / overallTotal) * 100 : 100,
+      metricMode === 'levels' ? overallPercentByLevels : overallPercentByTime,
+    overallPercentByLevels,
+    overallPercentByTime,
     completedLevels: overallCompleted,
     totalLevels: overallTotal,
+    completedTimeSeconds: overallCompletedTime,
+    totalTimeSeconds: overallTotalTime,
     remainingTimeSeconds: overallTime,
     builderTimeSeconds,
     labTimeSeconds,
@@ -306,7 +423,8 @@ function calculateProgressForSet(
 export function calculateVillageProgress(
   village: VillageProfile,
   mode: VillageMode = 'home',
-  targetHallLevel?: number
+  targetHallLevel?: number,
+  metricMode: ProgressMetricMode = 'time'
 ): VillageProgressSummary {
   if (mode === 'builder') {
     const effectiveBh =
@@ -319,7 +437,8 @@ export function calculateVillageProgress(
       BUILDER_CATEGORIES_ORDER,
       effectiveBh,
       0,
-      village.builderItems ?? {}
+      village.builderItems ?? {},
+      metricMode
     );
   }
 
@@ -333,7 +452,8 @@ export function calculateVillageProgress(
     CATEGORIES_ORDER,
     effectiveTh,
     village.goldPassDiscount,
-    village.items ?? {}
+    village.items ?? {},
+    metricMode
   );
 }
 

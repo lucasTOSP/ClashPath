@@ -361,4 +361,41 @@ describe('progressCalculator', () => {
     expect(formatEstimatedDate(86400, 'pt-BR', fixedNow)).toBe('Amanhã');
     expect(formatEstimatedDate(86400 * 40, 'en', fixedNow)).toContain('2027');
   });
+
+  it('supports both Time/Cost weighted % (Clash Ninja style) and Level-count % accurately', () => {
+    const v = createVillageProfile('Metric Compare TH14', 14, 7);
+    // Max out all 325 Walls to Lv 15, leave all timed buildings at Lv 0
+    v.items[1000010] = { entityId: 1000010, levels: Array(325).fill(15) };
+
+    const byTime = calculateVillageProgress(v, 'home', undefined, 'time');
+    const byLevels = calculateVillageProgress(v, 'home', undefined, 'levels');
+
+    // In Time mode, Walls are tracked by Cost (100%) and do NOT inflate the timed overall % (0%)
+    expect(byTime.categories.walls.percent).toBe(100);
+    expect(byTime.overallPercent).toBe(0);
+    expect(byTime.completedTimeSeconds).toBe(0);
+    expect(byTime.totalTimeSeconds).toBeGreaterThan(0);
+
+    // In Levels mode, 325 x 15 = 4,875 levels heavily move overall %
+    expect(byLevels.overallPercent).toBeGreaterThan(50);
+
+    // For a single half-level building (e.g. Cannon Lv 10/20 at TH14), early levels take much less time than late levels
+    const cannon = CATALOG_BY_ID[1000008];
+    const halfByTime = calculateEntityRemaining(
+      cannon,
+      14,
+      0,
+      { entityId: 1000008, levels: Array(7).fill(10) },
+      'time'
+    );
+    const halfByLevels = calculateEntityRemaining(
+      cannon,
+      14,
+      0,
+      { entityId: 1000008, levels: Array(7).fill(10) },
+      'levels'
+    );
+    expect(halfByLevels.percent).toBeCloseTo(50, 1);
+    expect(halfByTime.percent).toBeLessThan(halfByLevels.percent);
+  });
 });

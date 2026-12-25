@@ -24,12 +24,18 @@ import {
   estimateEffectiveBuilderTimeSeconds,
   getActiveUpgrades,
 } from '../lib/progressCalculator';
-import { Language, VillageMode, VillageProfile } from '../types/game';
+import {
+  Language,
+  ProgressMetricMode,
+  VillageMode,
+  VillageProfile,
+} from '../types/game';
 import { BuildingSprite } from './BuildingSprite';
 
 interface MultiAccountDashboardProps {
   villages: VillageProfile[];
   activeVillageId: string;
+  progressMetric: ProgressMetricMode;
   language: Language;
   onSelectVillage: (id: string, mode?: VillageMode) => void;
   onCreateVillage: () => void;
@@ -39,6 +45,7 @@ interface MultiAccountDashboardProps {
 export function MultiAccountDashboard({
   villages,
   activeVillageId,
+  progressMetric,
   language,
   onSelectVillage,
   onCreateVillage,
@@ -51,8 +58,18 @@ export function MultiAccountDashboard({
 
   const accountStats = useMemo(() => {
     return villages.map((v) => {
-      const homeSummary = calculateVillageProgress(v, 'home');
-      const builderSummary = calculateVillageProgress(v, 'builder');
+      const homeSummary = calculateVillageProgress(
+        v,
+        'home',
+        undefined,
+        progressMetric
+      );
+      const builderSummary = calculateVillageProgress(
+        v,
+        'builder',
+        undefined,
+        progressMetric
+      );
       const homeActive = getActiveUpgrades(v, 'home', nowSeconds).filter(
         (u) => u.remainingSeconds > 0
       );
@@ -89,7 +106,7 @@ export function MultiAccountDashboard({
         estHomeBuilderTime,
       };
     });
-  }, [villages, nowSeconds]);
+  }, [villages, nowSeconds, progressMetric]);
 
   const allActiveTimers = useMemo(() => {
     const merged = accountStats.flatMap((acc) => [

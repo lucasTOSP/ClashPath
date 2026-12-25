@@ -36,6 +36,11 @@ interface Translations {
   switchLanguage: string;
   overallProgress: (hallLabel: string, level: number) => string;
   levelsCompleted: (done: string, total: string) => string;
+  timeCompleted: (done: string, total: string) => string;
+  metricByTimeLabel: string;
+  metricByLevelsLabel: string;
+  metricByTimeTooltip: string;
+  metricByLevelsTooltip: string;
   discountActive: (discount: number) => string;
   remainingTimeTitle: string;
   completedLabel: string;
@@ -271,6 +276,13 @@ const PT_BR: Translations = {
   switchLanguage: 'Mudar idioma para Inglês',
   overallProgress: (hall, lvl) => `Progresso Geral (${hall} ${lvl})`,
   levelsCompleted: (done, total) => `${done} de ${total} níveis concluídos`,
+  timeCompleted: (done, total) => `${done} de ${total} de tempo concluído`,
+  metricByTimeLabel: 'Por Tempo',
+  metricByLevelsLabel: 'Por Níveis',
+  metricByTimeTooltip:
+    'Pondera o progresso pelo tempo real de melhoria (e por custo nos Muros), estilo Clash Ninja',
+  metricByLevelsTooltip:
+    'Conta cada nível concluído com o mesmo peso (inclui Muros na barra geral)',
   discountActive: (d) => `-${d}% ativo`,
   remainingTimeTitle: 'Tempo Restante',
   completedLabel: 'Concluído!',
@@ -604,6 +616,13 @@ const EN: Translations = {
   switchLanguage: 'Switch language to Portuguese',
   overallProgress: (hall, lvl) => `Overall Progress (${hall} ${lvl})`,
   levelsCompleted: (done, total) => `${done} of ${total} levels completed`,
+  timeCompleted: (done, total) => `${done} of ${total} upgrade time completed`,
+  metricByTimeLabel: 'By Time',
+  metricByLevelsLabel: 'By Levels',
+  metricByTimeTooltip:
+    'Weights progress by real upgrade time (and resource cost for Walls), Clash Ninja style',
+  metricByLevelsTooltip:
+    'Counts every completed level equally (includes Walls in the overall bar)',
   discountActive: (d) => `-${d}% active`,
   remainingTimeTitle: 'Remaining Time',
   completedLabel: 'Maxed!',

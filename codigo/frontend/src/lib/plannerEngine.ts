@@ -20,6 +20,7 @@ import {
 } from '../types/game';
 import {
   applyGoldPassDiscount,
+  calculateBobProgress,
   getActiveUpgrades,
   getNormalizedInstanceLevels,
 } from './progressCalculator';
@@ -460,6 +461,9 @@ export function getGroupedPendingPlannerItems(
   const catalog = isBuilder ? BUILDER_CATALOG : CATALOG;
   const hallLevel = isBuilder ? village.builderHallLevel : village.townHallLevel;
   const itemsMap = isBuilder ? village.builderItems ?? {} : village.items ?? {};
+  const priorityOptions = {
+    bobUnlocked: isBuilder ? calculateBobProgress(village).isUnlocked : false,
+  };
 
   const cleanedPlanned = pruneCompletedPlannedItems(
     village,
@@ -512,7 +516,7 @@ export function getGroupedPendingPlannerItems(
       itemsMap[entity.id]
     );
     const lane = getEntityPlannerLane(entity);
-    const tier = getEntityPriorityTier(entity);
+    const tier = getEntityPriorityTier(entity, priorityOptions);
 
     // Group instances of this entity strictly by their current effective level
     const instancesByEffectiveLevel = new Map<number, number[]>();
@@ -565,8 +569,8 @@ export function getGroupedPendingPlannerItems(
   }
 
   groups.sort((a, b) => {
-    const wa = getPrioritySortWeight(a.entity);
-    const wb = getPrioritySortWeight(b.entity);
+    const wa = getPrioritySortWeight(a.entity, priorityOptions);
+    const wb = getPrioritySortWeight(b.entity, priorityOptions);
     if (wa !== wb) return wa - wb;
     if (a.entity.id === b.entity.id) {
       return a.primaryStep.fromLevel - b.primaryStep.fromLevel;

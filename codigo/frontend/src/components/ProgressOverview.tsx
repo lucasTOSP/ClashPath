@@ -33,6 +33,7 @@ import {
 import {
   Category,
   Language,
+  ProgressMetricMode,
   ProgressTargetMode,
   VillageMode,
   VillageProgressSummary,
@@ -44,6 +45,8 @@ interface ProgressOverviewProps {
   hallLevel: number;
   targetMode: ProgressTargetMode;
   onChangeTargetMode: (mode: ProgressTargetMode) => void;
+  progressMetric: ProgressMetricMode;
+  onChangeProgressMetric: (metric: ProgressMetricMode) => void;
   builderCount: number;
   builderApprenticeLevel?: number;
   labAssistantLevel?: number;
@@ -61,6 +64,8 @@ export function ProgressOverview({
   hallLevel,
   targetMode,
   onChangeTargetMode,
+  progressMetric,
+  onChangeProgressMetric,
   builderCount,
   builderApprenticeLevel = 0,
   labAssistantLevel = 0,
@@ -175,36 +180,65 @@ export function ProgressOverview({
               </span>
             </div>
 
-            {hallLevel < maxGameHall && (
-              <div className="mt-2 inline-flex rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-950/70 p-0.5 text-[11px]">
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+              {hallLevel < maxGameHall && (
+                <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-950/70 p-0.5 text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => onChangeTargetMode('current_hall')}
+                    className={`rounded-md px-2 py-0.5 font-semibold transition cursor-pointer ${
+                      !isFullMax
+                        ? isBuilder
+                          ? 'bg-sky-500 text-white shadow-sm'
+                          : 'bg-amber-500 text-slate-950 shadow-sm'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    {t.targetCurrentHall(hallLabel, hallLevel)}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onChangeTargetMode('full_max')}
+                    className={`rounded-md px-2 py-0.5 font-semibold transition cursor-pointer ${
+                      isFullMax
+                        ? isBuilder
+                          ? 'bg-sky-500 text-white shadow-sm'
+                          : 'bg-amber-500 text-slate-950 shadow-sm'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    {t.targetFullMax(hallLabel, maxGameHall)}
+                  </button>
+                </div>
+              )}
+
+              <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-950/70 p-0.5 text-[11px]">
                 <button
                   type="button"
-                  onClick={() => onChangeTargetMode('current_hall')}
+                  onClick={() => onChangeProgressMetric('time')}
+                  title={t.metricByTimeTooltip}
                   className={`rounded-md px-2 py-0.5 font-semibold transition cursor-pointer ${
-                    !isFullMax
-                      ? isBuilder
-                        ? 'bg-sky-500 text-white shadow-sm'
-                        : 'bg-amber-500 text-slate-950 shadow-sm'
+                    progressMetric === 'time'
+                      ? 'bg-emerald-500 text-slate-950 shadow-sm'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
-                  {t.targetCurrentHall(hallLabel, hallLevel)}
+                  {t.metricByTimeLabel}
                 </button>
                 <button
                   type="button"
-                  onClick={() => onChangeTargetMode('full_max')}
+                  onClick={() => onChangeProgressMetric('levels')}
+                  title={t.metricByLevelsTooltip}
                   className={`rounded-md px-2 py-0.5 font-semibold transition cursor-pointer ${
-                    isFullMax
-                      ? isBuilder
-                        ? 'bg-sky-500 text-white shadow-sm'
-                        : 'bg-amber-500 text-slate-950 shadow-sm'
+                    progressMetric === 'levels'
+                      ? 'bg-emerald-500 text-slate-950 shadow-sm'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
-                  {t.targetFullMax(hallLabel, maxGameHall)}
+                  {t.metricByLevelsLabel}
                 </button>
               </div>
-            )}
+            </div>
 
             <div className="mt-2.5 h-3 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
               <div
@@ -218,11 +252,22 @@ export function ProgressOverview({
             </div>
 
             <div className="mt-3 flex flex-wrap items-center justify-between gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-              <span>
-                {t.levelsCompleted(
-                  summary.completedLevels.toLocaleString(locale),
-                  summary.totalLevels.toLocaleString(locale)
-                )}
+              <span
+                title={
+                  progressMetric === 'time'
+                    ? t.metricByTimeTooltip
+                    : t.metricByLevelsTooltip
+                }
+              >
+                {progressMetric === 'time' && summary.totalTimeSeconds > 0
+                  ? t.timeCompleted(
+                      formatDuration(summary.completedTimeSeconds, language),
+                      formatDuration(summary.totalTimeSeconds, language)
+                    )
+                  : t.levelsCompleted(
+                      summary.completedLevels.toLocaleString(locale),
+                      summary.totalLevels.toLocaleString(locale)
+                    )}
               </span>
               <div className="flex items-center gap-1.5">
                 {goldPassDiscount > 0 && (

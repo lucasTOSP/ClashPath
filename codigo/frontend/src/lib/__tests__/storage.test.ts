@@ -27,12 +27,20 @@ describe('storage', () => {
     const initial = loadAppState(mem);
     expect(initial.villages).toHaveLength(1);
     expect(initial.activeVillageId).toBe(initial.villages[0].id);
-    expect(initial.preferences).toEqual({ theme: 'dark', language: 'pt-BR' });
+    expect(initial.preferences).toEqual({
+      theme: 'dark',
+      language: 'pt-BR',
+      progressMetric: 'time',
+    });
 
     mem.setItem(STORAGE_KEY, '{not valid json');
     const recovered = loadAppState(mem);
     expect(recovered.villages).toHaveLength(1);
-    expect(recovered.preferences).toEqual({ theme: 'dark', language: 'pt-BR' });
+    expect(recovered.preferences).toEqual({
+      theme: 'dark',
+      language: 'pt-BR',
+      progressMetric: 'time',
+    });
   });
 
   it('persists and reloads multiple villages, builder counts (6 Home / 3 BB), and preferences accurately', () => {
@@ -44,7 +52,7 @@ describe('storage', () => {
     second.gearUpsCompleted = 3;
     state.villages.push(second);
     state.activeVillageId = second.id;
-    state.preferences = { theme: 'light', language: 'en' };
+    state.preferences = { theme: 'light', language: 'en', progressMetric: 'levels' };
 
     saveAppState(state, mem);
     const loaded = loadAppState(mem);
@@ -56,7 +64,11 @@ describe('storage', () => {
     expect(loaded.villages[1].homeBuilders).toBe(6);
     expect(loaded.villages[1].builderBaseBuilders).toBe(3);
     expect(loaded.villages[1].gearUpsCompleted).toBe(3);
-    expect(loaded.preferences).toEqual({ theme: 'light', language: 'en' });
+    expect(loaded.preferences).toEqual({
+      theme: 'light',
+      language: 'en',
+      progressMetric: 'levels',
+    });
   });
 
   it('preserves all levels and merged buildings non-destructively when switching TH down or up', () => {

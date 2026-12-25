@@ -4,6 +4,8 @@ export type AppView = 'tracker' | 'planner' | 'analytics' | 'accounts';
 
 export type ProgressTargetMode = 'current_hall' | 'full_max';
 
+export type ProgressMetricMode = 'time' | 'levels';
+
 export type UpgradePriorityTier = 1 | 2 | 3 | 4;
 
 export type PlannerLane = 'builder' | 'laboratory' | 'pet_house';
@@ -247,6 +249,7 @@ export interface BobProgressSummary {
 export interface AppPreferences {
   theme: ThemeMode;
   language: Language;
+  progressMetric?: ProgressMetricMode;
 }
 
 export interface AppStorageState {
@@ -266,6 +269,10 @@ export interface CategoryProgress {
   category: Category;
   completedLevels: number;
   totalLevels: number;
+  completedTimeSeconds: number;
+  totalTimeSeconds: number;
+  percentByLevels: number;
+  percentByTime: number;
   percent: number;
   remainingTimeSeconds: number;
   remainingCost: ResourceCostMap;
@@ -274,9 +281,14 @@ export interface CategoryProgress {
 }
 
 export interface VillageProgressSummary {
+  metricMode: ProgressMetricMode;
   overallPercent: number;
+  overallPercentByLevels: number;
+  overallPercentByTime: number;
   completedLevels: number;
   totalLevels: number;
+  completedTimeSeconds: number;
+  totalTimeSeconds: number;
   remainingTimeSeconds: number;
   /** Remaining upgrade time excluding Laboratory & Pets (for Builder queue estimates) */
   builderTimeSeconds: number;

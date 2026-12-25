@@ -74,6 +74,7 @@ import {
   Language,
   ParsedImportResult,
   PlannedUpgradeItem,
+  ProgressMetricMode,
   ProgressTargetMode,
   SortOption,
   ThemeMode,
@@ -107,6 +108,10 @@ export default function App() {
   const theme: ThemeMode = appState.preferences?.theme ?? DEFAULT_PREFERENCES.theme;
   const language: Language =
     appState.preferences?.language ?? DEFAULT_PREFERENCES.language;
+  const progressMetric: ProgressMetricMode =
+    appState.preferences?.progressMetric ??
+    DEFAULT_PREFERENCES.progressMetric ??
+    'time';
   const t = TRANSLATIONS[language];
 
   const isBuilder = villageMode === 'builder';
@@ -147,8 +152,14 @@ export default function App() {
     targetMode === 'full_max' ? (isBuilder ? MAX_BH : MAX_TH) : undefined;
 
   const summary = useMemo(
-    () => calculateVillageProgress(activeVillage, villageMode, targetHallLevel),
-    [activeVillage, villageMode, targetHallLevel]
+    () =>
+      calculateVillageProgress(
+        activeVillage,
+        villageMode,
+        targetHallLevel,
+        progressMetric
+      ),
+    [activeVillage, villageMode, targetHallLevel, progressMetric]
   );
 
   const rushSummary = useMemo(
@@ -194,6 +205,7 @@ export default function App() {
       preferences: {
         theme: theme === 'dark' ? 'light' : 'dark',
         language,
+        progressMetric,
       },
     }));
   };
@@ -204,6 +216,18 @@ export default function App() {
       preferences: {
         theme,
         language: language === 'pt-BR' ? 'en' : 'pt-BR',
+        progressMetric,
+      },
+    }));
+  };
+
+  const handleChangeProgressMetric = (nextMetric: ProgressMetricMode) => {
+    setAppState((prev) => ({
+      ...prev,
+      preferences: {
+        theme,
+        language,
+        progressMetric: nextMetric,
       },
     }));
   };
@@ -346,7 +370,7 @@ export default function App() {
       }
       return {
         ...updated,
-        history: recordProgressSnapshot(updated),
+        history: recordProgressSnapshot(updated, Date.now(), progressMetric),
       };
     });
   };
@@ -395,7 +419,7 @@ export default function App() {
   const handleRecordSnapshotNow = () => {
     updateActiveVillage((v) => ({
       ...v,
-      history: recordProgressSnapshot(v),
+      history: recordProgressSnapshot(v, Date.now(), progressMetric),
       updatedAt: new Date().toISOString(),
     }));
   };
@@ -426,8 +450,12 @@ export default function App() {
           : v.builderItems,
         updatedAt: new Date().toISOString(),
       };
-      return {
+      const nextVillage: VillageProfile = {
         ...updated,
+        homeBuilders:
+          calculateBobProgress(updated).isUnlocked && updated.homeBuilders < 6
+            ? 6
+            : updated.homeBuilders,
         plannedUpgrades: {
           home: pruneCompletedPlannedItems(
             updated,
@@ -440,8 +468,9 @@ export default function App() {
             v.plannedUpgrades?.builder ?? []
           ),
         },
-        history: recordProgressSnapshot(updated),
+        history: recordProgressSnapshot(updated, Date.now(), progressMetric),
       };
+      return nextVillage;
     });
   };
 
@@ -467,7 +496,12 @@ export default function App() {
     };
     const created: VillageProfile = {
       ...createdBase,
-      history: recordProgressSnapshot(createdBase),
+      homeBuilders:
+        calculateBobProgress(createdBase).isUnlocked &&
+        createdBase.homeBuilders < 6
+          ? 6
+          : createdBase.homeBuilders,
+      history: recordProgressSnapshot(createdBase, Date.now(), progressMetric),
     };
     setAppState((prev) => ({
       ...prev,
@@ -595,7 +629,8 @@ export default function App() {
         entity,
         currentHallLevel,
         effectiveDiscount,
-        state
+        state,
+        progressMetric
       );
       const isMaxed = stats.maxedInstances === stats.totalInstances;
 
@@ -610,7 +645,11 @@ export default function App() {
 
       if (sortBy === 'priority') {
         if (ma.isMaxed !== mb.isMaxed) return ma.isMaxed ? 1 : -1;
-        return getPrioritySortWeight(a) - getPrioritySortWeight(b);
+        const prioOpts = { bobUnlocked: isBuilder && bobProgress.isUnlocked };
+        return (
+          getPrioritySortWeight(a, prioOpts) -
+          getPrioritySortWeight(b, prioOpts)
+        );
       }
       if (sortBy === 'upgrading') {
         if (ma.hasTimer !== mb.hasTimer) return ma.hasTimer ? -1 : 1;
@@ -640,6 +679,8 @@ export default function App() {
     effectiveDiscount,
     selectedEquipmentHero,
     selectedLabFilter,
+    progressMetric,
+    bobProgress.isUnlocked,
   ]);
 
   const isEmptyBase = summary.completedLevels === 0;
@@ -720,6 +761,7 @@ export default function App() {
           <MultiAccountDashboard
             villages={appState.villages}
             activeVillageId={activeVillage.id}
+            progressMetric={progressMetric}
             language={language}
             onSelectVillage={(id, mode) => {
               handleSelectVillage(id);
@@ -795,6 +837,8 @@ export default function App() {
               hallLevel={currentHallLevel}
               targetMode={targetMode}
               onChangeTargetMode={setTargetMode}
+              progressMetric={progressMetric}
+              onChangeProgressMetric={handleChangeProgressMetric}
               builderCount={activeBuilderCount}
               builderApprenticeLevel={
                 activeVillage.helpers?.builderApprentice ?? 0
@@ -827,7 +871,7 @@ export default function App() {
               />
             )}
 
-            {isBuilder && (
+            {isBuilder && !bobProgress.isUnlocked && (
               <BobProgressCard
                 bob={bobProgress}
                 builderHallLevel={activeVillage.builderHallLevel}
@@ -922,6 +966,8 @@ export default function App() {
                     villageMode={villageMode}
                     hallLevel={currentHallLevel}
                     goldPassDiscount={effectiveDiscount}
+                    progressMetric={progressMetric}
+                    bobUnlocked={isBuilder && bobProgress.isUnlocked}
                     itemState={currentItemsMap[entity.id]}
                     onlyPending={onlyPending}
                     manualEditEnabled={manualEditEnabled}
