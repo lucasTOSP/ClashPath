@@ -5,6 +5,7 @@ import {
   createDefaultAppState,
   createVillageProfile,
   loadAppState,
+  recordProgressSnapshot,
   resizeVillageForBh,
   resizeVillageForTh,
   saveAppState,
@@ -96,5 +97,28 @@ describe('storage', () => {
     expect(backToBh10.builderHallLevel).toBe(10);
     expect(backToBh10.builderItems[1000044].levels).toEqual([10, 10, 9]);
     expect(backToBh10.builderItems[1000081].levels).toEqual([5]);
+  });
+
+  it('records and deduplicates daily progress snapshots cleanly', () => {
+    const v = createVillageProfile('History Test', 10, 5);
+    v.items[1000008] = { entityId: 1000008, levels: [10, 10, 10, 10, 10] };
+
+    const day1 = new Date('2026-12-20T10:00:00Z').getTime();
+    const day1Later = new Date('2026-12-20T20:00:00Z').getTime();
+    const day2 = new Date('2026-12-21T10:00:00Z').getTime();
+
+    v.history = recordProgressSnapshot(v, day1);
+    expect(v.history).toHaveLength(1);
+
+    // Same calendar day should update in place (no duplicate date entries)
+    v.items[1000008] = { entityId: 1000008, levels: [12, 12, 12, 12, 12] };
+    v.history = recordProgressSnapshot(v, day1Later);
+    expect(v.history).toHaveLength(1);
+
+    // Next day appends a second chronological point
+    v.history = recordProgressSnapshot(v, day2);
+    expect(v.history).toHaveLength(2);
+    expect(v.history[0].date).toBe('2026-12-20');
+    expect(v.history[1].date).toBe('2026-12-21');
   });
 });

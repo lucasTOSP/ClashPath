@@ -4,7 +4,11 @@ import {
   getBuilderHallSpriteCandidates,
   getTownHallSpriteCandidates,
 } from './assetResolver';
-import { formatDuration, formatPercent } from './formatters';
+import {
+  formatDuration,
+  formatEstimatedDate,
+  formatPercent,
+} from './formatters';
 import { getEntityName, TRANSLATIONS } from './i18n';
 import {
   estimateEffectiveBuilderTimeSeconds,
@@ -124,7 +128,12 @@ export function buildShareSummaryText(params: {
   // Remaining times
   const timeParts: string[] = [
     `${t.shareBuildersLabel} (${builderCount}x): ${
-      estBuilder > 0 ? formatDuration(estBuilder, language) : t.completedLabel
+      estBuilder > 0
+        ? `${formatDuration(estBuilder, language)} (${formatEstimatedDate(
+            estBuilder,
+            language
+          )})`
+        : t.completedLabel
     }`,
   ];
   if (summary.labTimeSeconds > 0) {

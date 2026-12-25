@@ -25,6 +25,7 @@ interface CategoryTabsProps {
 
 const SORT_OPTIONS: SortOption[] = [
   'default',
+  'priority',
   'upgrading',
   'fastest',
   'cheapest',

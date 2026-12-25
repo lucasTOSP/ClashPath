@@ -2,11 +2,15 @@ import {
   BOB_CONTROL_ID,
   BUILDER_CATALOG,
   BUILDER_CATEGORIES_ORDER,
+  MAX_BH,
+  MIN_BH,
   getMaxCountForBh,
 } from '../data/builderCatalog';
 import {
   CATALOG,
   CATEGORIES_ORDER,
+  MAX_TH,
+  MIN_TH,
   getMaxCountForTh,
   getMaxLevelForTh,
 } from '../data/catalog';
@@ -297,26 +301,37 @@ function calculateProgressForSet(
 
 /**
  * Calculates complete Home Village or Builder Base progress.
+ * Pass `targetHallLevel` (e.g. MAX_TH = 19 or MAX_BH = 10) to calculate Full Max progress.
  */
 export function calculateVillageProgress(
   village: VillageProfile,
-  mode: VillageMode = 'home'
+  mode: VillageMode = 'home',
+  targetHallLevel?: number
 ): VillageProgressSummary {
   if (mode === 'builder') {
+    const effectiveBh =
+      typeof targetHallLevel === 'number'
+        ? Math.max(MIN_BH, Math.min(MAX_BH, Math.floor(targetHallLevel)))
+        : village.builderHallLevel;
     // Gold Pass cost/time boost does not apply to Builder Base upgrades here
     return calculateProgressForSet(
       BUILDER_CATALOG,
       BUILDER_CATEGORIES_ORDER,
-      village.builderHallLevel,
+      effectiveBh,
       0,
       village.builderItems ?? {}
     );
   }
 
+  const effectiveTh =
+    typeof targetHallLevel === 'number'
+      ? Math.max(MIN_TH, Math.min(MAX_TH, Math.floor(targetHallLevel)))
+      : village.townHallLevel;
+
   return calculateProgressForSet(
     CATALOG,
     CATEGORIES_ORDER,
-    village.townHallLevel,
+    effectiveTh,
     village.goldPassDiscount,
     village.items ?? {}
   );

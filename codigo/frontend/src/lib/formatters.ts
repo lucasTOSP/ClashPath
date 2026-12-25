@@ -96,6 +96,69 @@ export function formatFinishTime(
 }
 
 /**
+ * Formats an estimated calendar completion date given remaining seconds from nowMs.
+ * Example: "12 mar. 2027" (pt-BR) or "Mar 12, 2027" (en).
+ */
+export function formatEstimatedDate(
+  remainingSeconds: number,
+  language: Language = 'pt-BR',
+  nowMs = Date.now()
+): string {
+  if (remainingSeconds <= 0) {
+    return language === 'en' ? 'Today' : 'Hoje';
+  }
+
+  const targetDate = new Date(nowMs + remainingSeconds * 1000);
+  const nowDate = new Date(nowMs);
+  const isSameDay =
+    targetDate.getFullYear() === nowDate.getFullYear() &&
+    targetDate.getMonth() === nowDate.getMonth() &&
+    targetDate.getDate() === nowDate.getDate();
+  if (isSameDay) {
+    return language === 'en' ? 'Today' : 'Hoje';
+  }
+
+  const tomorrow = new Date(nowDate);
+  tomorrow.setDate(nowDate.getDate() + 1);
+  const isTomorrow =
+    targetDate.getFullYear() === tomorrow.getFullYear() &&
+    targetDate.getMonth() === tomorrow.getMonth() &&
+    targetDate.getDate() === tomorrow.getDate();
+  if (isTomorrow) {
+    return language === 'en' ? 'Tomorrow' : 'Amanhã';
+  }
+
+  const locale = language === 'en' ? 'en-US' : 'pt-BR';
+  try {
+    return new Intl.DateTimeFormat(locale, {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    }).format(targetDate);
+  } catch {
+    return targetDate.toISOString().slice(0, 10);
+  }
+}
+
+/**
+ * Formats a compact day/month label for charts and timeline headers.
+ */
+export function formatShortDate(
+  timestampMs: number,
+  language: Language = 'pt-BR'
+): string {
+  const locale = language === 'en' ? 'en-US' : 'pt-BR';
+  try {
+    return new Intl.DateTimeFormat(locale, {
+      day: '2-digit',
+      month: 'short',
+    }).format(new Date(timestampMs));
+  } catch {
+    return new Date(timestampMs).toISOString().slice(5, 10);
+  }
+}
+
+/**
  * Formats percentage with 1 decimal place cleanly.
  */
 export function formatPercent(value: number, language: Language = 'pt-BR'): string {

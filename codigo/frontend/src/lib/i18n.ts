@@ -1,10 +1,13 @@
 import {
+  AppView,
   Category,
   EntityDefinition,
   EquipmentHeroKey,
   LabSubGroupFilter,
   Language,
+  RushStatus,
   SortOption,
+  UpgradePriorityTier,
   VillageMode,
 } from '../types/game';
 
@@ -105,6 +108,75 @@ interface Translations {
   // Sort Options
   sortLabel: string;
   sortOptions: Record<SortOption, string>;
+  // App Navigation Views
+  views: Record<AppView, string>;
+  // Calendar Estimated Date (#2)
+  estimatedDatePrefix: (dateStr: string) => string;
+  // Target Mode (#6 Current Hall vs Full Max)
+  targetCurrentHall: (hallLabel: string, level: number) => string;
+  targetFullMax: (hallLabel: string, maxLevel: number) => string;
+  fullMaxBadge: (hallLabel: string, maxLevel: number) => string;
+  // Upgrade Priority (#7)
+  priorityLabels: Record<UpgradePriorityTier, string>;
+  priorityShortLabels: Record<UpgradePriorityTier, string>;
+  // Visual Gantt Planner (#1)
+  plannerTitle: string;
+  plannerSubtitle: string;
+  plannerAutoFillButton: string;
+  plannerClearButton: string;
+  plannerAddButton: string;
+  plannerCloseAddButton: string;
+  plannerSearchPlaceholder: string;
+  plannerBuilderSlotLabel: (num: number) => string;
+  plannerLabLaneLabel: string;
+  plannerStarLabLaneLabel: string;
+  plannerPetLaneLabel: string;
+  plannerLiveBadge: string;
+  plannerEmptyHint: string;
+  plannerTotalQueued: (count: number) => string;
+  plannerFinishEstimate: (dateStr: string) => string;
+  plannerBusyDaysWarning: (count: number) => string;
+  plannerScaleLabel: string;
+  plannerScaleFit: string;
+  plannerMoveUpTitle: string;
+  plannerMoveDownTitle: string;
+  plannerRemoveTitle: string;
+  plannerQueueTitle: string;
+  plannerNoCandidates: string;
+  plannerMultiLevelBadge: (extraLevels: number) => string;
+  plannerShowHigherLevels: (count: number) => string;
+  plannerHideHigherLevels: string;
+  plannerAddToQueueTitle: (name: string, targetLevel: number) => string;
+  // Rush Check (#15)
+  rushTitle: string;
+  rushSubtitle: (hallLabel: string, prevLevel: number) => string;
+  rushNotApplicable: string;
+  rushStatusLabels: Record<RushStatus, string>;
+  rushMaturityLabel: (hallLabel: string, prevLevel: number) => string;
+  rushEquivalentHall: (hallLabel: string, level: number) => string;
+  rushLaggingTitle: (hallLabel: string, prevLevel: number) => string;
+  rushNoLagging: (hallLabel: string, prevLevel: number) => string;
+  rushDeficitBadge: (levels: number) => string;
+  // Progress History (#14)
+  historyTitle: string;
+  historySubtitle: string;
+  historyRecordNowButton: string;
+  historyClearButton: string;
+  historyEmptyHint: string;
+  historySinglePointHint: string;
+  historyPointsCount: (count: number) => string;
+  historyGainLabel: (deltaStr: string) => string;
+  // Multi-Account Dashboard (#13)
+  accountsTitle: string;
+  accountsSubtitle: string;
+  accountsTotalLabel: string;
+  accountsFreeBuildersTotal: (free: number, total: number) => string;
+  accountsActiveTimersTitle: string;
+  accountsNoActiveTimers: string;
+  accountsOpenButton: string;
+  accountsActiveBadge: string;
+  accountsNewAccountButton: string;
+  accountsAllBusyBadge: (countdown: string) => string;
   unlocksLater: string;
   maxedCount: (maxed: number, total: number) => string;
   searchPlaceholder: string;
@@ -294,11 +366,109 @@ const PT_BR: Translations = {
   sortLabel: 'Ordenar:',
   sortOptions: {
     default: 'Padrão',
+    priority: 'Prioridade',
     upgrading: 'Em melhoria primeiro',
     fastest: 'Mais rápido',
     cheapest: 'Mais barato',
     closest_max: 'Mais próximo do máx.',
   },
+  views: {
+    tracker: 'Rastreador',
+    planner: 'Planejador',
+    analytics: 'Análises',
+    accounts: 'Contas',
+  },
+  estimatedDatePrefix: (dateStr) => `Prev. ${dateStr}`,
+  targetCurrentHall: (hall, lvl) => `${hall} ${lvl}`,
+  targetFullMax: (hall, max) => `Full Max (${hall} ${max})`,
+  fullMaxBadge: (hall, max) => `Meta: ${hall} ${max}`,
+  priorityLabels: {
+    1: 'P1 · Ofensivo',
+    2: 'P2 · Economia',
+    3: 'P3 · Defesa Chave',
+    4: 'P4 · Complementar',
+  },
+  priorityShortLabels: {
+    1: 'P1',
+    2: 'P2',
+    3: 'P3',
+    4: 'P4',
+  },
+  plannerTitle: 'Planejador Visual (Linha do Tempo)',
+  plannerSubtitle:
+    'Escalone Construtores, Laboratório e Pets a partir dos timers ativos do jogo',
+  plannerAutoFillButton: 'Auto-preencher por Prioridade',
+  plannerClearButton: 'Limpar fila',
+  plannerAddButton: 'Adicionar melhoria',
+  plannerCloseAddButton: 'Fechar lista',
+  plannerSearchPlaceholder: 'Filtrar melhoria pendente...',
+  plannerBuilderSlotLabel: (num) => `Construtor ${num}`,
+  plannerLabLaneLabel: 'Laboratório',
+  plannerStarLabLaneLabel: 'Lab. Estelar',
+  plannerPetLaneLabel: 'Casa de Animais',
+  plannerLiveBadge: 'Ao vivo',
+  plannerEmptyHint:
+    'Sua fila está vazia. Clique em "Auto-preencher por Prioridade" ou adicione melhorias pendentes para montar sua linha do tempo.',
+  plannerTotalQueued: (count) =>
+    count === 1 ? '1 melhoria planejada' : `${count} melhorias planejadas`,
+  plannerFinishEstimate: (dateStr) => `Fim da fila: ${dateStr}`,
+  plannerBusyDaysWarning: (count) =>
+    `${count} dia(s) com 2+ melhorias iniciando juntas — tente escalonar para não faltar recursos`,
+  plannerScaleLabel: 'Escala:',
+  plannerScaleFit: 'Ajustar',
+  plannerMoveUpTitle: 'Mover para cima na fila',
+  plannerMoveDownTitle: 'Mover para baixo na fila',
+  plannerRemoveTitle: 'Remover do planejador',
+  plannerQueueTitle: 'Ordem da fila (arraste ou use as setas para reordenar)',
+  plannerNoCandidates: 'Nenhuma melhoria pendente encontrada para este filtro.',
+  plannerMultiLevelBadge: (n) => (n === 1 ? '+1 nível' : `+${n} níveis`),
+  plannerShowHigherLevels: (n) =>
+    n === 1 ? 'Ver 1 nível superior' : `Ver ${n} níveis superiores`,
+  plannerHideHigherLevels: 'Ocultar níveis superiores',
+  plannerAddToQueueTitle: (name, lvl) => `Adicionar ${name} Nv. ${lvl} à fila`,
+  rushTitle: 'Verificador de Vila Rushada',
+  rushSubtitle: (hall, prev) =>
+    `Comparação dos seus níveis atuais com o máximo do ${hall} ${prev}`,
+  rushNotApplicable:
+    'Disponível a partir do nível 2 (quando existe um nível anterior para comparação).',
+  rushStatusLabels: {
+    maxed_or_balanced: 'Muito Equilibrada',
+    balanced: 'Equilibrada',
+    slightly_rushed: 'Levemente Rushada',
+    rushed: 'Vila Rushada',
+  },
+  rushMaturityLabel: (hall, prev) => `Maturidade pré-${hall} ${prev}`,
+  rushEquivalentHall: (hall, lvl) => `≈ ${hall} ${lvl}`,
+  rushLaggingTitle: (hall, prev) =>
+    `Principais itens abaixo do máximo do ${hall} ${prev}`,
+  rushNoLagging: (hall, prev) =>
+    `Excelente! Todos os itens analisados já alcançaram ou superaram o máximo do ${hall} ${prev}.`,
+  rushDeficitBadge: (lvls) => `-${lvls} nv.`,
+  historyTitle: 'Histórico de Evolução',
+  historySubtitle:
+    'Snapshots diários salvos automaticamente conforme você importa JSONs ou evolui sua vila',
+  historyRecordNowButton: 'Registrar ponto agora',
+  historyClearButton: 'Limpar histórico',
+  historyEmptyHint:
+    'Nenhum ponto registrado ainda. Importe o JSON da sua vila ou clique em "Registrar ponto agora" para iniciar o gráfico.',
+  historySinglePointHint:
+    'Primeiro ponto registrado! Conforme você importar novos JSONs nos próximos dias, a curva de evolução aparecerá aqui.',
+  historyPointsCount: (count) =>
+    count === 1 ? '1 registro' : `${count} registros`,
+  historyGainLabel: (delta) => `${delta} desde o início`,
+  accountsTitle: 'Painel Consolidado de Contas',
+  accountsSubtitle:
+    'Visão lado a lado de todas as suas contas, construtores livres e timers ativos',
+  accountsTotalLabel: 'Contas salvas',
+  accountsFreeBuildersTotal: (free, total) =>
+    `${free} de ${total} construtores livres`,
+  accountsActiveTimersTitle: 'Timers Ativos em Todas as Contas',
+  accountsNoActiveTimers:
+    'Nenhum timer ativo em andamento nas suas contas no momento.',
+  accountsOpenButton: 'Abrir conta',
+  accountsActiveBadge: 'Conta atual',
+  accountsNewAccountButton: 'Nova conta',
+  accountsAllBusyBadge: (countdown) => `Próx. livre em ${countdown}`,
   unlocksLater: 'Desbloqueia depois',
   maxedCount: (maxed, total) => `${maxed}/${total} no máx`,
   searchPlaceholder: 'Buscar item...',
@@ -529,11 +699,109 @@ const EN: Translations = {
   sortLabel: 'Sort:',
   sortOptions: {
     default: 'Default',
+    priority: 'Priority',
     upgrading: 'Upgrading first',
     fastest: 'Fastest upgrade',
     cheapest: 'Cheapest upgrade',
     closest_max: 'Closest to max',
   },
+  views: {
+    tracker: 'Tracker',
+    planner: 'Planner',
+    analytics: 'Analytics',
+    accounts: 'Accounts',
+  },
+  estimatedDatePrefix: (dateStr) => `Est. ${dateStr}`,
+  targetCurrentHall: (hall, lvl) => `${hall} ${lvl}`,
+  targetFullMax: (hall, max) => `Full Max (${hall} ${max})`,
+  fullMaxBadge: (hall, max) => `Target: ${hall} ${max}`,
+  priorityLabels: {
+    1: 'P1 · Offense',
+    2: 'P2 · Economy',
+    3: 'P3 · Key Defense',
+    4: 'P4 · Support',
+  },
+  priorityShortLabels: {
+    1: 'P1',
+    2: 'P2',
+    3: 'P3',
+    4: 'P4',
+  },
+  plannerTitle: 'Visual Upgrade Planner (Timeline)',
+  plannerSubtitle:
+    'Schedule Builders, Laboratory, and Pets starting from your live in-game timers',
+  plannerAutoFillButton: 'Auto-fill by Priority',
+  plannerClearButton: 'Clear queue',
+  plannerAddButton: 'Add upgrade',
+  plannerCloseAddButton: 'Close picker',
+  plannerSearchPlaceholder: 'Filter pending upgrade...',
+  plannerBuilderSlotLabel: (num) => `Builder ${num}`,
+  plannerLabLaneLabel: 'Laboratory',
+  plannerStarLabLaneLabel: 'Star Lab',
+  plannerPetLaneLabel: 'Pet House',
+  plannerLiveBadge: 'Live',
+  plannerEmptyHint:
+    'Your queue is empty. Click "Auto-fill by Priority" or add pending upgrades to build your timeline.',
+  plannerTotalQueued: (count) =>
+    count === 1 ? '1 planned upgrade' : `${count} planned upgrades`,
+  plannerFinishEstimate: (dateStr) => `Queue ends: ${dateStr}`,
+  plannerBusyDaysWarning: (count) =>
+    `${count} day(s) have 2+ upgrades starting together — consider staggering to avoid resource crunch`,
+  plannerScaleLabel: 'Scale:',
+  plannerScaleFit: 'Fit all',
+  plannerMoveUpTitle: 'Move earlier in queue',
+  plannerMoveDownTitle: 'Move later in queue',
+  plannerRemoveTitle: 'Remove from planner',
+  plannerQueueTitle: 'Queue order (drag or use arrows to reorder)',
+  plannerNoCandidates: 'No pending upgrades match this filter.',
+  plannerMultiLevelBadge: (n) => (n === 1 ? '+1 level' : `+${n} levels`),
+  plannerShowHigherLevels: (n) =>
+    n === 1 ? 'Show 1 higher level' : `Show ${n} higher levels`,
+  plannerHideHigherLevels: 'Hide higher levels',
+  plannerAddToQueueTitle: (name, lvl) => `Add ${name} Lv. ${lvl} to queue`,
+  rushTitle: 'Rush Check Analyzer',
+  rushSubtitle: (hall, prev) =>
+    `Compares your current levels against the maximum of ${hall} ${prev}`,
+  rushNotApplicable:
+    'Available starting at level 2 (once there is a previous Hall level to compare against).',
+  rushStatusLabels: {
+    maxed_or_balanced: 'Well Balanced',
+    balanced: 'Balanced',
+    slightly_rushed: 'Slightly Rushed',
+    rushed: 'Rushed Village',
+  },
+  rushMaturityLabel: (hall, prev) => `Pre-${hall} ${prev} maturity`,
+  rushEquivalentHall: (hall, lvl) => `≈ ${hall} ${lvl}`,
+  rushLaggingTitle: (hall, prev) =>
+    `Top items below ${hall} ${prev} max`,
+  rushNoLagging: (hall, prev) =>
+    `Awesome! Every analyzed item has already reached or exceeded ${hall} ${prev} max.`,
+  rushDeficitBadge: (lvls) => `-${lvls} lv.`,
+  historyTitle: 'Progress History',
+  historySubtitle:
+    'Daily snapshots saved automatically as you import JSON exports or upgrade your village',
+  historyRecordNowButton: 'Record point now',
+  historyClearButton: 'Clear history',
+  historyEmptyHint:
+    'No snapshots recorded yet. Import your village JSON or click "Record point now" to start tracking.',
+  historySinglePointHint:
+    'First snapshot saved! As you import new JSONs over the coming days, your progress curve will appear here.',
+  historyPointsCount: (count) =>
+    count === 1 ? '1 snapshot' : `${count} snapshots`,
+  historyGainLabel: (delta) => `${delta} since start`,
+  accountsTitle: 'Multi-Account Dashboard',
+  accountsSubtitle:
+    'Side-by-side overview of all your saved accounts, free builders, and live timers',
+  accountsTotalLabel: 'Saved accounts',
+  accountsFreeBuildersTotal: (free, total) =>
+    `${free} of ${total} builders free`,
+  accountsActiveTimersTitle: 'Active Timers Across All Accounts',
+  accountsNoActiveTimers:
+    'No active upgrade timers running across your accounts right now.',
+  accountsOpenButton: 'Open account',
+  accountsActiveBadge: 'Active',
+  accountsNewAccountButton: 'New account',
+  accountsAllBusyBadge: (countdown) => `Next free in ${countdown}`,
   unlocksLater: 'Unlocks later',
   maxedCount: (maxed, total) => `${maxed}/${total} maxed`,
   searchPlaceholder: 'Search item...',

@@ -1,5 +1,13 @@
 export type VillageMode = 'home' | 'builder';
 
+export type AppView = 'tracker' | 'planner' | 'analytics' | 'accounts';
+
+export type ProgressTargetMode = 'current_hall' | 'full_max';
+
+export type UpgradePriorityTier = 1 | 2 | 3 | 4;
+
+export type PlannerLane = 'builder' | 'laboratory' | 'pet_house';
+
 export type HomeCategory =
   | 'defenses'
   | 'resources'
@@ -36,6 +44,7 @@ export type Language = 'pt-BR' | 'en';
 
 export type SortOption =
   | 'default'
+  | 'priority'
   | 'upgrading'
   | 'fastest'
   | 'cheapest'
@@ -124,6 +133,64 @@ export interface HelpersState {
   alchemist: number;
 }
 
+export interface PlannedUpgradeItem {
+  id: string;
+  entityId: number;
+  instanceIndex: number;
+  targetLevel: number;
+  lane: PlannerLane;
+  /** Optional explicit builder slot (0..N-1) for builder lane items */
+  builderSlot?: number;
+}
+
+export interface ProgressSnapshot {
+  /** Calendar date key YYYY-MM-DD */
+  date: string;
+  timestamp: number;
+  townHallLevel: number;
+  builderHallLevel: number;
+  homePercent: number;
+  builderPercent: number;
+  homeCompletedLevels: number;
+  homeTotalLevels: number;
+  categories: Record<string, number>;
+}
+
+export type RushStatus =
+  | 'maxed_or_balanced'
+  | 'balanced'
+  | 'slightly_rushed'
+  | 'rushed';
+
+export interface RushCategoryEstimate {
+  category: Category;
+  /** Equivalent Town Hall / Builder Hall level matched by this category */
+  equivalentHall: number;
+  /** Percentage of previous-hall max levels already reached (0..100) */
+  prevHallMaturityPercent: number;
+  totalInstances: number;
+  laggingInstances: number;
+}
+
+export interface RushLaggingItem {
+  entity: EntityDefinition;
+  instanceIndex: number;
+  currentLevel: number;
+  prevHallMaxLevel: number;
+  deficitLevels: number;
+}
+
+export interface RushCheckSummary {
+  /** Only applicable when hallLevel >= 2 */
+  applicable: boolean;
+  hallLevel: number;
+  prevHallLevel: number;
+  overallPrevHallPercent: number;
+  status: RushStatus;
+  categoryEstimates: RushCategoryEstimate[];
+  laggingItems: RushLaggingItem[];
+}
+
 export interface VillageProfile {
   id: string;
   name: string;
@@ -141,6 +208,13 @@ export interface VillageProfile {
   helpers?: HelpersState;
   items: Record<number, VillageItemState>;
   builderItems: Record<number, VillageItemState>;
+  /** Locally planned upgrades for the visual Gantt planner */
+  plannedUpgrades?: {
+    home: PlannedUpgradeItem[];
+    builder: PlannedUpgradeItem[];
+  };
+  /** Daily progress snapshots for evolution chart */
+  history?: ProgressSnapshot[];
   updatedAt: string;
 }
 

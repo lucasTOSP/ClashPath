@@ -21,6 +21,7 @@ import {
   getNextUpgradeInfo,
   getNormalizedInstanceLevels,
 } from '../lib/progressCalculator';
+import { getEntityPriorityTier } from '../lib/upgradePriority';
 import {
   EntityDefinition,
   GoldPassDiscount,
@@ -150,6 +151,15 @@ export function BuildingCard({
   if (onlyPending && isAllMaxed) return null;
 
   const representativeLevel = Math.max(...levels, 0);
+  const priorityTier = getEntityPriorityTier(entity);
+  const priorityBadgeStyle =
+    priorityTier === 1
+      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-emerald-500/30'
+      : priorityTier === 2
+      ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300 ring-sky-500/30'
+      : priorityTier === 3
+      ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-amber-500/30'
+      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 ring-slate-200 dark:ring-slate-700';
 
   const handleSetSingleLevel = (index: number, nextLevel: number) => {
     const clamped = Math.max(0, Math.min(maxLevel, nextLevel));
@@ -228,9 +238,18 @@ export function BuildingCard({
                   {t.maxForHallBadge(hallLabel, hallLevel)}
                 </span>
               ) : (
-                <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-                  {t.maxedCount(stats.maxedInstances, stats.totalInstances)}
-                </span>
+                <>
+                  <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                    {t.maxedCount(stats.maxedInstances, stats.totalInstances)}
+                  </span>
+                  {entity.category !== 'equipment' && (
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ${priorityBadgeStyle}`}
+                    >
+                      {t.priorityLabels[priorityTier]}
+                    </span>
+                  )}
+                </>
               )}
             </div>
 

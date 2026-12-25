@@ -13,6 +13,7 @@ import {
   getMaxLevelForTh,
 } from '../../data/catalog';
 import { SAMPLE_TH11_EXPORT } from '../../data/sampleExport';
+import { formatEstimatedDate } from '../formatters';
 import { parseOfficialGameExport } from '../jsonImportParser';
 import {
   applyGoldPassDiscount,
@@ -342,5 +343,22 @@ describe('progressCalculator', () => {
     for (const squad of squads) {
       expect(getMaxLevelForTh(squad, 19)).toBe(3);
     }
+  });
+
+  it('calculates Full Max (TH 19 / BH 10) target progress and calendar dates accurately', () => {
+    const v = createVillageProfile('TH11 Full Max Check', 11, 7);
+    const currentSummary = calculateVillageProgress(v, 'home');
+    const fullMaxSummary = calculateVillageProgress(v, 'home', 19);
+
+    expect(fullMaxSummary.totalLevels).toBeGreaterThan(currentSummary.totalLevels);
+    expect(fullMaxSummary.builderTimeSeconds).toBeGreaterThan(
+      currentSummary.builderTimeSeconds
+    );
+
+    const fixedNow = new Date('2026-12-25T12:00:00Z').getTime();
+    expect(formatEstimatedDate(0, 'pt-BR', fixedNow)).toBe('Hoje');
+    expect(formatEstimatedDate(0, 'en', fixedNow)).toBe('Today');
+    expect(formatEstimatedDate(86400, 'pt-BR', fixedNow)).toBe('Amanhã');
+    expect(formatEstimatedDate(86400 * 40, 'en', fixedNow)).toContain('2027');
   });
 });

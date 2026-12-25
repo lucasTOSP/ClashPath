@@ -19,10 +19,14 @@ import {
   HelpersState,
   HomeBuilderCount,
   Language,
+  PlannedUpgradeItem,
+  PlannerLane,
+  ProgressSnapshot,
   ThemeMode,
   VillageItemState,
   VillageProfile,
 } from '../types/game';
+import { calculateVillageProgress } from './progressCalculator';
 
 export const STORAGE_KEY = 'clashpath_state_v1';
 const LEGACY_STORAGE_KEY = 'clash_tracker_state_v1';
@@ -194,6 +198,97 @@ function sanitizeHelpers(raw: unknown): HelpersState {
   };
 }
 
+function isValidLane(val: unknown): val is PlannerLane {
+  return val === 'builder' || val === 'laboratory' || val === 'pet_house';
+}
+
+function sanitizePlannedList(raw: unknown): PlannedUpgradeItem[] {
+  if (!Array.isArray(raw)) return [];
+  const list: PlannedUpgradeItem[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const c = item as Partial<PlannedUpgradeItem>;
+    if (
+      typeof c.entityId !== 'number' ||
+      typeof c.instanceIndex !== 'number' ||
+      typeof c.targetLevel !== 'number' ||
+      !isValidLane(c.lane)
+    ) {
+      continue;
+    }
+    list.push({
+      id: typeof c.id === 'string' && c.id ? c.id : generateId(),
+      entityId: Math.floor(c.entityId),
+      instanceIndex: Math.max(0, Math.floor(c.instanceIndex)),
+      targetLevel: Math.max(1, Math.floor(c.targetLevel)),
+      lane: c.lane,
+      builderSlot:
+        typeof c.builderSlot === 'number' && c.builderSlot >= 0
+          ? Math.floor(c.builderSlot)
+          : undefined,
+    });
+  }
+  return list;
+}
+
+function sanitizePlannedUpgrades(
+  raw: unknown
+): { home: PlannedUpgradeItem[]; builder: PlannedUpgradeItem[] } {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { home: [], builder: [] };
+  }
+  const obj = raw as { home?: unknown; builder?: unknown };
+  return {
+    home: sanitizePlannedList(obj.home),
+    builder: sanitizePlannedList(obj.builder),
+  };
+}
+
+function sanitizeHistory(raw: unknown): ProgressSnapshot[] {
+  if (!Array.isArray(raw)) return [];
+  const list: ProgressSnapshot[] = [];
+  for (const entry of raw) {
+    if (!entry || typeof entry !== 'object') continue;
+    const e = entry as Partial<ProgressSnapshot>;
+    if (typeof e.date !== 'string' || typeof e.homePercent !== 'number') {
+      continue;
+    }
+    list.push({
+      date: e.date,
+      timestamp:
+        typeof e.timestamp === 'number' && e.timestamp > 0
+          ? e.timestamp
+          : Date.now(),
+      townHallLevel:
+        typeof e.townHallLevel === 'number'
+          ? Math.max(MIN_TH, Math.min(MAX_TH, Math.floor(e.townHallLevel)))
+          : 9,
+      builderHallLevel:
+        typeof e.builderHallLevel === 'number'
+          ? Math.max(MIN_BH, Math.min(MAX_BH, Math.floor(e.builderHallLevel)))
+          : 5,
+      homePercent: Math.max(0, Math.min(100, e.homePercent)),
+      builderPercent:
+        typeof e.builderPercent === 'number'
+          ? Math.max(0, Math.min(100, e.builderPercent))
+          : 0,
+      homeCompletedLevels:
+        typeof e.homeCompletedLevels === 'number'
+          ? Math.max(0, Math.floor(e.homeCompletedLevels))
+          : 0,
+      homeTotalLevels:
+        typeof e.homeTotalLevels === 'number'
+          ? Math.max(0, Math.floor(e.homeTotalLevels))
+          : 0,
+      categories:
+        e.categories && typeof e.categories === 'object' && !Array.isArray(e.categories)
+          ? (e.categories as Record<string, number>)
+          : {},
+    });
+  }
+  return list.slice(-365);
+}
+
 function sanitizePreferences(raw: unknown): AppPreferences {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return { ...DEFAULT_PREFERENCES };
@@ -272,6 +367,8 @@ function sanitizeAppState(raw: unknown): AppStorageState | null {
       helpers: sanitizeHelpers(v.helpers),
       items,
       builderItems,
+      plannedUpgrades: sanitizePlannedUpgrades(v.plannedUpgrades),
+      history: sanitizeHistory(v.history),
       updatedAt:
         typeof v.updatedAt === 'string' ? v.updatedAt : new Date().toISOString(),
     });
@@ -319,4 +416,64 @@ export function saveAppState(
   } catch {
     // Ignore quota errors gracefully
   }
+}
+
+function toDateKey(nowMs: number): string {
+  const d = new Date(nowMs);
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+/**
+ * Builds a ProgressSnapshot from the village's current Home Village and Builder Base state.
+ */
+export function createProgressSnapshot(
+  village: VillageProfile,
+  nowMs = Date.now()
+): ProgressSnapshot {
+  const homeSummary = calculateVillageProgress(village, 'home');
+  const builderSummary = calculateVillageProgress(village, 'builder');
+  const categories: Record<string, number> = {};
+
+  for (const [cat, stats] of Object.entries(homeSummary.categories)) {
+    categories[cat] = Number(stats.percent.toFixed(1));
+  }
+  for (const [cat, stats] of Object.entries(builderSummary.categories)) {
+    categories[cat] = Number(stats.percent.toFixed(1));
+  }
+
+  return {
+    date: toDateKey(nowMs),
+    timestamp: nowMs,
+    townHallLevel: village.townHallLevel,
+    builderHallLevel: village.builderHallLevel,
+    homePercent: Number(homeSummary.overallPercent.toFixed(2)),
+    builderPercent: Number(builderSummary.overallPercent.toFixed(2)),
+    homeCompletedLevels: homeSummary.completedLevels,
+    homeTotalLevels: homeSummary.totalLevels,
+    categories,
+  };
+}
+
+/**
+ * Records or updates today's progress snapshot on the village profile (1 snapshot per calendar day,
+ * capped at 365 days). Skips recording if the village has 0 completed levels in both modes.
+ */
+export function recordProgressSnapshot(
+  village: VillageProfile,
+  nowMs = Date.now()
+): ProgressSnapshot[] {
+  const snapshot = createProgressSnapshot(village, nowMs);
+  const existing = village.history ?? [];
+
+  if (snapshot.homeCompletedLevels === 0 && snapshot.builderPercent === 0) {
+    return existing;
+  }
+
+  const next = existing.filter((entry) => entry.date !== snapshot.date);
+  next.push(snapshot);
+  next.sort((a, b) => a.date.localeCompare(b.date));
+  return next.slice(-365);
 }

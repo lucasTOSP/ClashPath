@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   BrickWall,
+  Calendar,
   Castle,
   Clock,
   Coins,
@@ -12,23 +13,37 @@ import {
   Share2,
   TrendingUp,
 } from 'lucide-react';
-import { CATEGORY_META } from '../data/catalog';
+import { MAX_BH } from '../data/builderCatalog';
+import { CATEGORY_META, MAX_TH } from '../data/catalog';
 import {
   getBuilderHallSpriteCandidates,
   getTownHallSpriteCandidates,
 } from '../lib/assetResolver';
-import { formatDuration, formatPercent, formatResource } from '../lib/formatters';
+import {
+  formatDuration,
+  formatEstimatedDate,
+  formatPercent,
+  formatResource,
+} from '../lib/formatters';
 import { TRANSLATIONS } from '../lib/i18n';
 import {
   estimateEffectiveBuilderTimeSeconds,
   estimateEffectiveLabTimeSeconds,
 } from '../lib/progressCalculator';
-import { Category, Language, VillageMode, VillageProgressSummary } from '../types/game';
+import {
+  Category,
+  Language,
+  ProgressTargetMode,
+  VillageMode,
+  VillageProgressSummary,
+} from '../types/game';
 
 interface ProgressOverviewProps {
   summary: VillageProgressSummary;
   villageMode: VillageMode;
   hallLevel: number;
+  targetMode: ProgressTargetMode;
+  onChangeTargetMode: (mode: ProgressTargetMode) => void;
   builderCount: number;
   builderApprenticeLevel?: number;
   labAssistantLevel?: number;
@@ -44,6 +59,8 @@ export function ProgressOverview({
   summary,
   villageMode,
   hallLevel,
+  targetMode,
+  onChangeTargetMode,
   builderCount,
   builderApprenticeLevel = 0,
   labAssistantLevel = 0,
@@ -58,6 +75,9 @@ export function ProgressOverview({
   const locale = language === 'en' ? 'en-US' : 'pt-BR';
   const isBuilder = villageMode === 'builder';
   const hallLabel = isBuilder ? t.bhShort : t.thShort;
+  const maxGameHall = isBuilder ? MAX_BH : MAX_TH;
+  const isFullMax = targetMode === 'full_max' && hallLevel < maxGameHall;
+  const displayTargetHall = isFullMax ? maxGameHall : hallLevel;
   const effectiveApprentice = isBuilder ? 0 : builderApprenticeLevel;
   const effectiveLabAssistant = isBuilder ? 0 : labAssistantLevel;
   const estimatedParallel = estimateEffectiveBuilderTimeSeconds(
@@ -141,7 +161,7 @@ export function ProgressOverview({
                   }`}
                 />
                 <span className="truncate">
-                  {t.overallProgress(hallLabel, hallLevel)}
+                  {t.overallProgress(hallLabel, displayTargetHall)}
                 </span>
               </span>
               <span
@@ -155,7 +175,38 @@ export function ProgressOverview({
               </span>
             </div>
 
-            <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+            {hallLevel < maxGameHall && (
+              <div className="mt-2 inline-flex rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-950/70 p-0.5 text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => onChangeTargetMode('current_hall')}
+                  className={`rounded-md px-2 py-0.5 font-semibold transition cursor-pointer ${
+                    !isFullMax
+                      ? isBuilder
+                        ? 'bg-sky-500 text-white shadow-sm'
+                        : 'bg-amber-500 text-slate-950 shadow-sm'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  {t.targetCurrentHall(hallLabel, hallLevel)}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onChangeTargetMode('full_max')}
+                  className={`rounded-md px-2 py-0.5 font-semibold transition cursor-pointer ${
+                    isFullMax
+                      ? isBuilder
+                        ? 'bg-sky-500 text-white shadow-sm'
+                        : 'bg-amber-500 text-slate-950 shadow-sm'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  {t.targetFullMax(hallLabel, maxGameHall)}
+                </button>
+              </div>
+            )}
+
+            <div className="mt-2.5 h-3 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
               <div
                 className={`h-full rounded-full transition-all duration-500 ${
                   isBuilder
@@ -212,12 +263,20 @@ export function ProgressOverview({
             </div>
           </div>
 
-          <div className="mt-2.5 flex items-baseline gap-2">
+          <div className="mt-2.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
             <span className="text-2xl font-extrabold text-slate-900 dark:text-white">
               {summary.builderTimeSeconds > 0
                 ? formatDuration(estimatedParallel, language)
                 : t.completedLabel}
             </span>
+            {summary.builderTimeSeconds > 0 && (
+              <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 dark:bg-slate-800/80 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                <Calendar className="h-3 w-3 text-sky-500 dark:text-sky-400" />
+                {t.estimatedDatePrefix(
+                  formatEstimatedDate(estimatedParallel, language)
+                )}
+              </span>
+            )}
           </div>
 
           <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
@@ -229,26 +288,56 @@ export function ProgressOverview({
           {(hasLabCategory || hasPetsCategory) && (
             <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-200/80 dark:border-slate-800/80 pt-2.5 text-[11px]">
               {hasLabCategory && (
-                <span className="inline-flex items-center gap-1 rounded-lg border border-cyan-300/50 dark:border-cyan-500/25 bg-cyan-50/70 dark:bg-cyan-500/10 px-2 py-1 font-semibold text-cyan-800 dark:text-cyan-300">
+                <span
+                  className="inline-flex items-center gap-1 rounded-lg border border-cyan-300/50 dark:border-cyan-500/25 bg-cyan-50/70 dark:bg-cyan-500/10 px-2 py-1 font-semibold text-cyan-800 dark:text-cyan-300"
+                  title={
+                    estimatedLabSeconds > 0
+                      ? t.estimatedDatePrefix(
+                          formatEstimatedDate(estimatedLabSeconds, language)
+                        )
+                      : undefined
+                  }
+                >
                   <FlaskConical className="h-3 w-3 shrink-0" />
                   <span>
                     {isBuilder ? t.starLabQueueLabel : t.labQueueLabel}:
                   </span>
                   <span>
                     {estimatedLabSeconds > 0
-                      ? formatDuration(estimatedLabSeconds, language)
+                      ? `${formatDuration(
+                          estimatedLabSeconds,
+                          language
+                        )} · ${formatEstimatedDate(
+                          estimatedLabSeconds,
+                          language
+                        )}`
                       : t.completedLabel}
                   </span>
                 </span>
               )}
 
               {hasPetsCategory && (
-                <span className="inline-flex items-center gap-1 rounded-lg border border-pink-300/50 dark:border-pink-500/25 bg-pink-50/70 dark:bg-pink-500/10 px-2 py-1 font-semibold text-pink-800 dark:text-pink-300">
+                <span
+                  className="inline-flex items-center gap-1 rounded-lg border border-pink-300/50 dark:border-pink-500/25 bg-pink-50/70 dark:bg-pink-500/10 px-2 py-1 font-semibold text-pink-800 dark:text-pink-300"
+                  title={
+                    summary.petTimeSeconds > 0
+                      ? t.estimatedDatePrefix(
+                          formatEstimatedDate(summary.petTimeSeconds, language)
+                        )
+                      : undefined
+                  }
+                >
                   <PawPrint className="h-3 w-3 shrink-0" />
                   <span>{t.petsQueueLabel}:</span>
                   <span>
                     {summary.petTimeSeconds > 0
-                      ? formatDuration(summary.petTimeSeconds, language)
+                      ? `${formatDuration(
+                          summary.petTimeSeconds,
+                          language
+                        )} · ${formatEstimatedDate(
+                          summary.petTimeSeconds,
+                          language
+                        )}`
                       : t.completedLabel}
                   </span>
                 </span>
